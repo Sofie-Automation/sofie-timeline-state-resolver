@@ -28,6 +28,7 @@ import { DeviceType, TSRDeviceTypesMap } from './generated/index.js'
 import { TimelineContentUDPSendAny } from './integrations/udpSend/timeline.js'
 import { TimelineContentOgrafAny } from './integrations/ograf/timeline.js'
 import { TimelineContentVindralComposerAny } from './integrations/vindral-composer/timeline.js'
+import { TimelineContentViscaOverIpAny } from './integrations/viscaOverIP/timeline.js'
 import type { TimelineEnvironmentVariableReferencesContent } from './environmentString.js'
 
 export * from './integrations/abstract/timeline.js'
@@ -147,6 +148,7 @@ export interface TimelineContentMap {
 	[DeviceType.WEBSOCKET_CLIENT]: TimelineContentWebSocketClientAny
 	[DeviceType.UDP_SEND]: TimelineContentUDPSendAny
 	[DeviceType.VINDRAL_COMPOSER]: TimelineContentVindralComposerAny
+	[DeviceType.VISCA_OVER_IP]: TimelineContentViscaOverIpAny
 }
 
 export type TSRTimelineContent = TimelineContentMap[keyof TimelineContentMap]
