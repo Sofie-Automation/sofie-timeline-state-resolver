@@ -161,6 +161,33 @@ describe('DoOnTime', () => {
 
 		d.dispose()
 	})
+	test('dispose stops all execution', async () => {
+		const d = new DoOnTime(() => {
+			return mockTime.now
+		}, SendMode.BURST)
+		const onError = jest.fn()
+		d.on('error', onError)
+
+		const f = jest.fn()
+
+		// Queue several, as each one schedules a check
+		d.queue(10100, undefined, () => f('a'))
+		d.queue(10200, undefined, () => f('b'))
+
+		d.dispose()
+		expect(d.getQueue()).toHaveLength(0)
+		expect(jest.getTimerCount()).toBe(0)
+
+		// Anything queued after dispose must not be executed either
+		d.queue(10300, undefined, () => f('c'))
+		expect(jest.getTimerCount()).toBe(0)
+
+		await mockTime.advanceTimeToTicks(12000)
+
+		expect(f).toHaveBeenCalledTimes(0)
+		expect(onError).toHaveBeenCalledTimes(0)
+		expect(jest.getTimerCount()).toBe(0)
+	})
 })
 async function wait(time = 1) {
 	return new Promise((resolve) => {
