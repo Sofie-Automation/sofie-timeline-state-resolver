@@ -296,7 +296,13 @@ export class ConnectionManager extends EventEmitter<ConnectionManagerEvents> {
 			// set up event handlers
 			await this._setupDeviceListeners(id, container)
 
+			// These callbacks can fire after this container has been removed, and possibly replaced by a new one
+			// under the same id, so they must only act while it is still the registered connection
+			const isCurrent = () => this._connections.get(id) === container
+
 			container.onChildClose = () => {
+				if (!isCurrent()) return
+
 				this.emit('error', 'Connection ' + id + ' closed')
 				this._connections.delete(id)
 				this.emit('connectionRemoved', id)
@@ -310,10 +316,15 @@ export class ConnectionManager extends EventEmitter<ConnectionManagerEvents> {
 			// trigger connection init
 			this._handleConnectionInitialisation(id, container)
 				.then(() => {
+					if (!isCurrent()) return
+
 					this._connectionAttempts.delete(id)
 					this.emit('connectionInitialised', id)
 				})
 				.catch((e) => {
+					// If it has already been removed, it is being (or has been) terminated, which is likely why init failed
+					if (!isCurrent()) return
+
 					this.emit('error', 'Connection ' + id + ' failed to initialise', e)
 					this._connections.delete(id)
 					this.emit('connectionRemoved', id)
