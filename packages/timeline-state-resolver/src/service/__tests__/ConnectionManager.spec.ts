@@ -97,6 +97,57 @@ describe('ConnectionManager', () => {
 		expect(ConstructedMockDevices['osc1']).toBeFalsy()
 	})
 
+	test('a late init failure of a replaced connection does not remove its replacement', async () => {
+		const manager = new ConnectionManager(new DevicesRegistry())
+		const onError = jest.fn()
+		manager.on('error', onError)
+
+		// Hold the init of the first container open, until it is rejected
+		let rejectFirstInit: (e: Error) => void = () => null
+		const containers: BaseRemoteDeviceIntegration<any>[] = []
+		manager.on('connectionAdded', (_id, container) => {
+			containers.push(container)
+			if (containers.length === 1) {
+				jest
+					.spyOn(container, 'init')
+					.mockImplementation(async () => new Promise<boolean>((_resolve, reject) => (rejectFirstInit = reject)))
+			}
+		})
+
+		const config = (port: number): Record<string, DeviceOptionsAny> => ({
+			osc5: {
+				type: DeviceType.OSC,
+				options: {
+					host: '127.0.0.1',
+					port,
+					type: OSCDeviceType.UDP,
+				},
+			},
+		})
+
+		const psFirstAdded = new Promise<void>((resolve) => manager.once('connectionAdded', () => resolve()))
+		manager.setConnections(config(5250))
+		await psFirstAdded
+
+		// Changing the config replaces the connection, while the first is still initialising
+		const psReplacementInitialised = new Promise<void>((resolve) =>
+			manager.once('connectionInitialised', () => resolve())
+		)
+		manager.setConnections(config(5251))
+		await psReplacementInitialised
+		expect(containers).toHaveLength(2)
+
+		// The init of the first (now removed) container fails
+		rejectFirstInit(new Error('Terminated'))
+		await new Promise((resolve) => setTimeout(resolve, 50))
+
+		expect(manager.getConnection('osc5', true)).toBe(containers[1])
+		expect(containers).toHaveLength(2) // no third connection was created
+		expect(onError).not.toHaveBeenCalled()
+
+		await manager.destroy()
+	})
+
 	test('destroy forces termination of a device which never finishes terminating', async () => {
 		const manager = new ConnectionManager(new DevicesRegistry())
 		const onWarning = jest.fn()
