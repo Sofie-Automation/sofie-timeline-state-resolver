@@ -9,7 +9,6 @@ import { DeviceOptionsVizMSEInternal, VizMSEDevice } from '../integrations/vizMS
 import { ImplementedServiceDeviceTypes } from './devices.js'
 import { EventEmitter } from 'node:events'
 import { DeviceInstanceEvents } from './DeviceInstance.js'
-import { deferAsync } from '../lib.js'
 import { DevicesRegistry } from './devicesRegistry.js'
 
 interface Operation {
@@ -18,6 +17,7 @@ interface Operation {
 }
 
 const FREEZE_LIMIT = 5000 // how long to wait before considering the child to be unresponsive
+const TERMINATE_TIMEOUT = 30000 // how long to wait for a device to terminate gracefully, before forcing it
 
 export type ConnectionManagerEvents = ConnectionManagerIntEvents & MappedDeviceEvents
 export interface ConnectionManagerIntEvents {
@@ -44,6 +44,19 @@ export class ConnectionManager extends EventEmitter<ConnectionManagerEvents> {
 	private _connectionAttempts = new Map<string, { last: number; next: number }>()
 	private _nextAttempt: NodeJS.Timeout | undefined
 
+	/** Terminations running outside of the update loop (eg after a failed init or a child crash) */
+	private _pendingTerminations = new Set<Promise<void>>()
+	/**
+	 * Set as the very first step of destroy(), after which no new connections will be created.
+	 * This can't be inferred from _destroyPromise, as that is only assigned once _destroy() first awaits, and
+	 * before that it synchronously emits 'connectionRemoved', whose listeners may call setConnections()
+	 */
+	private _destroyed = false
+	/** The in-progress or completed destroy(), so that repeated calls share it */
+	private _destroyPromise: Promise<void> | undefined
+	/** Set by destroy(), called by the update loop once it has removed every connection */
+	private _onDestroyConnectionsRemoved: (() => void) | undefined
+
 	constructor(devicesRegistry: DevicesRegistry) {
 		super()
 
@@ -51,9 +64,41 @@ export class ConnectionManager extends EventEmitter<ConnectionManagerEvents> {
 	}
 
 	/**
+	 * Remove all connections, resolving once every child has been terminated.
+	 * After this, the ConnectionManager will not create any new connections.
+	 */
+	public async destroy(): Promise<void> {
+		if (!this._destroyPromise) this._destroyPromise = this._destroy()
+		return this._destroyPromise
+	}
+
+	private async _destroy(): Promise<void> {
+		this._destroyed = true
+
+		// Let the update loop remove the connections, as it may already be partway through an update.
+		// With an empty config it only has 'delete' operations, which are never held back by the retry backoff,
+		// so it keeps going until no connections remain. That relies on every operation settling, which is why
+		// termination is bounded by TERMINATE_TIMEOUT.
+		// Set the callback before triggering the update, as with no connections it finishes synchronously.
+		const connectionsRemoved = new Promise<void>((resolve) => (this._onDestroyConnectionsRemoved = resolve))
+		this._config = new Map()
+		this._updateConnections()
+		await connectionsRemoved
+
+		while (this._pendingTerminations.size > 0) {
+			await Promise.allSettled(Array.from(this._pendingTerminations))
+		}
+	}
+
+	/**
 	 * Set the config options for all connections
 	 */
 	public setConnections(connectionsConfig: Record<string, DeviceOptionsAny>) {
+		if (this._destroyed) {
+			this.emit('warning', 'Ignoring setConnections, as the ConnectionManager has been destroyed')
+			return
+		}
+
 		// run through and see if we need to reset any of the counters
 		this._config.forEach((conf, id) => {
 			const newConf = connectionsConfig[id]
@@ -156,6 +201,10 @@ export class ConnectionManager extends EventEmitter<ConnectionManagerEvents> {
 		if (operations.length === 0) {
 			// no operations needed, so stop the loop
 			this._updating = false
+
+			// Only set when destroying. The config is then empty, so having nothing to do means every connection has been removed
+			this._onDestroyConnectionsRemoved?.()
+
 			return
 		} else if (allowedOperations.length === 0) {
 			this._updating = false
@@ -236,6 +285,14 @@ export class ConnectionManager extends EventEmitter<ConnectionManagerEvents> {
 				return
 			}
 
+			if (!this._config.has(id)) {
+				// removed (or destroyed, which empties the config) while the container was being created, so discard it
+				await this._terminateContainer(container).catch((e) => {
+					this.emit('warning', `Failed to terminate ${id} (${e})`)
+				})
+				return
+			}
+
 			// set up event handlers
 			await this._setupDeviceListeners(id, container)
 
@@ -244,12 +301,7 @@ export class ConnectionManager extends EventEmitter<ConnectionManagerEvents> {
 				this._connections.delete(id)
 				this.emit('connectionRemoved', id)
 
-				container
-					.terminate()
-					.catch((e) => this.emit('warning', `Failed to initialise ${id} (${e})`))
-					.finally(() => {
-						this._updateConnections()
-					})
+				this._terminateOutOfBand(id, container)
 			}
 
 			this._connections.set(id, container)
@@ -266,12 +318,7 @@ export class ConnectionManager extends EventEmitter<ConnectionManagerEvents> {
 					this._connections.delete(id)
 					this.emit('connectionRemoved', id)
 
-					container
-						.terminate()
-						.catch((e) => this.emit('warning', `Failed to initialise ${id} (${e})`))
-						.finally(() => {
-							this._updateConnections()
-						})
+					this._terminateOutOfBand(id, container)
 				})
 		} catch (e) {
 			this.emit('warning', 'Failed to create connection for ' + id + ': ' + e)
@@ -285,35 +332,60 @@ export class ConnectionManager extends EventEmitter<ConnectionManagerEvents> {
 		this._connections.delete(id)
 		this.emit('connectionRemoved', id)
 
-		return new Promise((resolve) =>
-			deferAsync(
-				async () => {
-					let finished = false
-					setTimeout(() => {
-						if (!finished) {
-							resolve()
-							this.emit('warning', 'Failed to delete connection in time')
+		await this._terminateContainer(connection).catch((e) => {
+			this.emit('warning', `Error encountered trying to delete connection ${id}: ${e}`)
+		})
+	}
 
-							connection.terminate().catch((e) => this.emit('error', 'Failed to terminate connection: ' + e))
-						}
-					}, 30000)
+	/**
+	 * Gracefully terminate the device, then tear down its container.
+	 * If the graceful shutdown takes too long, the container is torn down regardless.
+	 * This must always settle, as the update loop (and so `destroy()`) waits for it.
+	 */
+	private async _terminateContainer(container: BaseRemoteDeviceIntegration<DeviceOptionsAny>): Promise<void> {
+		const graceful = (async () => {
+			try {
+				await container.device.terminate()
+				await container.device.removeAllListeners()
+				await container.terminate()
+			} catch {
+				await container.terminate()
+			}
+		})()
+		// Don't report a late rejection after a timeout as unhandled
+		graceful.catch(() => null)
 
-					try {
-						await connection.device.terminate()
-						await connection.device.removeAllListeners()
-						await connection.terminate()
-					} catch {
-						await connection.terminate()
-					}
+		let timeout: NodeJS.Timeout | undefined
+		const timedOut = new Promise<'timeout'>((resolve) => {
+			timeout = setTimeout(() => resolve('timeout'), TERMINATE_TIMEOUT)
+		})
 
-					finished = true
-					resolve()
-				},
-				(e) => {
-					this.emit('warning', 'Error encountered trying to delete connection: ' + e)
-				}
-			)
-		)
+		try {
+			const result = await Promise.race([graceful.then(() => 'done' as const), timedOut])
+			if (result === 'timeout') {
+				this.emit('warning', `Failed to terminate connection ${container.deviceId} in time, forcing it`)
+				await container.terminate()
+			}
+		} finally {
+			clearTimeout(timeout)
+		}
+	}
+
+	/**
+	 * Terminate a container which has already been removed from `_connections`, outside of the update loop.
+	 * Tracked so that `destroy()` can wait for it.
+	 */
+	private _terminateOutOfBand(id: string, container: BaseRemoteDeviceIntegration<DeviceOptionsAny>): void {
+		const termination: Promise<void> = container
+			.terminate()
+			.catch((e) => {
+				this.emit('warning', `Failed to terminate ${id} (${e})`)
+			})
+			.finally(() => {
+				this._pendingTerminations.delete(termination)
+				this._updateConnections()
+			})
+		this._pendingTerminations.add(termination)
 	}
 
 	private async setDebugForConnection(id: string): Promise<void> {
