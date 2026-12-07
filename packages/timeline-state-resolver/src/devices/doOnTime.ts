@@ -44,6 +44,7 @@ export class DoOnTime extends EventEmitter<DoOnTimeEvents> {
 	} = {}
 
 	private _checkQueueTimeout: any = 0
+	private _disposed = false
 	private _sendMode: SendMode
 	private _commandsToSendNow: {
 		[queueId: string]: (() => Promise<any>)[]
@@ -85,9 +86,13 @@ export class DoOnTime extends EventEmitter<DoOnTimeEvents> {
 			addedTime: this.getCurrentTime(),
 			prepareTime: 0,
 		}
-		this._checkQueueTimeout = setTimeout(() => {
-			this._checkQueue()
-		}, 0)
+		if (!this._disposed) {
+			// Replace any pending check, so that it can't be left running orphaned
+			clearTimeout(this._checkQueueTimeout)
+			this._checkQueueTimeout = setTimeout(() => {
+				this._checkQueue()
+			}, 0)
+		}
 		return id
 	}
 	public getQueue(): Array<{ id: string; queueId: string; time: number; args: any[] }> {
@@ -127,7 +132,11 @@ export class DoOnTime extends EventEmitter<DoOnTimeEvents> {
 		})
 		return removed
 	}
+	/**
+	 * Clear the queue and stop checking it. Nothing queued after this will be executed
+	 */
 	dispose(): void {
+		this._disposed = true
 		this.clearQueueAfter(0) // clear all
 		clearTimeout(this._checkQueueTimeout)
 	}
@@ -136,6 +145,7 @@ export class DoOnTime extends EventEmitter<DoOnTimeEvents> {
 	}
 	private _checkQueue() {
 		clearTimeout(this._checkQueueTimeout)
+		if (this._disposed) return
 
 		const now = this.getCurrentTime()
 		if (isNaN(now)) {
