@@ -176,6 +176,15 @@ export class Conductor extends EventEmitter<ConductorEvents> {
 	}
 	private _resolveTimelineTrigger: NodeJS.Timeout | undefined
 	private _isInitialized = false
+	/** The in-progress init(), so that destroy() can wait for it */
+	private _initPromise: Promise<void> | undefined
+	/**
+	 * Set as the very first step of destroy(), after which nothing new will be scheduled.
+	 * Not inferred from _destroyPromise, as that is only assigned once _destroy() first awaits
+	 */
+	private _destroyed = false
+	/** The in-progress or completed destroy(), so that repeated calls share it */
+	private _destroyPromise: Promise<void> | undefined
 	private _doOnTime: DoOnTime
 	private _multiThreadedResolver = false
 	private _useCacheWhenResolving = false
@@ -194,6 +203,7 @@ export class Conductor extends EventEmitter<ConductorEvents> {
 	private _statReports: StatReport[] = []
 
 	private _resolver!: ThreadedClass<AsyncResolver>
+	private _resolverEventListeners: Array<{ stop: () => void }> = []
 
 	private _interval: NodeJS.Timeout
 	private _timelineHash: string | undefined
@@ -237,7 +247,13 @@ export class Conductor extends EventEmitter<ConductorEvents> {
 	 * Initializates the resolver, with optional multithreading
 	 */
 	public async init(): Promise<void> {
-		this._resolver = await threadedClass<AsyncResolver, typeof AsyncResolver>(
+		if (this._destroyed) throw new Error('Conductor has been destroyed')
+
+		this._initPromise = this._init()
+		return this._initPromise
+	}
+	private async _init(): Promise<void> {
+		const resolver = await threadedClass<AsyncResolver, typeof AsyncResolver>(
 			'../dist/AsyncResolver.js',
 			'AsyncResolver',
 			[
@@ -252,20 +268,31 @@ export class Conductor extends EventEmitter<ConductorEvents> {
 				instanceName: 'resolver',
 			}
 		)
+		if (this._destroyed) {
+			// destroy() was called while the resolver was being created, so it must not be used
+			await ThreadedClassManager.destroy(resolver)
+			return
+		}
+		this._resolver = resolver
+
 		await this._resolver.on('error', (e) => {
 			this.emit('error', 'AsyncResolver error: ' + e)
 		})
 
-		ThreadedClassManager.onEvent(this._resolver, 'thread_closed', () => {
-			// This is called if a child crashes - we are using autoRestart, so we just log
-			this.emit('warning', 'AsyncResolver thread closed')
-		})
-		ThreadedClassManager.onEvent(this._resolver, 'restarted', () => {
-			this.emit('warning', 'AsyncResolver thread restarted')
-		})
-		ThreadedClassManager.onEvent(this._resolver, 'error', (error: any) => {
-			this.emit('error', 'AsyncResolver threadedClass error', error)
-		})
+		this._resolverEventListeners = [
+			ThreadedClassManager.onEvent(this._resolver, 'thread_closed', () => {
+				// This is called if a child crashes - we are using autoRestart, so we just log
+				this.emit('warning', 'AsyncResolver thread closed')
+			}),
+			ThreadedClassManager.onEvent(this._resolver, 'restarted', () => {
+				this.emit('warning', 'AsyncResolver thread restarted')
+			}),
+			ThreadedClassManager.onEvent(this._resolver, 'error', (error: any) => {
+				this.emit('error', 'AsyncResolver threadedClass error', error)
+			}),
+		]
+
+		if (this._destroyed) return // destroy() was called while setting up, it will destroy the resolver
 
 		this._isInitialized = true
 		this.resetResolver()
@@ -329,15 +356,46 @@ export class Conductor extends EventEmitter<ConductorEvents> {
 	}
 
 	/**
-	 * Remove all connections
+	 * Stop resolving, remove all connections and terminate the resolver.
+	 * Resolves once every child process has been terminated.
 	 */
 	public async destroy(): Promise<void> {
-		clearTimeout(this._interval)
+		if (!this._destroyPromise) this._destroyPromise = this._destroy()
+		return this._destroyPromise
+	}
+	private async _destroy(): Promise<void> {
+		// Stop anything new from being scheduled, and anything already scheduled
+		this._destroyed = true
+		clearInterval(this._interval)
+		this._clearResolveTimelineTrigger()
+		if (this._triggerSendStartStopCallbacksTimeout) {
+			clearTimeout(this._triggerSendStartStopCallbacksTimeout)
+			this._triggerSendStartStopCallbacksTimeout = null
+		}
 
-		if (this._triggerSendStartStopCallbacksTimeout) clearTimeout(this._triggerSendStartStopCallbacksTimeout)
+		// Drop anything queued, and wait for the running action (eg a resolve) to finish,
+		// so that it doesn't send states to connections as they are being removed
+		this._actionQueue.clear()
+		await this._actionQueue.onIdle()
 
-		// remove all connections:
-		this.connectionManager.setConnections({})
+		// Anything the running action scheduled must not be executed
+		this._doOnTime.dispose()
+
+		// remove all connections, and wait for their children to terminate:
+		await this.connectionManager.destroy()
+
+		// init() may still be creating the resolver, it will discard it itself once done
+		if (this._initPromise) {
+			await this._initPromise.catch(() => null)
+		}
+		if (this._resolver) {
+			for (const listener of this._resolverEventListeners) listener.stop()
+			this._resolverEventListeners = []
+
+			await ThreadedClassManager.destroy(this._resolver).catch((e) => {
+				this.emit('warning', 'Failed to destroy the AsyncResolver: ' + e)
+			})
+		}
 	}
 
 	/**
@@ -353,6 +411,8 @@ export class Conductor extends EventEmitter<ConductorEvents> {
 	 * next time
 	 */
 	public resetResolver() {
+		if (this._destroyed) return
+
 		// reset the resolver through the action queue to make sure it is reset after any currently running timelineResolves
 		this._actionQueue
 			.add(async () => {
@@ -392,10 +452,8 @@ export class Conductor extends EventEmitter<ConductorEvents> {
 	private _triggerResolveTimeline(timeUntilTrigger?: number) {
 		// this.emit('info', '_triggerResolveTimeline', timeUntilTrigger)
 
-		if (this._resolveTimelineTrigger) {
-			clearTimeout(this._resolveTimelineTrigger)
-			delete this._resolveTimelineTrigger
-		}
+		this._clearResolveTimelineTrigger()
+		if (this._destroyed) return
 
 		if (timeUntilTrigger) {
 			// resolve at a later stage
@@ -411,7 +469,16 @@ export class Conductor extends EventEmitter<ConductorEvents> {
 	/**
 	 * Resolves the timeline for the next resolve-time, generates the commands and passes on the commands.
 	 */
+	private _clearResolveTimelineTrigger() {
+		if (this._resolveTimelineTrigger) {
+			clearTimeout(this._resolveTimelineTrigger)
+			delete this._resolveTimelineTrigger
+		}
+	}
+
 	private _resolveTimeline() {
+		if (this._destroyed) return
+
 		// this adds it to a queue, make sure it never runs more than once at a time:
 		this._actionQueue
 			.add(async () => {
@@ -772,6 +839,8 @@ export class Conductor extends EventEmitter<ConductorEvents> {
 	}
 
 	setDatastore(newStore: Datastore) {
+		if (this._destroyed) return
+
 		this._actionQueue
 			.add(() => {
 				const allKeys = new Set([...Object.keys(newStore), ...Object.keys(this._datastore)])
@@ -818,6 +887,8 @@ export class Conductor extends EventEmitter<ConductorEvents> {
 	}
 
 	private resyncDeviceStates(deviceId: string) {
+		if (this._destroyed) return
+
 		this._actionQueue
 			.add(() => {
 				const toBeFilled = _.compact([
@@ -1006,6 +1077,8 @@ export class Conductor extends EventEmitter<ConductorEvents> {
 	}
 
 	private _triggerSendStartStopCallbacks() {
+		if (this._destroyed) return
+
 		if (!this._triggerSendStartStopCallbacksTimeout) {
 			this._triggerSendStartStopCallbacksTimeout = setTimeout(() => {
 				this._triggerSendStartStopCallbacksTimeout = null
