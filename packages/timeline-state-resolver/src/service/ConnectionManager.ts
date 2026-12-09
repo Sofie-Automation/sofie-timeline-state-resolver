@@ -432,6 +432,7 @@ function createContainer(
 		case DeviceType.OBS:
 		case DeviceType.OSC:
 		case DeviceType.PANASONIC_PTZ:
+		case DeviceType.CANON_PTZ:
 		case DeviceType.SHOTOKU:
 		case DeviceType.SISYFOS:
 		case DeviceType.SOFIE_CHEF:

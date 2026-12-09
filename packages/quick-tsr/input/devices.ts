@@ -10,5 +10,19 @@ export const input: TSRInput = {
 				port: 5250,
 			},
 		},
+		canon0: {
+			type: DeviceType.CANON_PTZ,
+			options: {
+				host: '127.0.0.1',
+				port: 80,
+			},
+		},
+		canon1: {
+			type: DeviceType.CANON_PTZ,
+			options: {
+				host: '127.0.0.1',
+				port: 80,
+			},
+		},
 	},
 }

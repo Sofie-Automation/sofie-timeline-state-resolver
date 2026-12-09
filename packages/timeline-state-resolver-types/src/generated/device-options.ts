@@ -12,6 +12,9 @@ export type DeviceOptionsAbstract = DeviceOptionsBase<DeviceType.ABSTRACT, Abstr
 import type { AtemOptions } from './atem.js'
 export type DeviceOptionsAtem = DeviceOptionsBase<DeviceType.ATEM, AtemOptions>
 
+import type { CanonPTZOptions } from './canonPTZ.js'
+export type DeviceOptionsCanonPTZ = DeviceOptionsBase<DeviceType.CANON_PTZ, CanonPTZOptions>
+
 import type { CasparCGOptions } from './casparCG.js'
 export type DeviceOptionsCasparCG = DeviceOptionsBase<DeviceType.CASPARCG, CasparCGOptions>
 
@@ -97,6 +100,7 @@ export type DeviceOptionsWebsocketClient = DeviceOptionsBase<DeviceType.WEBSOCKE
 export interface DeviceOptionsMap {
 	[DeviceType.ABSTRACT]: DeviceOptionsAbstract
 	[DeviceType.ATEM]: DeviceOptionsAtem
+	[DeviceType.CANON_PTZ]: DeviceOptionsCanonPTZ
 	[DeviceType.CASPARCG]: DeviceOptionsCasparCG
 	[DeviceType.HTTPSEND]: DeviceOptionsHttpSend
 	[DeviceType.HTTPWATCHER]: DeviceOptionsHttpWatcher
@@ -136,6 +140,7 @@ export type DeviceOptionsAny = DeviceOptionsMap[keyof DeviceOptionsMap]
 export enum DeviceType {
 	ABSTRACT = 'ABSTRACT',
 	ATEM = 'ATEM',
+	CANON_PTZ = 'CANON_PTZ',
 	CASPARCG = 'CASPARCG',
 	HTTPSEND = 'HTTPSEND',
 	HTTPWATCHER = 'HTTPWATCHER',
