@@ -106,8 +106,14 @@ export class XcHttpTransport extends EventEmitter<XcHttpTransportEvents> impleme
 			throw error
 		}
 
-		// Protocol errors come with HTTP 200 and a non-zero Livescope status
-		const livescope = Number.parseInt(response.headers.get('livescope-status') ?? '0', 10)
+		// Protocol errors come with HTTP 200 and a non-zero Livescope status.
+		// Only an explicit 0 is a success: a response without the header is rejected too.
+		const header = response.headers.get('livescope-status')
+
+		if (header === null) {
+			throw new XcError(request.endpoint, response.status, 'Missing Livescope-Status header')
+		}
+		const livescope = Number.parseInt(header ?? '-1', 10)
 		if (livescope !== (LivescopeStatus.OK as number)) {
 			const reason = LIVESCOPE_MESSAGES[livescope] ?? 'Unknown livescope status'
 			throw new XcError(request.endpoint, response.status, `${reason}, Livescope status ${livescope}`)
