@@ -115,6 +115,7 @@ export class CanonPtzClient extends EventEmitter<CanonPtzClientEvents> {
 	}
 
 	private async _loadCapabilities(): Promise<void> {
+		this._capabilities = {}
 		this._capabilities = await this.executeCommand(new CapabilitiesQuery())
 		this.emit('debug', 'Capabilities loaded:', this._capabilities)
 	}
