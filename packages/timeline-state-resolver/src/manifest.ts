@@ -15,6 +15,9 @@ import AbstractMappings = require('./$schemas/generated/abstract/mappings.json')
 import AtemActions = require('./$schemas/generated/atem/actions.json')
 import AtemOptions = require('./$schemas/generated/atem/options.json')
 import AtemMappings = require('./$schemas/generated/atem/mappings.json')
+import CanonPTZActions = require('./$schemas/generated/canonPTZ/actions.json')
+import CanonPTZOptions = require('./$schemas/generated/canonPTZ/options.json')
+import CanonPTZMappings = require('./$schemas/generated/canonPTZ/mappings.json')
 import CasparCGActions = require('./$schemas/generated/casparCG/actions.json')
 import CasparCGOptions = require('./$schemas/generated/casparCG/options.json')
 import CasparCGMappings = require('./$schemas/generated/casparCG/mappings.json')
@@ -98,6 +101,12 @@ export const builtinDeviceManifest: TSRManifest = {
 			actions: AtemActions.actions.map(stringifyActionSchema),
 			configSchema: JSON.stringify(AtemOptions),
 			mappingsSchemas: stringifyMappingSchema(AtemMappings),
+		},
+		[DeviceType.CANON_PTZ]: {
+			displayName: generateTranslation('Canon PTZ'),
+			actions: CanonPTZActions.actions.map(stringifyActionSchema),
+			configSchema: JSON.stringify(CanonPTZOptions),
+			mappingsSchemas: stringifyMappingSchema(CanonPTZMappings),
 		},
 		[DeviceType.CASPARCG]: {
 			displayName: generateTranslation('Caspar CG'),

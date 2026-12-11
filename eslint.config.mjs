@@ -18,6 +18,19 @@ extendedRules.push({
 	},
 })
 
+// The package compiles with `noImplicitAny: false`, so an unknown key such as `table['typo']`
+// silently becomes `any`. New integrations opt in to the type-aware checks that catch it.
+extendedRules.push({
+	files: ['./packages/timeline-state-resolver/src/integrations/canonPTZ/**/*.ts'],
+	rules: {
+		'@typescript-eslint/no-unsafe-argument': 'error',
+		'@typescript-eslint/no-unsafe-assignment': 'error',
+		'@typescript-eslint/no-unsafe-call': 'error',
+		'@typescript-eslint/no-unsafe-member-access': 'error',
+		'@typescript-eslint/no-unsafe-return': 'error',
+	},
+})
+
 // Test files in timeline-state-resolver-types import packages from the monorepo
 // that are not listed as explicit devDependencies (they're available via hoisting)
 extendedRules.push({

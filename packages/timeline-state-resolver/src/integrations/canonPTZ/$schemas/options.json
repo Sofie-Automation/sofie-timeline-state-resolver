@@ -1,0 +1,35 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"title": "Canon PTZ Options",
+	"type": "object",
+	"properties": {
+		"host": {
+			"type": "string",
+			"ui:title": "Host"
+		},
+		"port": {
+			"type": "integer",
+			"ui:title": "Port"
+		},
+		"https": {
+			"type": "boolean",
+			"ui:title": "Use HTTPS",
+			"default": false
+		},
+		"username": {
+			"type": "string",
+			"ui:title": "Username"
+		},
+		"password": {
+			"type": "string",
+			"ui:title": "Password"
+		},
+		"allowInsecureAuth": {
+			"type": "boolean",
+			"ui:title": "Allow sending credentials over plain HTTP",
+			"ui:description": "Basic auth sends the password unencrypted. Required to use username/password without HTTPS."
+		}
+	},
+	"required": ["host", "port"],
+	"additionalProperties": false
+}

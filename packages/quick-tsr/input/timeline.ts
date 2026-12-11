@@ -2,7 +2,9 @@ import {
 	DeviceType,
 	TimelineContentTypeCasparCg,
 	TimelineContentCCGMedia,
+	TimelineContentTypeCanonPtz,
 	TSRTimelineObj,
+	TimelineContentCanonPtzPreset,
 } from 'timeline-state-resolver'
 import { TSRInput } from '../src/index.js'
 import { literal } from 'timeline-state-resolver/dist/lib'
@@ -81,6 +83,58 @@ export const input: TSRInput = {
 				},
 			],
 			*/
+		}),
+		literal<TSRTimelineObj<TimelineContentCanonPtzPreset>>({
+			id: 'cam1a',
+			enable: {
+				start: Date.now(),
+				duration: 20 * 1000,
+			},
+			layer: 'canonPtz0',
+			content: {
+				deviceType: DeviceType.CANON_PTZ,
+				type: TimelineContentTypeCanonPtz.PRESET,
+				preset: 3,
+			},
+		}),
+		literal<TSRTimelineObj<TimelineContentCanonPtzPreset>>({
+			id: 'cam1b',
+			enable: {
+				start: Date.now() + 10 * 1000,
+				duration: 20 * 1000,
+			},
+			layer: 'canonPtz0',
+			content: {
+				deviceType: DeviceType.CANON_PTZ,
+				type: TimelineContentTypeCanonPtz.PRESET,
+				preset: 2,
+			},
+		}),
+		literal<TSRTimelineObj<TimelineContentCanonPtzPreset>>({
+			id: 'cam2a',
+			enable: {
+				start: Date.now(),
+				duration: 20 * 1000,
+			},
+			layer: 'canonPtz1',
+			content: {
+				deviceType: DeviceType.CANON_PTZ,
+				type: TimelineContentTypeCanonPtz.PRESET,
+				preset: 1,
+			},
+		}),
+		literal<TSRTimelineObj<TimelineContentCanonPtzPreset>>({
+			id: 'cam2b',
+			enable: {
+				start: Date.now() + 10 * 1000,
+				duration: 20 * 1000,
+			},
+			layer: 'canonPtz1',
+			content: {
+				deviceType: DeviceType.CANON_PTZ,
+				type: TimelineContentTypeCanonPtz.PRESET,
+				preset: 2,
+			},
 		}),
 	],
 }

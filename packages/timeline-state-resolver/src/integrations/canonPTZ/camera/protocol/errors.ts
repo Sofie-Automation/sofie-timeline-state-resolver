@@ -1,0 +1,63 @@
+/** Livescope status codes returned in the `Livescope-Status` header (§3.1.2.2) */
+export enum LivescopeStatus {
+	OK = 0,
+	NoCameraControlRight = 301,
+	CameraNotAvailable = 302,
+	CameraNotControllable = 303,
+	UnknownOperator = 401,
+	InvalidParameterValue = 403,
+	OperationTimeout = 404,
+	ParameterMissing = 406,
+	InvalidRequest = 407,
+	Conflict = 408,
+	ConflictRecording = 409,
+	InvalidData = 410,
+	DataNotFound = 411,
+	UnknownConnectionId = 501,
+	TooManyClients = 503,
+	InsufficientPrivilege = 507,
+	RequestRefused = 508,
+	Standby = 509,
+	SwitchingStandby = 510,
+	SwitchingIdle = 511,
+}
+
+export const LIVESCOPE_MESSAGES: Readonly<Record<number, string>> = {
+	[LivescopeStatus.NoCameraControlRight]: 'No camera control right',
+	[LivescopeStatus.CameraNotAvailable]: 'Camera is not available',
+	[LivescopeStatus.CameraNotControllable]: 'Camera is not controllable',
+	[LivescopeStatus.UnknownOperator]: 'Unknown operator (undefined command)',
+	[LivescopeStatus.InvalidParameterValue]: 'Invalid parameter value',
+	[LivescopeStatus.OperationTimeout]: 'Operation timeout',
+	[LivescopeStatus.ParameterMissing]: 'Parameter missing',
+	[LivescopeStatus.InvalidRequest]: 'Invalid request',
+	[LivescopeStatus.Conflict]: 'Conflict (exclusive operation requested)',
+	[LivescopeStatus.ConflictRecording]: 'Conflict (recording stream requested while migrating video)',
+	[LivescopeStatus.InvalidData]: 'Invalid data',
+	[LivescopeStatus.DataNotFound]: 'Data not found',
+	[LivescopeStatus.UnknownConnectionId]: 'Unknown connection ID',
+	[LivescopeStatus.TooManyClients]: 'Too many clients',
+	[LivescopeStatus.InsufficientPrivilege]: 'Insufficient privilege',
+	[LivescopeStatus.RequestRefused]: 'Request refused (temporary connection limit)',
+	[LivescopeStatus.Standby]: 'Camera is in standby',
+	[LivescopeStatus.SwitchingStandby]: 'Camera is switching to standby',
+	[LivescopeStatus.SwitchingIdle]: 'Camera is restoring from standby',
+}
+
+/** Error raised for a failed XC request. `httpStatus` is 0 when no complete response was received (network failure). */
+export class XcError extends Error {
+	/**
+	 * The message is built from the parts, e.g. "control.cgi: Unauthorized (HTTP 401)".
+	 * @param reason What went wrong, without the endpoint or status
+	 */
+	constructor(
+		readonly endpoint: string,
+		readonly httpStatus: number,
+		reason: string,
+		options?: ErrorOptions
+	) {
+		const message = `${endpoint}: ${reason}${httpStatus === 0 ? '' : ` (HTTP ${httpStatus})`}`
+		super(message, options)
+		this.name = 'XcError'
+	}
+}
