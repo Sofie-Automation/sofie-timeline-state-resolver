@@ -15,6 +15,7 @@ export interface CanonPTZOptions {
 	https?: boolean
 	username?: string
 	password?: string
+	allowInsecureAuth?: boolean
 }
 
 export interface MappingCanonPTZPresetMem {

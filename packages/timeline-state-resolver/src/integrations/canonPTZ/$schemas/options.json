@@ -23,6 +23,11 @@
 		"password": {
 			"type": "string",
 			"ui:title": "Password"
+		},
+		"allowInsecureAuth": {
+			"type": "boolean",
+			"ui:title": "Allow sending credentials over plain HTTP",
+			"ui:description": "Basic auth sends the password unencrypted. Required to use username/password without HTTPS."
 		}
 	},
 	"required": ["host", "port"],

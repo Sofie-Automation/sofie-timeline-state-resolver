@@ -20,6 +20,8 @@ export interface XcHttpConfig {
 	https?: boolean
 	username?: string
 	password?: string
+	/** Allow sending Basic credentials over plain HTTP, where they travel unencrypted. Default `false` */
+	allowInsecureAuth?: boolean
 }
 
 interface XcHttpTransportEvents {
@@ -52,6 +54,12 @@ export class XcHttpTransport extends EventEmitter<XcHttpTransportEvents> impleme
 		const headers: Record<string, string> = {}
 
 		if (config.username) {
+			// Basic auth is only base64-encoded: over plain HTTP anyone on the network can read the password
+			if (!config.https && !config.allowInsecureAuth) {
+				throw new Error(
+					'Refusing to send credentials over plain HTTP: enable `https`, or set `allowInsecureAuth` to send them unencrypted'
+				)
+			}
 			const credentials = Buffer.from(`${config.username}:${config.password ?? ''}`).toString('base64')
 			headers.Authorization = `Basic ${credentials}`
 		}

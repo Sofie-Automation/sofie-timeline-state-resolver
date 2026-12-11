@@ -16,8 +16,11 @@ Device options (`CanonPTZOptions`):
 | `port`                  | integer | yes      | Usually `80` (HTTP) or `443` (HTTPS)                                                      |
 | `https`                 | boolean | no       | Default `false`                                                                           |
 | `username` / `password` | string  | no       | HTTP **Basic** auth only (Digest isn't implemented). **Not yet tested against a camera.** |
+| `allowInsecureAuth`     | boolean | no       | Default `false`. Must be `true` to use `username` without `https` (see below)             |
 
 > **Authentication:** The XC protocol supports both HTTP Basic and Digest authentication. This integration implements **Basic only**: when a `username` is set, every request carries a fixed `Authorization: Basic <base64(username:password)>` header.
+>
+> Basic credentials are only base64-encoded, so over plain HTTP anyone on the network can read them. If `username` is set while `https` is `false`, the device **fails to initialise** unless `allowInsecureAuth: true` is set. Only enable it on a trusted, isolated network.
 
 ```ts
 devices: {
