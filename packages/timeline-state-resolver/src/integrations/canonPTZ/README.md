@@ -76,7 +76,7 @@ content: { deviceType: DeviceType.CANON_PTZ, type: TimelineContentTypeCanonPtz.P
 
 ## Extension guide
 
-1. Check the XC parameter in BPE-7216-011 and on the target camera model.
+1. Look up the command in Canon's _XC Protocol Specifications_ and confirm that the target camera model supports it.
 2. Add a command class implementing `Command<TRes>` in `camera/commands/`.
 3. **For timeline control:** add the content type in `timeline-state-resolver-types` and the mapping in `$schemas/mappings.json`. Then extend `CanonPtzState`, `STATE_COMMANDS` in `diff.ts`, and `sendCommand`.
 4. **For an action:** add it to `$schemas/actions.json` and to `CanonPtzDevice.actions`. Reuse the `id` and payload from `src/$schemas/generic-ptz-actions.json` if the action exists there.
