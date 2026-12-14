@@ -48,10 +48,13 @@ export class CanonPtzDevice implements Device<CanonPTZDeviceTypes, CanonPtzState
 				this.context.logger.warning(`Canon PTZ ${this._host}:${this._port} disconnected: ${reason.message}`)
 			this.context.connectionChanged(this.getStatus())
 		})
-		this._client
+		await this._client
 			.init()
 			.catch((e: unknown) =>
-				this.context.logger.error('Failed to initialise CanonPtzClient', e instanceof Error ? e : new Error(String(e)))
+				this.context.logger.error(
+					'Failed to initialise CanonPtzClient',
+					e instanceof Error ? e : new Error('Non-Error value thrown', { cause: e })
+				)
 			)
 		return true
 	}
@@ -77,16 +80,15 @@ export class CanonPtzDevice implements Device<CanonPTZDeviceTypes, CanonPtzState
 		try {
 			if (!this._client) throw new Error('PTZ device not set up')
 			const cmd = command.command
-			let result: unknown
-			switch (cmd.type) {
-				case TimelineContentTypeCanonPtz.PRESET:
-					result = await this._client.executeCommand(new RecallPresetCommand(cmd.preset))
-					break
-				default:
-					assertNever(cmd.type)
-					throw new Error(`Unknown Canon PTZ command type: ${String(cmd.type)}`)
+
+			const errMsg = `Unknown Canon PTZ command type: ${String(cmd.type)}`
+
+			if (cmd.type === TimelineContentTypeCanonPtz.PRESET) {
+				await this._client.executeCommand(new RecallPresetCommand(cmd.preset))
+			} else {
+				assertNever(cmd.type)
+				throw new Error(errMsg)
 			}
-			this.context.logger.debug(`Canon PTZ result: ${String(result)}`)
 		} catch (e) {
 			this.context.commandError(e instanceof Error ? e : new Error(String(e)), command)
 		}
