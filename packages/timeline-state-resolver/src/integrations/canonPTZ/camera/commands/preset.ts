@@ -4,7 +4,7 @@ import type { Command } from './command.js'
 
 const PRESET_MIN = 1
 /** Used when the camera does not report `p.count` */
-const DEFAULT_PRESET_COUNT = 100
+const DEFAULT_PRESET_COUNT = 100 // Added as default as most Panansonic PTZ cameras support 100 presets
 
 /** Validates a preset number against the number of presets the camera supports */
 export function validatePresetNumber(preset: number, presetCount = DEFAULT_PRESET_COUNT): void {
@@ -28,6 +28,6 @@ export class RecallPresetCommand implements Command<void> {
 	}
 
 	deserializeResponse(): void {
-		// A preset recall has no result to read
+		// This could be void for now. However, in the future could be used to analyse the state change after recalling a preset
 	}
 }

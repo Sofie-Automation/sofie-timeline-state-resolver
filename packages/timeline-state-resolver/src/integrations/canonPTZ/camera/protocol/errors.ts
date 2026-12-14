@@ -44,11 +44,15 @@ export const LIVESCOPE_MESSAGES: Readonly<Record<number, string>> = {
 	[LivescopeStatus.SwitchingIdle]: 'Camera is restoring from standby',
 }
 
-/** Error raised for a failed XC request. `httpStatus` is 0 when no complete response was received (network failure). */
+/** Error raised for a failed XC request. */
 export class XcError extends Error {
 	/**
-	 * The message is built from the parts, e.g. "control.cgi: Unauthorized (HTTP 401)".
-	 * @param reason What went wrong, without the endpoint or status
+	 * The error message reads "<endpoint>: <reason> (HTTP <status>)",
+	 *
+	 * @param endpoint The XC endpoint that was called, e.g. "control.cgi"
+	 * @param httpStatus The HTTP status of the response, or 0 if the camera never answered
+	 * @param reason A short description of what went wrong. Leave out the endpoint and status, they are added here.
+	 * @param options Pass `{ cause }` to keep the underlying error
 	 */
 	constructor(
 		readonly endpoint: string,

@@ -1,11 +1,10 @@
 import type { XcRequest, XcResponse } from '../protocol/index.js'
 import type { CanonPtzCapabilities } from './capabilities.js'
 
-/** A single XC command: serialises itself into a request and reads its typed result */
+/** A single XC command */
 export interface Command<TRes> {
 	/**
-	 * Checks the command against the camera's capabilities. Throws if it is invalid.
-	 * Commands without values to check leave this out.
+	 * Validate checks the command against the camera's capabilities. Throws if it is invalid.
 	 */
 	validate?(capabilities: CanonPtzCapabilities): Command<TRes>
 	serialize(): XcRequest

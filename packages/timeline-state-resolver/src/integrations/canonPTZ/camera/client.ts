@@ -1,7 +1,3 @@
-/**
- * Canon PTZ client: executes typed commands, tracks the connection and keeps the camera's
- * capabilities up to date. Talks to the camera only through an `XcTransport`.
- */
 import { EventEmitter } from 'node:events'
 import { noop } from '../../../lib.js'
 import {
@@ -22,16 +18,11 @@ export interface CanonPtzClientEvents {
 }
 
 /**
- * Keeps track of the connection by probing the camera's standby state, and loads the
- * model-dependent capabilities whenever a connection is (re)established.
- *
- * Failures of commands are returned to the caller. Failures of the background probe are
- * reported once, through `connectionChanged`.
+ * Sends commands to one Canon PTZ camera and tracks whether it is connected.
  */
 export class CanonPtzClient extends EventEmitter<CanonPtzClientEvents> {
 	private _connected = false
 	private _capabilities: CanonPtzCapabilities = {}
-	/** Set while capabilities are being (re)loaded, so validating commands can wait for them */
 	private _capabilitiesLoading: Promise<void> | undefined
 	private _pingInterval: NodeJS.Timeout | undefined
 	private _checking = false
@@ -61,7 +52,6 @@ export class CanonPtzClient extends EventEmitter<CanonPtzClientEvents> {
 		return this._capabilities
 	}
 
-	/** Reads the camera's standby state. Rejects if the request fails (unreachable, HTTP or Livescope error). */
 	async ping(): Promise<PowerMode> {
 		return this.executeCommand(new PowerModeQuery())
 	}
@@ -71,9 +61,7 @@ export class CanonPtzClient extends EventEmitter<CanonPtzClientEvents> {
 	 * Rejects without sending if the command is invalid.
 	 */
 	async executeCommand<TRes>(command: Command<TRes>): Promise<TRes> {
-		// Commands sent right after init (e.g. the first timeline state) would otherwise be
-		// validated against empty capabilities while the capabilities query is still in flight.
-		// A failed load is handled by _check(); validation then falls back to its defaults.
+		// If capabilities are still loading, wait for them to finish before validating the command.
 		if (command.validate && this._capabilitiesLoading !== undefined) {
 			await this._capabilitiesLoading.catch(noop)
 		}

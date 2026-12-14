@@ -1,4 +1,3 @@
-/** Reading XC response bodies and their values */
 import type { XcResponse } from './types.js'
 
 /**

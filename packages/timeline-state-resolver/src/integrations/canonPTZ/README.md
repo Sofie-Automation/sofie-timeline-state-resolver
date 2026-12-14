@@ -68,7 +68,7 @@ content: {
 ## Connection and status
 
 - **Probe:** the device checks the camera's standby state (`f.standby`) every **10s**.
-- **Capabilities:** on each (re)connect, the camera's capabilities (`s.hardware`, `s.firmware`, `s.protocol`, `p.count`) are reloaded, in case it was swapped or updated. Commands sent during that reload wait for it, so they aren't validated against empty capabilities.
+- **Capabilities:** while the camera is not connected, every probe first reloads its capabilities (`s.hardware`, `s.firmware`, `s.protocol`, `p.count`), in case it was swapped or updated. Commands sent during that reload wait for it, so they aren't validated against empty capabilities.
 - **Connected** means the camera is reachable and not in standby. Otherwise the status is `BAD` with the code `DEVICE_CANON_PTZ_NOT_CONNECTED`, whose message blueprints can override through `deviceStatusMessages`.
 - **Logging:** a dropped connection logs **one warning with the reason** (network error, standby, Livescope error), and a restored one logs one info line. The warning is only logged when a connected camera drops: if the camera is unreachable or in standby from startup, no warning is logged (the status is still `BAD`). In addition, every failed HTTP request (network error or HTTP error status) is logged as an error (`Error in XcHttpTransport`), the same as the Panasonic integration. While the camera is unreachable, this means an error every probe interval (10s). Livescope (protocol) errors aren't logged this way; they're returned to the caller only.
 - **Request order:** the protocol doesn't support pipelining (§3.1.3.2), so requests are queued and sent one at a time. Each request times out after **5s**. Terminating the device aborts in-flight requests.
@@ -131,10 +131,10 @@ Example: a preset speed command.
 
    Re-export it from `camera/commands/index.ts`. If it needs camera ranges, add them to `CanonPtzCapabilities` and `CapabilitiesQuery`.
 
-2. **Timeline type** (in `timeline-state-resolver-types`): add the content type to `TimelineContentTypeCanonPtz`, plus a content interface, and a mapping type in `$schemas/mappings.json`. Then regenerate the types.
+2. **Timeline type** (in `timeline-state-resolver-types`): add the content type to `TimelineContentTypeCanonPtz`, plus a content interface (also added to `TimelineContentCanonPtzAny`), and a mapping type in `$schemas/mappings.json`. Then regenerate the types with `yarn generate-schema-types` in `packages/timeline-state-resolver`.
 3. **State:** add the key to `CanonPtzState`, and fill it in `convertStateToPtz`.
-4. **Diff:** add a member to the `CanonPtzCommand` union and an entry in `STATE_COMMANDS`. The compiler requires both. If the order of commands matters (for example a speed must be set before the preset recall that uses it), bring back a `COMMAND_PRIORITY` table and sort by it.
-5. **Send:** add a `case` for the new type to the `switch` in `sendCommand` (`index.ts`). `assertNever` in the `default` branch makes a missing `case` a compile error.
+4. **Diff:** add the new command to the `CanonPtzCommand` type and an entry in `STATE_COMMANDS`. The compiler requires both. If the order of commands matters (for example a speed must be set before the preset recall that uses it), sort the commands in `diffStates` before returning them.
+5. **Send:** add an `else if` branch for the new type in `sendCommand` (`index.ts`). `assertNever` in the final `else` makes a missing branch a compile error.
 6. **Tests:** add cases to `commands.spec.ts`, `state.spec.ts` and `diff.spec.ts`.
 
 ## Tests
@@ -152,5 +152,6 @@ npx eslint src/integrations/canonPTZ
 | `commands.spec.ts`                       | Serialize, deserialize and validate for each command                                                  |
 | `client.spec.ts`                         | Client with a fake transport: connection transitions, validation before sending, errors reported once |
 | `requests.spec.ts` / `responses.spec.ts` | Request building, query encoding, response parsing                                                    |
+| `httpTransport.spec.ts`                  | `XcHttpTransport` with a stubbed `fetch`: Livescope status 0 resolves, a missing header rejects       |
 
-Not yet covered: `XcHttpTransport` against a stubbed `fetch`, and `CanonPtzDevice` wiring with a fake client.
+Not yet covered: `XcHttpTransport` HTTP and network errors, timeouts, request queueing and authentication, and `CanonPtzDevice` wiring with a fake client.

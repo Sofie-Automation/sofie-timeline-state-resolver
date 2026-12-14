@@ -1,12 +1,9 @@
-/** Building XC requests and encoding them for the transport */
 import type { XcParams, XcRequest } from './types.js'
 
-/** Builds an info.cgi request for the given items */
 export function info(items: string[]): XcRequest {
 	return { endpoint: 'info.cgi', params: { item: items.join(',') } }
 }
 
-/** Builds a control.cgi request */
 export function control(params: XcParams): XcRequest {
 	return { endpoint: 'control.cgi', params }
 }

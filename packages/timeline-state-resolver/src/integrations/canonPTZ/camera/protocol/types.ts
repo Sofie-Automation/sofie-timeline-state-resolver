@@ -1,5 +1,3 @@
-/** Canon XC control protocol (BPE-7216-011): request and response types */
-
 /** Parsed XC response body: item name -> raw string value */
 export type XcResponse = Record<string, string>
 

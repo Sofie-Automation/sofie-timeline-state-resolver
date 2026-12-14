@@ -1,7 +1,3 @@
-/**
- * HTTP implementation of `XcTransport`: sends requests one at a time and maps
- * HTTP / Livescope failures to `XcError`. Request encoding and response parsing live in `requests.ts` and `responses.ts`.
- */
 import { EventEmitter } from 'node:events'
 import { noop } from '../../../../lib.js'
 import { LivescopeStatus, XcError, LIVESCOPE_MESSAGES } from './errors.js'
@@ -13,7 +9,6 @@ import { parseXcResponse } from './responses.js'
 const REQUEST_TIMEOUT = 5 * 1000
 const BASE_PATH = '/-wvhttp-01-/'
 
-/** Where and how to reach the camera */
 export interface XcHttpConfig {
 	host: string
 	port?: number
@@ -31,14 +26,13 @@ interface XcHttpTransportEvents {
 }
 
 /**
- * HTTP transport for the sessionless XC protocol (§3.1). Executes requests one at a time:
- * the protocol does not support pipelining (§3.1.3.2).
+ * HTTP transport for the sessionless XC protocol.
+ * The protocol does not support pipelining (§3.1.3.2).
  */
 export class XcHttpTransport extends EventEmitter<XcHttpTransportEvents> implements XcTransport {
 	/** The promise for the last request in line */
 	private _queue: Promise<unknown> = Promise.resolve()
 	private _disposed = false
-	/** Aborts in-flight requests on dispose */
 	private readonly _abortCtrl = new AbortController()
 
 	constructor(

@@ -6,7 +6,7 @@ export enum PowerMode {
 	Standby = 'standby',
 }
 
-/** Standby state (f.standby). Anything other than "standby" is treated as idle. */
+/** Queries the state of the camera. Anything other than "standby" is treated as idle. */
 export class PowerModeQuery implements Command<PowerMode> {
 	serialize(): XcRequest {
 		return info(['f.standby'])
