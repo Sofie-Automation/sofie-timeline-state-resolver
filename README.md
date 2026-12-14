@@ -22,6 +22,7 @@ Using this input, it resolves the expected state, diffs the state against curren
 - **Blackmagic Design Hyperdeck** record/playback devices - using the [hyperdeck-connection](https://github.com/Sofie-Automation/sofie-hyperdeck-connection) library
 - **Lawo** audio mixers - using the [emberplus](https://github.com/Sofie-Automation/sofie-emberplus-connection) library
 - **[OBS Studio](https://obsproject.com/)** live video production software
+- **Canon PTZ** cameras
 - **Panasonic PTZ** cameras
 - **Pharos** light control devices
 - **[Sisyfos](https://github.com/olzzon/sisyfos-audio-controller)** audio controller

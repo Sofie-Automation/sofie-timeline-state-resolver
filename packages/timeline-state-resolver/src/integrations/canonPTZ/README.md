@@ -1,6 +1,6 @@
 # Canon PTZ integration
 
-Controls Canon PTZ cameras over the **XC control protocol**, a sessionless HTTP API (Canon specification BPE-7216-011).
+Controls Canon PTZ cameras using the **XC protocol** using sessionless HTTP API. The protocol is described in Canon's _XC Protocol Specifications_ (BPE-7216-011).
 
 ## Overview
 
@@ -12,7 +12,6 @@ Controls Canon PTZ cameras over the **XC control protocol**, a sessionless HTTP 
 | Tilt control               | Not implemented |
 | Zoom control               | Not implemented |
 | Preset movement speed      | Not implemented |
-| Camera position feedback   | Not implemented |
 
 Limitations:
 - A preset sent while the camera is offline is not re-sent when it reconnects. TSR records the new state even when the command fails.
@@ -77,7 +76,7 @@ content: { deviceType: DeviceType.CANON_PTZ, type: TimelineContentTypeCanonPtz.P
 
 ## Extension guide
 
-1. Check the XC parameter in BPE-7216-011 (XC Control Specifications Document) and on the target camera model.
+1. Check the XC parameter in BPE-7216-011 and on the target camera model.
 2. Add a command class implementing `Command<TRes>` in `camera/commands/`.
 3. **For timeline control:** add the content type in `timeline-state-resolver-types` and the mapping in `$schemas/mappings.json`. Then extend `CanonPtzState`, `STATE_COMMANDS` in `diff.ts`, and `sendCommand`.
 4. **For an action:** add it to `$schemas/actions.json` and to `CanonPtzDevice.actions`. Reuse the `id` and payload from `src/$schemas/generic-ptz-actions.json` if the action exists there.
@@ -94,9 +93,9 @@ The tests are mocked, so verify new features on a real camera as well.
 
 ### Testing with a real camera
 
-`packages/quick-tsr` plays a timeline against real devices. Its `input/` folder already contains Canon devices, mappings and preset timeline objects.
+`packages/quick-tsr` plays a timeline against real devices. It reads the devices, mappings and timeline from its `input/` folder.
 
-1. Set the camera's `host` and `port` in `packages/quick-tsr/input/devices.ts`.
+1. In `packages/quick-tsr/input/`, make sure that `devices.ts` has a Canon device with the camera's `host` and `port`, `mappings.ts` has a `PresetMem` mapping for it, and `timeline.ts` has a preset object on that layer.
 2. Run `yarn build` in the repository root, because quick-tsr uses the built packages.
 3. Run `yarn start` in `packages/quick-tsr`.
 4. Change the `preset` values in `input/timeline.ts`. quick-tsr reloads the files when they are saved.
