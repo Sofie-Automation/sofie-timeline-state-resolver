@@ -56,8 +56,8 @@ export class XcError extends Error {
 		reason: string,
 		options?: ErrorOptions
 	) {
-		const message = `${endpoint}: ${reason}${httpStatus === 0 ? '' : ` (HTTP ${httpStatus})`}`
-		super(message, options)
+		const httpStatusLabel = httpStatus === 0 ? '' : ` (HTTP ${httpStatus})`
+		super(`${endpoint}: ${reason}${httpStatusLabel}`, options)
 		this.name = 'XcError'
 	}
 }

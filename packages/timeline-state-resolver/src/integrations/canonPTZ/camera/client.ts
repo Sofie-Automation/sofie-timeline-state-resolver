@@ -74,7 +74,7 @@ export class CanonPtzClient extends EventEmitter<CanonPtzClientEvents> {
 		// Commands sent right after init (e.g. the first timeline state) would otherwise be
 		// validated against empty capabilities while the capabilities query is still in flight.
 		// A failed load is handled by _check(); validation then falls back to its defaults.
-		if (command.validate && this._capabilitiesLoading) {
+		if (command.validate && this._capabilitiesLoading !== undefined) {
 			await this._capabilitiesLoading.catch(noop)
 		}
 		const validCommand = command.validate?.(this._capabilities) ?? command

@@ -59,7 +59,8 @@ export class CanonPtzDevice implements Device<CanonPTZDeviceTypes, CanonPtzState
 		return true
 	}
 
-	async terminate(): Promise<void> {
+	// Nothing to await here, but the Device interface requires terminate() to return a promise
+	async terminate(): Promise<void> /* NOSONAR */ {
 		this._client?.dispose()
 	}
 
