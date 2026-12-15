@@ -105,7 +105,9 @@ export class TSRHandler {
 			console.log(`Device ${deviceId} connection error: ${context} = ${err.message}`)
 		})
 		this.tsr.connectionManager.on('connectionEvent:commandError', (deviceId: string, err: Error, context) => {
-			console.log(`Device ${deviceId} command error: ${err.message} ${JSON.stringify(context)}`)
+			console.log(
+				`Device ${deviceId} command error: ${err.message} (${context.context}, timeline object ${context.timelineObjId})`
+			)
 		})
 		this.tsr.connectionManager.on('connectionEvent:warning', (deviceId: string, warning: string) => {
 			console.log(`Device ${deviceId} connection warning: ${warning}`)

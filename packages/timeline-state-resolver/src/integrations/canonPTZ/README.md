@@ -78,9 +78,9 @@ content: { deviceType: DeviceType.CANON_PTZ, type: TimelineContentTypeCanonPtz.P
 
 1. Look up the command in Canon's _XC Protocol Specifications_ and confirm that the target camera model supports it.
 2. Add a command class implementing `Command<TRes>` in `camera/commands/`.
-3. **For timeline control:** add the content type in `timeline-state-resolver-types` and the mapping in `$schemas/mappings.json`. Then extend `CanonPtzState`, `STATE_COMMANDS` in `diff.ts`, and `sendCommand`.
+3. **For timeline control:** add the content type in `timeline-state-resolver-types` and the mapping in `$schemas/mappings.json`. Then extend `CanonPtzState` and `convertStateToPtz` in `state.ts`, `CanonPtzCommand` and `STATE_COMMANDS` in `diff.ts`, and `sendCommand` in `index.ts`.
 4. **For an action:** add it to `$schemas/actions.json` and to `CanonPtzDevice.actions`. Reuse the `id` and payload from `src/$schemas/generic-ptz-actions.json` if the action exists there.
-5. Run `yarn generate-schema-types` after changing a schema.
+5. Run `yarn build` in the repository root after changing a schema or the types package. It regenerates the schema types and rebuilds the packages that the tests import.
 6. Add tests and run them:
 
 ```sh
