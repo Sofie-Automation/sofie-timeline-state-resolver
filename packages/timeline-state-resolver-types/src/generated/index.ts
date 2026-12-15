@@ -16,6 +16,9 @@ import type { AbstractDeviceTypes } from './abstract.js'
 export * from './atem'
 import type { AtemDeviceTypes } from './atem.js'
 
+export * from './canonPTZ'
+import type { CanonPTZDeviceTypes } from './canonPTZ.js'
+
 export * from './casparCG'
 import type { CasparCGDeviceTypes } from './casparCG.js'
 
@@ -101,6 +104,7 @@ import type { WebsocketClientDeviceTypes } from './websocketClient.js'
 export interface TSRDeviceTypesMap {
 	[DeviceType.ABSTRACT]: AbstractDeviceTypes
 	[DeviceType.ATEM]: AtemDeviceTypes
+	[DeviceType.CANON_PTZ]: CanonPTZDeviceTypes
 	[DeviceType.CASPARCG]: CasparCGDeviceTypes
 	[DeviceType.HTTPSEND]: HttpSendDeviceTypes
 	[DeviceType.HTTPWATCHER]: HttpWatcherDeviceTypes

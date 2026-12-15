@@ -1,0 +1,23 @@
+{
+	"$schema": "../../../../../timeline-state-resolver-api/$schemas/action-schema.json",
+	"actions": [
+		{
+			"id": "recallPreset",
+			"name": "Recall in-camera Preset",
+			"destructive": false,
+			"payload": {
+				"type": "object",
+				"properties": {
+					"presetNumber": {
+						"type": "integer",
+						"ui:title": "Preset Number",
+						"ui:summaryTitle": "Preset Number",
+						"description": "Preset number, within the range supported by the camera"
+					}
+				},
+				"required": ["presetNumber"],
+				"additionalProperties": false
+			}
+		}
+	]
+}

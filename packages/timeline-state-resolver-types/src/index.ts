@@ -12,6 +12,7 @@ import { TimelineContentLawoAny } from './integrations/lawo/timeline.js'
 import { TimelineContentOSCAny } from './integrations/osc/timeline.js'
 import { TimelineContentPharosAny } from './integrations/pharos/timeline.js'
 import { TimelineContentPanasonicPtzAny } from './integrations/panasonicPTZ/timeline.js'
+import { TimelineContentCanonPtzAny } from './integrations/canonPTZ/timeline.js'
 import { TimelineContentAbstractAny } from './integrations/abstract/timeline.js'
 import { TimelineContentQuantelAny } from './integrations/quantel/timeline.js'
 import { TimelineContentShotoku } from './integrations/shotoku/timeline.js'
@@ -42,6 +43,7 @@ export * from './integrations/ograf/timeline.js'
 export * from './integrations/osc/timeline.js'
 export * from './integrations/pharos/timeline.js'
 export * from './integrations/panasonicPTZ/timeline.js'
+export * from './integrations/canonPTZ/timeline.js'
 export * from './integrations/sisyfos/timeline.js'
 export * from './integrations/sofieChef/timeline.js'
 export * from './integrations/quantel/timeline.js'
@@ -135,6 +137,7 @@ export interface TimelineContentMap {
 	[DeviceType.OSC]: TimelineContentOSCAny
 	[DeviceType.PHAROS]: TimelineContentPharosAny
 	[DeviceType.PANASONIC_PTZ]: TimelineContentPanasonicPtzAny
+	[DeviceType.CANON_PTZ]: TimelineContentCanonPtzAny
 	[DeviceType.QUANTEL]: TimelineContentQuantelAny
 	[DeviceType.SHOTOKU]: TimelineContentShotoku
 	[DeviceType.SISYFOS]: TimelineContentSisyfosAny

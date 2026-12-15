@@ -88,6 +88,10 @@ export function assertNever(_never: never): void {
 	// Do nothing. This is a type guard
 }
 
+export function noop(): void {
+	// Do nothing
+}
+
 export function actionNotFoundMessage(id: never): ActionExecutionResult<any> {
 	// Note: (id: never) is an assertNever(actionId)
 

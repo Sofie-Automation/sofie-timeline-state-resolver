@@ -11,6 +11,7 @@ import { QuantelDevice } from '../integrations/quantel/index.js'
 import { HyperdeckDevice } from '../integrations/hyperdeck/index.js'
 import { OBSDevice } from '../integrations/obs/index.js'
 import { PanasonicPtzDevice } from '../integrations/panasonicPTZ/index.js'
+import { CanonPtzDevice } from '../integrations/canonPTZ/index.js'
 import { LawoDevice } from '../integrations/lawo/index.js'
 import { SofieChefDevice } from '../integrations/sofieChef/index.js'
 import { PharosDevice } from '../integrations/pharos/index.js'
@@ -39,6 +40,7 @@ export type ImplementedServiceDeviceTypes =
 	| DeviceType.OSC
 	| DeviceType.MULTI_OSC
 	| DeviceType.PANASONIC_PTZ
+	| DeviceType.CANON_PTZ
 	| DeviceType.PHAROS
 	| DeviceType.SHOTOKU
 	| DeviceType.SINGULAR_LIVE
@@ -133,6 +135,12 @@ export const DevicesDict: Record<ImplementedServiceDeviceTypes, DeviceEntry> = {
 		deviceClass: PanasonicPtzDevice,
 		canConnect: true,
 		deviceName: (deviceId: string) => 'Panasonic PTZ ' + deviceId,
+		executionMode: () => 'salvo',
+	},
+	[DeviceType.CANON_PTZ]: {
+		deviceClass: CanonPtzDevice,
+		canConnect: true,
+		deviceName: (deviceId: string) => 'Canon PTZ ' + deviceId,
 		executionMode: () => 'salvo',
 	},
 	[DeviceType.PHAROS]: {
