@@ -75,11 +75,10 @@
 		"production"
 	],
 	"dependencies": {
-		"@apidevtools/json-schema-ref-parser": "^15.5.2",
-		"i18next": "^25.10.10",
+		"@apidevtools/json-schema-ref-parser": "^16.1.1",
 		"i18next-cli": "^1.98.0",
-		"i18next-conv": "^16.0.0",
-		"json-schema-to-typescript": "^15.0.4",
+		"i18next-conv": "^17.0.0",
+		"json-schema-to-typescript": "^16.0.0",
 		"meow": "^14.1.0"
 	},
 	"publishConfig": {

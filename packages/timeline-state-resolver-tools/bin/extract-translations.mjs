@@ -26,4 +26,7 @@ if (!packageName || !sourcePath) {
 	process.exit(1)
 }
 
-extractTranslations(packageName, sourcePath).catch(console.error)
+extractTranslations(packageName, sourcePath).catch((e) => {
+	console.error(e)
+	process.exit(1)
+})
