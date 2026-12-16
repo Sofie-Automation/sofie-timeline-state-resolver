@@ -19,8 +19,8 @@ import {
 	VShow,
 	VTemplate,
 } from '@tv2media/v-connection'
-import { CommandResult } from '@tv2media/v-connection/dist/msehttp'
-import { PepResponse } from '@tv2media/v-connection/dist/peptalk'
+import { CommandResult } from '@tv2media/v-connection/dist/msehttp.js'
+import { PepResponse } from '@tv2media/v-connection/dist/peptalk.js'
 import _ from 'underscore'
 import { vi } from 'vitest'
 import type { Mock } from 'vitest'

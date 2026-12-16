@@ -1,4 +1,4 @@
-import { Complete } from 'atem-state/dist/util'
+import { Complete } from 'atem-state/dist/util.js'
 import { DeviceTimelineStateObject } from 'timeline-state-resolver-api'
 import { Timeline, TSRTimelineContent } from 'timeline-state-resolver-types'
 

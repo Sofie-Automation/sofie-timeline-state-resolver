@@ -1,4 +1,5 @@
 import { EventEmitter } from 'node:events'
+import { createRequire } from 'node:module'
 
 import {
 	type DeviceStatus,
@@ -25,6 +26,9 @@ import { StateHandler } from './stateHandler.js'
 import { StateTracker } from './stateTracker.js'
 import type { DeviceOptionsAny, DeviceTypeExt, ExpectedPlayoutItem, SomeTSRStateEvent } from '../index.js'
 import type { StateChangeReport } from './measure.js'
+
+// Plugins are loaded with require() because this has to be synchronous. It can load ES modules too, as long as they don't use top-level await
+const require = createRequire(import.meta.url)
 
 type Config = DeviceOptionsAny
 type DeviceState = object
@@ -73,7 +77,7 @@ export interface DeviceInstanceEvents extends Omit<DeviceEvents, 'connectionChan
 	stateEvent: [events: SomeTSRStateEvent[]]
 }
 
-// Future: it would be nice for this to be async, so that we can support proper ESM, but that isnt compatible with calling this in the constructor.
+// Future: it would be nice for this to be async, so that we can support plugins using top-level await, but that isnt compatible with calling this in the constructor.
 function loadDeviceIntegration(pluginPath: string | null, deviceType: DeviceType): DeviceEntry | undefined {
 	if (!pluginPath) {
 		// No pluginPath means this is a builtin
@@ -81,7 +85,6 @@ function loadDeviceIntegration(pluginPath: string | null, deviceType: DeviceType
 	}
 
 	try {
-		// eslint-disable-next-line @typescript-eslint/no-require-imports
 		const plugin = require(pluginPath)
 
 		const pluginDevices = plugin.Devices
@@ -147,7 +150,6 @@ export class DeviceInstanceWrapper extends EventEmitter<DeviceInstanceEvents> {
 		this._device = new deviceSpecs.deviceClass(this._getDeviceContextAPI())
 
 		try {
-			// eslint-disable-next-line @typescript-eslint/no-require-imports
 			this._version = pluginPath ? require(`${pluginPath}/package.json`)?.version : undefined
 		} catch {
 			this._version = undefined

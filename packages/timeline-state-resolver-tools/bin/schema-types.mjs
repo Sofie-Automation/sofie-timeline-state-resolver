@@ -451,14 +451,14 @@ export type DeviceOptions${dirId} = DeviceOptionsBase<DeviceType.${deviceTypeId}
 			displayName: generateTranslation('${toTitleCase(dirId)}'),\n`
 
 	if (hasActionsSchema) {
-		manifestFileImports += `import ${dirId}Actions = require('./$schemas/generated/${dir}/actions.json')\n`
+		manifestFileImports += `import ${dirId}Actions from './$schemas/generated/${dir}/actions.json' with { type: 'json' }\n`
 		manifestFileSubdevices += `\t\t\tactions: ${dirId}Actions.actions.map(stringifyActionSchema),\n`
 	}
-	manifestFileImports += `import ${dirId}Options = require('./$schemas/generated/${dir}/options.json')\n`
+	manifestFileImports += `import ${dirId}Options from './$schemas/generated/${dir}/options.json' with { type: 'json' }\n`
 	manifestFileSubdevices += `\t\t\tconfigSchema: JSON.stringify(${dirId}Options),\n`
 
 	if (hasMappingsSchema) {
-		manifestFileImports += `import ${dirId}Mappings = require('./$schemas/generated/${dir}/mappings.json')\n`
+		manifestFileImports += `import ${dirId}Mappings from './$schemas/generated/${dir}/mappings.json' with { type: 'json' }\n`
 		manifestFileSubdevices += `\t\t\tmappingsSchemas: stringifyMappingSchema(${dirId}Mappings),\n`
 	} else {
 		manifestFileSubdevices += `\t\t\tmappingsSchemas: {},\n`
@@ -525,7 +525,7 @@ export enum DeviceType {\n\t${deviceTypeEnum.map((type) => `${type} = '${toConst
 		BANNER +
 		`
 import { DeviceType } from 'timeline-state-resolver-types'
-import CommonOptions = require('./$schemas/common-options.json')
+import CommonOptions from './$schemas/common-options.json' with { type: 'json' }
 import { generateTranslation } from './lib.js'
 import { stringifyActionSchema, stringifyMappingSchema, TSRManifest } from './manifestLib.js'
 `

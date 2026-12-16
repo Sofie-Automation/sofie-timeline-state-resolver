@@ -19,22 +19,24 @@ const SOCKET_EVENTS: Map<string, (...args: any[]) => void> = new Map()
 
 vi.mock('osc', () => {
 	return {
-		UDPPort: vi.fn().mockImplementation(function () {
-			return {
-				open: MOCKED_SOCKET_CONNECT,
-				send: MOCKED_SOCKET_WRITE,
-				on: (event: string, listener: (...args: any[]) => void) => {
-					SOCKET_EVENTS.set(event, listener)
-				},
-				once: (event: string, listener: (...args: any[]) => void) => {
-					SOCKET_EVENTS.set(event, (...args: any[]) => {
-						SOCKET_EVENTS.delete(event)
-						return listener(...args)
-					})
-				},
-				close: vi.fn(),
-			}
-		}),
+		default: {
+			UDPPort: vi.fn().mockImplementation(function () {
+				return {
+					open: MOCKED_SOCKET_CONNECT,
+					send: MOCKED_SOCKET_WRITE,
+					on: (event: string, listener: (...args: any[]) => void) => {
+						SOCKET_EVENTS.set(event, listener)
+					},
+					once: (event: string, listener: (...args: any[]) => void) => {
+						SOCKET_EVENTS.set(event, (...args: any[]) => {
+							SOCKET_EVENTS.delete(event)
+							return listener(...args)
+						})
+					},
+					close: vi.fn(),
+				}
+			}),
+		},
 	}
 })
 

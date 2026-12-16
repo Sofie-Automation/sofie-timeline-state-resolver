@@ -1,5 +1,5 @@
 import { Model as EmberModel } from 'emberplus-connection'
-import { EmberValue } from 'emberplus-connection/dist/types'
+import { EmberValue } from 'emberplus-connection/dist/types/index.js'
 import { DeviceTimelineState } from 'timeline-state-resolver-api'
 import {
 	DeviceType,

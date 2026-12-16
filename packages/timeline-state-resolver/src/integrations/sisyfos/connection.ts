@@ -1,7 +1,6 @@
 import { EventEmitter } from 'node:events'
 
-import * as osc from 'osc'
-import { MetaArgument } from 'osc'
+import osc, { MetaArgument } from 'osc'
 
 /** How often to check connection status */
 const CONNECTIVITY_INTERVAL = 3000 // ms

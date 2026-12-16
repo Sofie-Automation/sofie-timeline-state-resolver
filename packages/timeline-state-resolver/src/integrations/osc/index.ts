@@ -1,5 +1,5 @@
 import Debug from 'debug'
-import * as osc from 'osc'
+import osc from 'osc'
 import {
 	DeviceStatusDetail,
 	DeviceStatusInput,

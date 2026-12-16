@@ -1,5 +1,5 @@
 /* eslint-disable vitest/expect-expect */
-import { ParameterType } from 'emberplus-connection/dist/model'
+import { ParameterType } from 'emberplus-connection/dist/model/index.js'
 import { DeviceTimelineState } from 'timeline-state-resolver-api'
 import {
 	DeviceType,

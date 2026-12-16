@@ -1,7 +1,7 @@
 import { promisify } from 'util'
 
 import * as AtemConnection from 'atem-connection'
-import { ISerializableCommand } from 'atem-connection/dist/commands'
+import { ISerializableCommand } from 'atem-connection/dist/commands/index.js'
 import { AtemOptions } from 'timeline-state-resolver-types'
 import { expect } from 'vitest'
 

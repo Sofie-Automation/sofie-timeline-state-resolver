@@ -1,5 +1,5 @@
 import * as AtemConnection from 'atem-connection'
-import { SuperSourceArtOption } from 'atem-connection/dist/enums'
+import { SuperSourceArtOption } from 'atem-connection/dist/enums/index.js'
 import { Defaults } from 'atem-state'
 import { DeviceTimelineStateObject } from 'timeline-state-resolver-api'
 import {

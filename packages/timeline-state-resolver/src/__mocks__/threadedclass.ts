@@ -1,8 +1,11 @@
-import * as path from 'node:path'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-import { threadedClass as origThreadedClass, ThreadedClassConfig } from 'threadedclass'
+import origThreadedClassPkg, { ThreadedClassConfig } from 'threadedclass'
 
 export * from 'threadedclass'
+
+const distDir = fileURLToPath(new URL('../../dist', import.meta.url))
 
 /**
  * The modules which are loaded through threadedClass.
@@ -25,18 +28,13 @@ export async function threadedClass(
 	constructorArgs: any[],
 	config?: ThreadedClassConfig
 ): Promise<any> {
-	const modulePath = orgModule.split('/dist/')[1]
+	const modulePath = path.relative(distDir, orgModule).replaceAll('\\', '/')
 	const importModule = sourceModules[modulePath]
 	if (!importModule) throw new Error(`No source module defined for "${orgModule}"`)
 
 	if (!config?.disableMultithreading) {
 		// A real thread can only run the built version
-		return origThreadedClass<any, any>(
-			path.join(__dirname, '../../dist', modulePath),
-			orgExport,
-			constructorArgs as any,
-			config
-		)
+		return origThreadedClassPkg.threadedClass<any, any>(orgModule, orgExport, constructorArgs as any, config)
 	}
 
 	const loadedClass = (await importModule())[orgExport]
@@ -44,10 +42,12 @@ export async function threadedClass(
 	const loadedClasses = ((globalThis as any).__threadedClassSources ??= {})
 	loadedClasses[orgExport] = loadedClass
 
-	return origThreadedClass<any, any>(
-		path.join(__dirname, '_threadedclass-module.cjs'),
+	return origThreadedClassPkg.threadedClass<any, any>(
+		fileURLToPath(new URL('./_threadedclass-module.cjs', import.meta.url)),
 		orgExport,
 		constructorArgs as any,
 		config
 	)
 }
+
+export default { ...origThreadedClassPkg, threadedClass }

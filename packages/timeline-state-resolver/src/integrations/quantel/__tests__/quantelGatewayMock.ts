@@ -55,7 +55,7 @@ export function setupQuantelGatewayMock() {
 	const onDelete = vi.fn(async (options) => handleRequest(quantelServer, onRequestRaw, 'delete', options))
 
 	// The gateway client does its own require('got') of its own version, which vi.mock() has no effect on
-	const require = createRequire(__filename)
+	const require = createRequire(import.meta.url)
 	createRequire(require.resolve('tv-automation-quantel-gateway-client'))('got').default = got
 
 	got.setMockGet(onGet)

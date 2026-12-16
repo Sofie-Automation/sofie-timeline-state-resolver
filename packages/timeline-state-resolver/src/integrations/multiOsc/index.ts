@@ -1,4 +1,4 @@
-import * as osc from 'osc'
+import osc from 'osc'
 import {
 	DeviceStatusInput,
 	DeviceType,
