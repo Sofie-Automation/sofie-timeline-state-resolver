@@ -8,8 +8,8 @@ import {
 	TSRTimelineContent,
 	TSRTimelineObjProps,
 } from 'timeline-state-resolver-types'
-import { PartialDeep } from 'type-fest'
 import type { DeviceTimelineStateObject, FinishedTrace, Trace } from 'timeline-state-resolver-api'
+import type { PartialDeep } from 'type-fest'
 
 export function literal<T>(o: T) {
 	return o

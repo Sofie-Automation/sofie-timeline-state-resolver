@@ -78,7 +78,9 @@ function jsonToPoPlugin(translationNamespace, extractionStats) {
 					}
 
 					// Merge: use existing translations for known keys, empty string for new keys
-					const newTranslations = result.newTranslations[translationNamespace]
+					// The keys are only nested inside of the namespace if the existing file was like that
+					const namespaced = result.newTranslations[translationNamespace]
+					const newTranslations = typeof namespaced === 'object' ? namespaced : result.newTranslations
 					const newKeys = Object.keys(newTranslations)
 					const merged = {}
 					let keysMerged = 0

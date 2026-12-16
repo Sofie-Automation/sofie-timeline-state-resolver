@@ -17,6 +17,7 @@ import {
 	HyperdeckStatusCode,
 	Mappings,
 	StatusCode,
+	TransportStatus as TimelineTransportStatus,
 	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
 import type { Device, DeviceContextAPI, DeviceTimelineState } from 'timeline-state-resolver-api'
@@ -70,7 +71,14 @@ export class HyperdeckDevice implements Device<
 					await this._hyperdeck.sendCommand(new HyperdeckCommands.RemoteCommand(true))
 
 					this._queryCurrentState()
+						.catch((e) => {
+							this.context.logger.error('Hyperdeck failed to query current state', e)
+							return getDefaultHyperdeckState()
+						})
 						.then(async (state) => {
+							// We haven't wanted anything from the device yet, so whatever it is doing was not started by us
+							if (this._expectedTransportStatus === undefined) state.isUncontrolled = true
+
 							if (firstConnect) {
 								firstConnect = false
 								this._slotCount = await this._querySlotNumber()
@@ -216,9 +224,26 @@ export class HyperdeckDevice implements Device<
 		oldHyperdeckState: HyperdeckDeviceState | undefined,
 		newHyperdeckState: HyperdeckDeviceState
 	): Array<HyperdeckCommandWithContext> {
+		// The device could already be doing what we want (eg after a restart), in which case there won't be a command to track this from
+		if (oldHyperdeckState?.transport.status === newHyperdeckState.transport.status) {
+			if (newHyperdeckState.transport.status === TimelineTransportStatus.PLAY) {
+				this._adoptExpectedTransportStatus(TransportStatus.PLAY)
+			} else if (newHyperdeckState.transport.status === TimelineTransportStatus.RECORD) {
+				this._adoptExpectedTransportStatus(TransportStatus.RECORD)
+			}
+		}
+
 		return diffHyperdeckStates(oldHyperdeckState, newHyperdeckState, (err) => {
 			this.context.logger.error('Hyperdeck diffStates', err)
 		})
+	}
+
+	private _adoptExpectedTransportStatus(status: TransportStatus): void {
+		if (this._expectedTransportStatus === status) return
+		this._expectedTransportStatus = status
+
+		// The device could have stopped since we queried it, and won't notify us about that again
+		this._connectionChanged()
 	}
 
 	async sendCommand(cwc: HyperdeckCommandWithContext): Promise<void> {
@@ -346,8 +371,6 @@ export class HyperdeckDevice implements Device<
 	 * Gets the current state of the device
 	 */
 	private async _queryCurrentState(): Promise<HyperdeckDeviceState> {
-		if (!this._connected) return getDefaultHyperdeckState()
-
 		const [notifyRes, transportRes] = await Promise.all([
 			this._hyperdeck.sendCommand(new HyperdeckCommands.NotifyGetCommand()),
 			this._hyperdeck.sendCommand(new HyperdeckCommands.TransportInfoCommand()),
@@ -355,7 +378,11 @@ export class HyperdeckDevice implements Device<
 
 		const res: HyperdeckDeviceState = {
 			notify: notifyRes,
-			transport: transportRes,
+			transport: {
+				...transportRes,
+				// The clip is only relevant while it is playing. Otherwise playing it must go back to the start of the clip
+				clipId: transportRes.status === TransportStatus.PLAY ? transportRes.clipId : null,
+			},
 			timelineObjId: 'currentState',
 		}
 		return res

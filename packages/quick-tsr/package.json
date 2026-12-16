@@ -28,7 +28,7 @@
 		"test": "echo \"Note: no test specified for quick-tsr\" && exit 0"
 	},
 	"engines": {
-		"node": ">= 22.18"
+		"node": ">= 22.22"
 	},
 	"keywords": [
 		"broadcast",
@@ -44,7 +44,7 @@
 		"production"
 	],
 	"dependencies": {
-		"chokidar": "^3.6.0",
+		"chokidar": "^6.0.0",
 		"threadedclass": "^1.4.1",
 		"timeline-state-resolver": "10.0.0",
 		"timeline-state-resolver-types": "10.0.0",

@@ -51,7 +51,7 @@
 		"validate:dev-dependencies": "yarn npm audit --environment development"
 	},
 	"engines": {
-		"node": ">= 22.18"
+		"node": ">= 22.22"
 	},
 	"files": [
 		"/dist",

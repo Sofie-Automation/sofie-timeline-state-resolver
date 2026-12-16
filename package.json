@@ -22,7 +22,7 @@
     "lint:prettier": "prettier --check .",
     "lint:prettier:fix": "prettier --write .",
     "lint:fix": "yarn lint:eslint --fix && yarn lint:prettier:fix",
-    "license-validate": "sofie-licensecheck --allowPackages 'i18next-conv@16.0.0;p-from-callback@2.0.0;quick-tsr'",
+    "license-validate": "sofie-licensecheck --allowPackages 'i18next-conv@17.0.0;p-from-callback@3.0.0;quick-tsr'",
     "test": "run lint && yarn workspaces foreach -Apiv --topological-dev --exclude timeline-state-resolver-packages run test",
     "test:changed": "yarn workspaces foreach -Rpiv --topological-dev --since=origin/main --exclude timeline-state-resolver-packages run test",
     "unit": "yarn workspaces foreach -Apiv --topological-dev --exclude timeline-state-resolver-packages run unit",

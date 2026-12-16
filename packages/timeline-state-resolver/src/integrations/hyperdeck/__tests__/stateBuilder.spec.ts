@@ -35,6 +35,7 @@ describe('State Builder', () => {
 			}
 
 			const expectedState = getDefaultHyperdeckState()
+			expectedState.isUncontrolled = true
 
 			const deviceState1 = convertTimelineStateToHyperdeckState(mockState1, myLayerMappings)
 			expect(deviceState1).toEqual(expectedState)
