@@ -87,8 +87,7 @@
 		"production"
 	],
 	"dependencies": {
-		"kairos-lib": "1.0.0",
-		"tslib": "^2.9.1"
+		"kairos-lib": "1.0.0"
 	},
 	"publishConfig": {
 		"access": "public"

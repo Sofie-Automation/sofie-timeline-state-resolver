@@ -6,6 +6,7 @@
 		"outDir": "./dist",
 		"rootDir": "./src",
 		"types": ["node"],
+		"importHelpers": false,
 		"module": "node20",
 		"esModuleInterop": true,
 		"composite": true

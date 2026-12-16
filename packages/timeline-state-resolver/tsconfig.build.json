@@ -6,6 +6,7 @@
 		"outDir": "./dist",
 		"rootDir": "./src",
 		"types": ["node"],
+		"importHelpers": false,
 		"composite": true,
 		"skipLibCheck": true,
 		"target": "es2022",

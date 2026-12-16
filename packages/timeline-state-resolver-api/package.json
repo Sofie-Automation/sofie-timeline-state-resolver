@@ -83,9 +83,6 @@
 		"rundown",
 		"production"
 	],
-	"dependencies": {
-		"tslib": "^2.9.1"
-	},
 	"peerDependencies": {
 		"timeline-state-resolver-types": "10.0.0"
 	},
