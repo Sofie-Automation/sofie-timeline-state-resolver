@@ -305,7 +305,7 @@ describe('Hyperdeck', () => {
 				clipId: 3,
 			})
 
-			expect(state.transport.clipId).toBe(null)
+			expect(state.transport.clipId).toBeNull()
 		})
 
 		test('is controlled when we wanted something while disconnected', async () => {
@@ -334,7 +334,10 @@ describe('Hyperdeck', () => {
 		})
 
 		test('expects a recording that was already running to keep running', async () => {
-			const { device, state } = await connectDevice({ status: HyperdeckConnection.TransportStatus.RECORD })
+			const { context, device, state } = await connectDevice({
+				status: HyperdeckConnection.TransportStatus.RECORD,
+			})
+			context.connectionChanged.mockClear()
 
 			const recordingState = getDefaultHyperdeckState()
 			recordingState.transport.status = TransportStatus.RECORD
@@ -342,6 +345,13 @@ describe('Hyperdeck', () => {
 			expect(device.diffStates(state, recordingState)).toHaveLength(0)
 
 			expect(device['_expectedTransportStatus']).toBe('record')
+
+			// The recording could have stopped already, so the status needs to be reported
+			expect(context.connectionChanged).toHaveBeenCalledTimes(1)
+
+			// But only when it changes
+			device.diffStates(recordingState, recordingState)
+			expect(context.connectionChanged).toHaveBeenCalledTimes(1)
 		})
 	})
 })

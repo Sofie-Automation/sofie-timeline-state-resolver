@@ -227,15 +227,23 @@ export class HyperdeckDevice implements Device<
 		// The device could already be doing what we want (eg after a restart), in which case there won't be a command to track this from
 		if (oldHyperdeckState?.transport.status === newHyperdeckState.transport.status) {
 			if (newHyperdeckState.transport.status === TimelineTransportStatus.PLAY) {
-				this._expectedTransportStatus = TransportStatus.PLAY
+				this._adoptExpectedTransportStatus(TransportStatus.PLAY)
 			} else if (newHyperdeckState.transport.status === TimelineTransportStatus.RECORD) {
-				this._expectedTransportStatus = TransportStatus.RECORD
+				this._adoptExpectedTransportStatus(TransportStatus.RECORD)
 			}
 		}
 
 		return diffHyperdeckStates(oldHyperdeckState, newHyperdeckState, (err) => {
 			this.context.logger.error('Hyperdeck diffStates', err)
 		})
+	}
+
+	private _adoptExpectedTransportStatus(status: TransportStatus): void {
+		if (this._expectedTransportStatus === status) return
+		this._expectedTransportStatus = status
+
+		// The device could have stopped since we queried it, and won't notify us about that again
+		this._connectionChanged()
 	}
 
 	async sendCommand(cwc: HyperdeckCommandWithContext): Promise<void> {

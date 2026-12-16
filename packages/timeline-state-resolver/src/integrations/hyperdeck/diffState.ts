@@ -177,7 +177,13 @@ export function diffHyperdeckStates(
 			const leaveRunning =
 				newHyperdeckState.isUncontrolled && (!oldHyperdeckState || oldHyperdeckState.isUncontrolled)
 
-			if (!leaveRunning && oldHyperdeckState?.transport.status !== newHyperdeckState.transport.status) {
+			// The device could still be running if it was left like that, even though our old state says that it is stopped
+			const takingControl = oldHyperdeckState?.isUncontrolled && !newHyperdeckState.isUncontrolled
+
+			if (
+				!leaveRunning &&
+				(takingControl || oldHyperdeckState?.transport.status !== newHyperdeckState.transport.status)
+			) {
 				// Stop playback/recording
 				commandsToAchieveState.push({
 					command: new HyperdeckCommands.StopCommand(),

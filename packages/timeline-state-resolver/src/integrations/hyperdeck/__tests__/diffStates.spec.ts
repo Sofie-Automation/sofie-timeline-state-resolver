@@ -107,6 +107,15 @@ describe('Diff States', () => {
 			expect(commands[0].command).toBeInstanceOf(Commands.StopCommand)
 		})
 
+		test('to an explicit stop after being left running', async () => {
+			// Nothing was sent to reach the uncontrolled state, so the device could still be running
+			const commands = diffHyperdeckStates(createUncontrolledState(), createStoppedState(), jest.fn())
+			expect(commands).toHaveLength(1)
+			expect(commands[0].command).toBeInstanceOf(Commands.StopCommand)
+
+			expect(diffHyperdeckStates(createStoppedState(), createStoppedState(), jest.fn())).toHaveLength(0)
+		})
+
 		test('from uncontrolled recording to an explicit stop', async () => {
 			const oldState = { ...createRecordingState(undefined), isUncontrolled: true }
 			const commands = diffHyperdeckStates(oldState, createStoppedState(), jest.fn())
