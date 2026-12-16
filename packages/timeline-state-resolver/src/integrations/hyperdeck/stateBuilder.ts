@@ -29,6 +29,11 @@ export interface HyperdeckDeviceState {
 	transport: HyperdeckDeviceTransportState
 	/** The timelineObject this state originates from */
 	timelineObjId: string
+	/**
+	 * Set when nothing is asking for this transport state: there is no object on the timeline for it,
+	 * or it was read from a device that we haven't sent any transport commands to yet.
+	 */
+	isUncontrolled?: boolean
 }
 
 export function getDefaultHyperdeckState(): HyperdeckDeviceState {
@@ -60,6 +65,7 @@ export function convertTimelineStateToHyperdeckState(
 ): HyperdeckDeviceState {
 	// Convert the timeline state into something we can use easier:
 	const deviceState = getDefaultHyperdeckState()
+	let hasTransportObject = false
 
 	for (const tlObject of state.objects) {
 		const content = tlObject.content
@@ -71,6 +77,8 @@ export function convertTimelineStateToHyperdeckState(
 			mapping.options.mappingType === MappingHyperdeckType.Transport &&
 			content.type === TimelineContentTypeHyperdeck.TRANSPORT
 		) {
+			hasTransportObject = true
+
 			if (!deviceState.transport) {
 				switch (content.status) {
 					case TransportStatus.PREVIEW:
@@ -123,6 +131,8 @@ export function convertTimelineStateToHyperdeckState(
 			}
 		}
 	}
+
+	if (!hasTransportObject) deviceState.isUncontrolled = true
 
 	return deviceState
 }

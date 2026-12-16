@@ -173,7 +173,11 @@ export function diffHyperdeckStates(
 			break
 		}
 		case TransportStatus.STOPPED: {
-			if (oldHyperdeckState?.transport.status !== newHyperdeckState.transport.status) {
+			// If the device was already playing/recording before we took control of it, leave it running until the timeline wants something
+			const leaveRunning =
+				newHyperdeckState.isUncontrolled && (!oldHyperdeckState || oldHyperdeckState.isUncontrolled)
+
+			if (!leaveRunning && oldHyperdeckState?.transport.status !== newHyperdeckState.transport.status) {
 				// Stop playback/recording
 				commandsToAchieveState.push({
 					command: new HyperdeckCommands.StopCommand(),
