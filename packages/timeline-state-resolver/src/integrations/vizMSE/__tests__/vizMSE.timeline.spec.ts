@@ -1,5 +1,6 @@
 import {
 	DeviceType,
+	ExpectedPlayoutItem,
 	Mappings,
 	SomeMappingVizMSE,
 	StatusCode,
@@ -13,7 +14,6 @@ import {
 	VIZMSETransitionType,
 } from 'timeline-state-resolver-types'
 import { Conductor } from '../../../conductor.js'
-import type { ExpectedPlayoutItem } from '../../../expectedPlayoutItems.js'
 import { MockTime } from '../../../__tests__/mockTime.js'
 import { addConnections, awaitNextRemoval } from '../../../__tests__/lib.js'
 import * as vConnection from '../../../__mocks__/v-connection.js'

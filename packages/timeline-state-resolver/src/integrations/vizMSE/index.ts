@@ -6,6 +6,7 @@ import {
 	ActionExecutionResultCode,
 	DeviceOptionsVizMSE,
 	DeviceType,
+	ExpectedPlayoutItem,
 	Mappings,
 	MediaObject,
 	TSRTimelineContent,
@@ -25,7 +26,6 @@ import { createMSE, MSE } from '@tv2media/v-connection'
 
 import { DoOnTime, SendMode } from '../../devices/doOnTime.js'
 
-import { ExpectedPlayoutItem } from '../../expectedPlayoutItems.js'
 import { endTrace, startTrace, t } from '../../lib.js'
 import { HTTPClientError, HTTPServerError } from '@tv2media/v-connection/dist/msehttp'
 import { convertStateToVizMSE } from './convertState.js'

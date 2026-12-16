@@ -1,7 +1,6 @@
 export * from './conductor.js'
 export * from './devices/doOnTime.js'
 export { DevicesRegistry } from './service/devicesRegistry.js'
-export * from './expectedPlayoutItems.js'
 export type { TSRDevicesManifest, TSRManifest } from './manifestLib.js'
 export { CasparCGDevice } from './integrations/casparCG/index.js'
 export { HyperdeckDevice } from './integrations/hyperdeck/index.js'

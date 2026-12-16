@@ -5,10 +5,10 @@ import {
 	Mappings,
 	DeviceStatus,
 	DeviceOptionsAny,
+	ExpectedPlayoutItem,
 } from 'timeline-state-resolver-types'
 import type { DeviceEvents, DeviceTimelineState } from 'timeline-state-resolver-api'
 import type { DeviceInstanceWrapper, DeviceDetails } from '../service/DeviceInstance.js'
-import type { ExpectedPlayoutItem } from '../expectedPlayoutItems.js'
 
 export const ConstructedMockDevices: Record<string, MockDeviceInstanceWrapper> = {}
 export class MockDeviceInstanceWrapper

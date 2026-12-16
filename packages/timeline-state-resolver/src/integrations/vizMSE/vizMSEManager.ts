@@ -1,6 +1,7 @@
 import * as _ from 'underscore'
 import { EventEmitter } from 'events'
 import {
+	ExpectedPlayoutItem,
 	MediaObject,
 	TimelineContentTypeVizMSE,
 	VIZMSEPlayoutItemContent,
@@ -9,7 +10,6 @@ import {
 	VIZMSETransitionType,
 } from 'timeline-state-resolver-types'
 import { ExternalElement, InternalElement, MSE, VElement, VRundown } from '@tv2media/v-connection'
-import { ExpectedPlayoutItem } from '../../expectedPlayoutItems.js'
 import got from 'got'
 import { deferAsync, literal } from '../../lib.js'
 import { VizMSEDevice } from './index.js'

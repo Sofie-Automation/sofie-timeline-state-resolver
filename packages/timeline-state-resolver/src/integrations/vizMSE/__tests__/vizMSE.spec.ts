@@ -2,6 +2,7 @@ import { Conductor } from '../../../conductor.js'
 import {
 	Mappings,
 	DeviceType,
+	ExpectedPlayoutItem,
 	TSRTimeline,
 	Mapping,
 	SomeMappingVizMSE,
@@ -25,7 +26,6 @@ type VRundownMocked = vConnection.VRundownMocked
 import _ from 'underscore'
 import { MOCK_SHOWS } from '../../../__mocks__/v-connection.js'
 import { literal } from '../../../lib.js'
-import { ExpectedPlayoutItem } from '../../../expectedPlayoutItems.js'
 
 async function setupDevice() {
 	let device: ThreadedClass<VizMSEDevice> = undefined as any
