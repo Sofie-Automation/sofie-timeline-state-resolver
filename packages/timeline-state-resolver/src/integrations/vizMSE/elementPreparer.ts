@@ -70,7 +70,7 @@ export class VizMSEElementPreparer {
 }
 
 /** The time when the elements of a state should be prepared */
-export function getPrepareTime(oldState: VizMSEState | undefined, newState: VizMSEState, currentTime: number): number {
+function getPrepareTime(oldState: VizMSEState | undefined, newState: VizMSEState, currentTime: number): number {
 	let prepareTime = Math.min(
 		newState.time,
 		Math.max(
@@ -89,7 +89,7 @@ export function getPrepareTime(oldState: VizMSEState | undefined, newState: VizM
 }
 
 /** Generate the commands to create any elements which are new in a state, so that they can be taken without delay */
-export function getPrepareCommands(
+function getPrepareCommands(
 	oldState: VizMSEState | undefined,
 	newState: VizMSEState,
 	time: number

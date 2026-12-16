@@ -376,8 +376,8 @@ describe('vizMSE timeline', () => {
 			await runUntil(3000)
 			expect(takeSent()).toMatchInlineSnapshot(`
 			[
-			  "5 createElement pilot:1337@FULL1",
-			  "5 take pilot:1337@FULL1",
+			  "0 createElement pilot:1337@FULL1",
+			  "0 take pilot:1337@FULL1",
 			  "2000 out pilot:1337@FULL1",
 			]
 		`)
@@ -433,8 +433,8 @@ describe('vizMSE timeline', () => {
 			  "3050 createElement UUID1/bug "bug" []",
 			  "3500 take UUID1/bug",
 			  "4000 createElement UUID1/strap "strap" []",
-			  "5000 take UUID1/strap",
 			  "5000 out UUID1/bug",
+			  "5000 take UUID1/strap",
 			  "5050 createElement pilot:4@FULL1",
 			  "6000 take pilot:4@FULL1",
 			  "7000 out UUID1/strap",
@@ -814,10 +814,10 @@ describe('vizMSE timeline', () => {
 			expect(takeSent()).toMatchInlineSnapshot(`
 			[
 			  "4000 createElement pilot:1@FULL1",
-			  "4505 createElement pilot:2@FULL1",
-			  "4505 createElement UUID1/strap "strap" []",
-			  "4505 take UUID1/strap",
-			  "4505 take pilot:2@FULL1",
+			  "4500 createElement pilot:2@FULL1",
+			  "4500 createElement UUID1/strap "strap" []",
+			  "4500 take UUID1/strap",
+			  "4500 take pilot:2@FULL1",
 			  "8000 out UUID1/strap",
 			  "8000 out pilot:2@FULL1",
 			]
@@ -856,7 +856,6 @@ describe('vizMSE timeline', () => {
 			  "1000 take pilot:1@FULL1",
 			  "2000 createElement UUID1/strap "strap" []",
 			  "3000 take UUID1/strap",
-			  "3005 take UUID1/strap",
 			  "8000 out UUID1/strap",
 			  "8000 out pilot:1@FULL1",
 			]
@@ -875,10 +874,10 @@ describe('vizMSE timeline', () => {
 			await runUntil(4000)
 			expect(takeSent()).toMatchInlineSnapshot(`
 			[
-			  "5 createElement pilot:1@FULL1",
-			  "5 createElement UUID1/strap "strap" []",
-			  "305 take UUID1/strap",
-			  "305 take pilot:1@FULL1",
+			  "0 createElement pilot:1@FULL1",
+			  "0 createElement UUID1/strap "strap" []",
+			  "300 take UUID1/strap",
+			  "300 take pilot:1@FULL1",
 			  "3000 out UUID1/strap",
 			  "3000 out pilot:1@FULL1",
 			]
@@ -985,8 +984,8 @@ describe('vizMSE timeline', () => {
 			await runUntil(13000)
 			expect(takeSent()).toMatchInlineSnapshot(`
 			[
-			  "7405 createElement pilot:1@FULL1",
-			  "7405 take pilot:1@FULL1",
+			  "5900 createElement pilot:1@FULL1",
+			  "5900 take pilot:1@FULL1",
 			  "11000 createElement UUID1/strap "strap" []",
 			  "12000 take UUID1/strap",
 			]
@@ -1014,11 +1013,11 @@ describe('vizMSE timeline', () => {
 			expect(takeSent()).toMatchInlineSnapshot(`
 			[
 			  "4500 purgeExternalElements []",
+			  "4500 createElement pilot:1@FULL1",
+			  "4500 createElement UUID1/strap "strap" []",
 			  "4500 activate",
-			  "4905 createElement pilot:1@FULL1",
-			  "4905 createElement UUID1/strap "strap" []",
+			  "4500 take pilot:1@FULL1",
 			  "5000 take UUID1/strap",
-			  "5000 take pilot:1@FULL1",
 			  "5500 initializeShow "UUID1"",
 			  "7500 activate",
 			  "8500 initializeShow "UUID1"",
@@ -1040,10 +1039,10 @@ describe('vizMSE timeline', () => {
 			[
 			  "4500 purgeExternalElements []",
 			  "4500 purgeExternalElements []",
+			  "4500 createElement pilot:1@FULL1",
+			  "4500 createElement UUID1/strap "strap" []",
 			  "4500 activate",
-			  "4505 createElement pilot:1@FULL1",
-			  "4505 take pilot:1@FULL1",
-			  "4550 createElement UUID1/strap "strap" []",
+			  "4500 take pilot:1@FULL1",
 			  "5000 take UUID1/strap",
 			  "5500 initializeShow "UUID1"",
 			  "7500 activate",

@@ -6,6 +6,9 @@ import {
 	VIZMSEPlayoutItemContentInternal,
 } from 'timeline-state-resolver-types'
 import { VElement } from '@tv2media/v-connection'
+import type { CommandWithContext } from 'timeline-state-resolver-api'
+
+export type VizMSECommandWithContext = CommandWithContext<VizMSECommand, string>
 
 export interface VizMSEState {
 	time: number

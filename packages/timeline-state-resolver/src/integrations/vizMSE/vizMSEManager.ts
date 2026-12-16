@@ -86,7 +86,6 @@ export class VizMSEManager extends EventEmitter {
 	private _msePingConnected = false
 	private _loadingAllElements = false
 	private _waitWithLayers = new WaitGroup()
-	public ignoreAllWaits = false // Only to be used in tests
 	private _terminated = false
 	private _activeRundownPlaylistId: string | undefined
 	private _preloadedRundownPlaylistId: string | undefined
@@ -115,6 +114,7 @@ export class VizMSEManager extends EventEmitter {
 	/**
 	 * Initialize the Rundown in MSE.
 	 * Our approach is to create a single rundown on initialization, and then use only that for later control.
+	 * Note: This resolves after the first attempt, the 'initialized' event is emitted once an attempt is successful.
 	 */
 	public async initializeRundown(activeRundownPlaylistId: string | undefined): Promise<void> {
 		this._vizMSE.on('connected', () => this.mseConnectionChanged(true))
@@ -162,6 +162,7 @@ export class VizMSEManager extends EventEmitter {
 			this._setMonitorConnectionTimeout()
 
 			this.initialized = true
+			this.emit('initialized')
 		}
 
 		await initializeRundownInner()
@@ -1118,7 +1119,6 @@ export class VizMSEManager extends EventEmitter {
 		}
 	}
 	private async _wait(time: number): Promise<void> {
-		if (this.ignoreAllWaits) return Promise.resolve()
 		return new Promise((resolve) => setTimeout(resolve, time))
 	}
 	/** Execute fcn an retry a couple of times until it succeeds */
