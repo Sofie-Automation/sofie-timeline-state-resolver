@@ -8,7 +8,6 @@ import {
 import { describe, expect, test } from 'vitest'
 
 // These imports are pointed to what external libraries will import
-// eslint-disable-next-line n/no-missing-import
 import { CasparCGDevice, Conductor, DeviceType } from '../../dist/index.js'
 
 describe('Usage of library', () => {

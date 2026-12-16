@@ -1,11 +1,10 @@
 import { DeviceType, Mapping, MappingCasparCGType, SomeMappingCasparCG } from 'timeline-state-resolver'
-import { literal } from 'timeline-state-resolver/dist/lib'
 
 import type { TSRInput } from '../src/index.js'
 
 export const input: TSRInput = {
 	mappings: {
-		casparLayer0: literal<Mapping<SomeMappingCasparCG>>({
+		casparLayer0: {
 			device: DeviceType.CASPARCG,
 			deviceId: 'caspar0',
 			options: {
@@ -13,6 +12,6 @@ export const input: TSRInput = {
 				channel: 1,
 				layer: 10,
 			},
-		}),
+		} satisfies Mapping<SomeMappingCasparCG>,
 	},
 }

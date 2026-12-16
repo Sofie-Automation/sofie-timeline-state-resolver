@@ -4,13 +4,12 @@ import {
 	TimelineContentTypeCasparCg,
 	TSRTimelineObj,
 } from 'timeline-state-resolver'
-import { literal } from 'timeline-state-resolver/dist/lib'
 
 import { TSRInput } from '../src/index.js'
 
 export const input: TSRInput = {
 	timeline: [
-		literal<TSRTimelineObj<TimelineContentCCGMedia>>({
+		{
 			id: 'video0',
 			enable: {
 				start: Date.now(),
@@ -82,6 +81,6 @@ export const input: TSRInput = {
 				},
 			],
 			*/
-		}),
+		} satisfies TSRTimelineObj<TimelineContentCCGMedia>,
 	],
 }

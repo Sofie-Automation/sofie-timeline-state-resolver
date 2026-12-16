@@ -3,10 +3,10 @@ import {
 	DeviceType,
 	StatusCode,
 	TimelineContentTypeWebSocketClient,
+	TimelineContentWebSocketClientAny,
 	TSRTimelineContent,
 	WebsocketClientOptions,
 } from 'timeline-state-resolver-types'
-import { TimelineContentWebSocketClientAny } from 'timeline-state-resolver-types/src'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import type { MockedClass } from 'vitest'
 

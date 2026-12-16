@@ -5,6 +5,7 @@
 	"description": "Read timeline from file, use TSR, play stuff",
 	"main": "dist/index.js",
 	"typings": "dist/index.d.ts",
+	"type": "module",
 	"license": "MIT",
 	"repository": {
 		"type": "git",

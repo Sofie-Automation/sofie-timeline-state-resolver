@@ -1,13 +1,12 @@
 import * as fs from 'fs'
 import * as path from 'path'
+import { pathToFileURL } from 'url'
 
 import * as chokidar from 'chokidar'
 import { Datastore, DeviceOptionsAny, Mappings, TSREventTypesMap, TSRTimeline } from 'timeline-state-resolver-types'
 import * as _ from 'underscore'
 
 import { TSRHandler } from './tsrHandler.js'
-
-// import { TSRHandler } from './tsrHandler'
 
 console.log('Starting Quick-TSR')
 
@@ -42,28 +41,33 @@ watcher
 		console.error('Error', error)
 	})
 
-let pendingInput: Input | undefined
-const currentInput: Input = {
+/** Everything that has been loaded from the files, including what isn't applied yet */
+const loadedInput: Input = {
 	devices: {},
 	mappings: {},
 	settings: {},
 	timeline: [],
 	datastore: {},
 }
+/** What has been applied to TSR. Incomplete while applyNewInput() is running */
+const currentInput: Input = structuredClone(loadedInput)
+let hasPendingInput = false
 let applyingNewInput = false
 let tsr = new TSRHandler()
 let tsrInitialised = false
+let reloadQueue = Promise.resolve()
 function reloadInput(changed?: { path: string; stats: fs.Stats | undefined }) {
-	const newInput: Input = pendingInput ?? structuredClone(currentInput)
-	pendingInput = newInput
-
-	_.each(getAllFilesInDirectory(inputDir), (filePath) => {
+	// Run these one at a time, so that an older version of a file can't replace a newer one
+	reloadQueue = reloadQueue.then(async () => doReloadInput(changed)).catch(console.error)
+}
+async function doReloadInput(changed?: { path: string; stats: fs.Stats | undefined }) {
+	for (const filePath of getAllFilesInDirectory(inputDir)) {
 		// Absolute path so input folders outside this package (e.g. another repo) resolve correctly.
-		const requirePath = path.resolve(filePath)
+		const importPath = path.resolve(filePath)
 
-		if (requirePath.match(/[/\\]_/)) {
+		if (importPath.match(/[/\\]_/)) {
 			// ignore and folders files that begin with "_"
-			return
+			continue
 		}
 
 		if (filePath.match(/\.ts$/)) {
@@ -72,57 +76,56 @@ function reloadInput(changed?: { path: string; stats: fs.Stats | undefined }) {
 				const changedNorm = path.normalize(changed.path)
 				const fileNorm = path.normalize(filePath)
 				if (changedNorm !== fileNorm && path.resolve(changedNorm) !== path.resolve(fileNorm)) {
-					return
+					continue
 				}
 			}
 
-			delete require.cache[require.resolve(requirePath)]
-
 			try {
-				// eslint-disable-next-line @typescript-eslint/no-require-imports
-				const fileContents = require(requirePath)
+				// The query makes this load the current version of the file, as modules can't be removed from the cache
+				const fileContents = await import(`${pathToFileURL(importPath).href}?t=${Date.now()}`)
 
 				const fileInput: TSRInput = fileContents.input || {}
 
 				if (fileInput.devices) {
-					newInput.devices = {}
+					loadedInput.devices = {}
 					_.each(fileInput.devices, (device: any, deviceId) => {
-						newInput.devices[deviceId] = device
+						loadedInput.devices[deviceId] = device
 					})
 				}
 				if (fileInput.mappings) {
-					newInput.mappings = {}
+					loadedInput.mappings = {}
 					_.each(fileInput.mappings, (mapping: any, mappingId) => {
-						newInput.mappings[mappingId] = mapping
+						loadedInput.mappings[mappingId] = mapping
 					})
 				}
 				if (fileInput.settings) {
-					newInput.settings = {}
+					loadedInput.settings = {}
 					_.each(fileInput.settings, (setting: any, settingId) => {
 						// @ts-expect-error generic module applying
-						newInput.settings[settingId] = setting
+						loadedInput.settings[settingId] = setting
 					})
 				}
 
 				if (fileInput.timeline) {
-					newInput.timeline = []
+					loadedInput.timeline = []
 					_.each(fileInput.timeline, (obj: any) => {
-						newInput.timeline.push(obj)
+						loadedInput.timeline.push(obj)
 					})
 				}
 				if (fileInput.datastore) {
-					newInput.datastore = {}
+					loadedInput.datastore = {}
 					_.each(fileInput.datastore, (datastoreValue: any, datastoreKey) => {
-						newInput.datastore[datastoreKey] = datastoreValue
+						loadedInput.datastore[datastoreKey] = datastoreValue
 					})
 				}
 			} catch (e) {
-				console.error(`Failed to load file: ${requirePath}`, e)
+				console.error(`Failed to load file: ${importPath}`, e)
 			}
 		}
-	})
+	}
 
 	// react to changes:
+	hasPendingInput = true
 	triggerApplyNewInput()
 }
 function getAllFilesInDirectory(dir: string): string[] {
@@ -142,16 +145,17 @@ function getAllFilesInDirectory(dir: string): string[] {
 }
 
 function triggerApplyNewInput() {
-	if (applyingNewInput || !pendingInput) return
+	if (applyingNewInput || !hasPendingInput) return
 	applyingNewInput = true
 
-	const newInput = pendingInput
-	pendingInput = undefined
+	hasPendingInput = false
 
-	applyNewInput(newInput)
+	applyNewInput(structuredClone(loadedInput))
 		.catch(console.error)
 		.finally(() => {
 			applyingNewInput = false
+			// Apply anything that changed in the meantime
+			triggerApplyNewInput()
 		})
 }
 async function applyNewInput(newInput: Input): Promise<void> {

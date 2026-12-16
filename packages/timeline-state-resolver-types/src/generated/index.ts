@@ -10,88 +10,88 @@ export * from './generic-ptz-actions.js'
 export * from './device-options.js'
 import type { DeviceType } from './device-options.js'
 
-export * from './abstract'
+export * from './abstract.js'
 import type { AbstractDeviceTypes } from './abstract.js'
 
-export * from './atem'
+export * from './atem.js'
 import type { AtemDeviceTypes } from './atem.js'
 
-export * from './casparCG'
+export * from './casparCG.js'
 import type { CasparCGDeviceTypes } from './casparCG.js'
 
-export * from './httpSend'
+export * from './httpSend.js'
 import type { HttpSendDeviceTypes } from './httpSend.js'
 
-export * from './httpWatcher'
+export * from './httpWatcher.js'
 import type { HttpWatcherDeviceTypes } from './httpWatcher.js'
 
-export * from './hyperdeck'
+export * from './hyperdeck.js'
 import type { HyperdeckDeviceTypes } from './hyperdeck.js'
 
-export * from './kairos'
+export * from './kairos.js'
 import type { KairosDeviceTypes } from './kairos.js'
 
-export * from './lawo'
+export * from './lawo.js'
 import type { LawoDeviceTypes } from './lawo.js'
 
-export * from './multiOsc'
+export * from './multiOsc.js'
 import type { MultiOscDeviceTypes } from './multiOsc.js'
 
-export * from './obs'
+export * from './obs.js'
 import type { ObsDeviceTypes } from './obs.js'
 
-export * from './ograf'
+export * from './ograf.js'
 import type { OgrafDeviceTypes } from './ograf.js'
 
-export * from './osc'
+export * from './osc.js'
 import type { OscDeviceTypes } from './osc.js'
 
-export * from './panasonicPTZ'
+export * from './panasonicPTZ.js'
 import type { PanasonicPTZDeviceTypes } from './panasonicPTZ.js'
 
-export * from './pharos'
+export * from './pharos.js'
 import type { PharosDeviceTypes } from './pharos.js'
 
-export * from './quantel'
+export * from './quantel.js'
 import type { QuantelDeviceTypes } from './quantel.js'
 
-export * from './shotoku'
+export * from './shotoku.js'
 import type { ShotokuDeviceTypes } from './shotoku.js'
 
-export * from './singularLive'
+export * from './singularLive.js'
 import type { SingularLiveDeviceTypes } from './singularLive.js'
 
-export * from './sisyfos'
+export * from './sisyfos.js'
 import type { SisyfosDeviceTypes } from './sisyfos.js'
 
-export * from './sofieChef'
+export * from './sofieChef.js'
 import type { SofieChefDeviceTypes } from './sofieChef.js'
 
-export * from './tcpSend'
+export * from './tcpSend.js'
 import type { TcpSendDeviceTypes } from './tcpSend.js'
 
-export * from './telemetrics'
+export * from './telemetrics.js'
 import type { TelemetricsDeviceTypes } from './telemetrics.js'
 
-export * from './tricaster'
+export * from './tricaster.js'
 import type { TricasterDeviceTypes } from './tricaster.js'
 
-export * from './udpSend'
+export * from './udpSend.js'
 import type { UdpSendDeviceTypes } from './udpSend.js'
 
-export * from './vindral-composer'
+export * from './vindral-composer.js'
 import type { VindralComposerDeviceTypes } from './vindral-composer.js'
 
-export * from './viscaOverIP'
+export * from './viscaOverIP.js'
 import type { ViscaOverIPDeviceTypes } from './viscaOverIP.js'
 
-export * from './vizMSE'
+export * from './vizMSE.js'
 import type { VizMSEDeviceTypes } from './vizMSE.js'
 
-export * from './vmix'
+export * from './vmix.js'
 import type { VmixDeviceTypes } from './vmix.js'
 
-export * from './websocketClient'
+export * from './websocketClient.js'
 import type { WebsocketClientDeviceTypes } from './websocketClient.js'
 
 /**

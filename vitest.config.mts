@@ -1,25 +1,28 @@
 import path from 'node:path'
 
 import { defineConfig } from 'vitest/config'
+import type { Plugin } from 'vite'
 import type { TestProjectInlineConfiguration } from 'vitest/config'
 
 const packagesDir = path.join(import.meta.dirname, 'packages')
 
-/** Resolve monorepo packages to their typescript sources, so that tests don't need them to be built first */
-const sourceAliases = [
-	{
-		find: /^timeline-state-resolver-types$/,
-		replacement: path.join(packagesDir, 'timeline-state-resolver-types/src/index.ts'),
+/**
+ * Resolve monorepo packages to their typescript sources (via the `tsr-source` export condition),
+ * so that tests don't need them to be built first.
+ * This isn't named `sofie-source`, as sofie-core enables that for its tests, and our sources aren't published
+ */
+const conditions = ['tsr-source', 'node']
+
+/**
+ * vitest also gives these conditions to node, which gets inherited by the real threads that some tests start.
+ * Those run the built files without vite, so can't load the typescript sources.
+ */
+const viteOnlyConditions: Plugin = {
+	name: 'vite-only-conditions',
+	configResolved(config) {
+		config.ssr.resolve = { ...config.ssr.resolve, conditions: [] }
 	},
-	{
-		find: /^timeline-state-resolver-types\/dist\/(.+?)(\.js)?$/,
-		replacement: path.join(packagesDir, 'timeline-state-resolver-types/src/$1.ts'),
-	},
-	{
-		find: /^timeline-state-resolver-api$/,
-		replacement: path.join(packagesDir, 'timeline-state-resolver-api/src/tsr-api.ts'),
-	},
-]
+}
 
 function packageProject(
 	name: string,
@@ -27,7 +30,10 @@ function packageProject(
 ): TestProjectInlineConfiguration {
 	return {
 		extends: false,
-		resolve: { alias: sourceAliases },
+		plugins: [viteOnlyConditions],
+		ssr: {
+			resolve: { conditions },
+		},
 		test: {
 			name,
 			// vi.mock() looks for mocks of node_modules in `<root>/__mocks__`
