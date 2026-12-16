@@ -6,18 +6,13 @@ import {
 	ActionExecutionResultCode,
 	DeviceOptionsVizMSE,
 	DeviceType,
-	Mapping,
 	Mappings,
 	MediaObject,
 	TimelineContentTypeVizMSE,
-	TimelineContentVIZMSEAny,
 	TSRTimelineContent,
 	VizMSEOptions,
 	VIZMSETransitionType,
 	VizMSEActionMethods,
-	SomeMappingVizMSE,
-	TimelineContentVIZMSEElementPilot,
-	TimelineContentVIZMSEElementInternal,
 	VizResetPayload,
 	VizMSEDeviceTypes,
 	VizMSEActions,
@@ -35,19 +30,13 @@ import { DoOnTime, SendMode } from '../../devices/doOnTime.js'
 import { ExpectedPlayoutItem } from '../../expectedPlayoutItems.js'
 import { endTrace, startTrace, t, literal } from '../../lib.js'
 import { HTTPClientError, HTTPServerError } from '@tv2media/v-connection/dist/msehttp'
+import { convertStateToVizMSE } from './convertState.js'
 import { VizMSEManager } from './vizMSEManager.js'
 import { createVizMSEStatusDetail } from './messages.js'
 import {
 	VizMSECommand,
 	VizMSEState,
-	VizMSEStateLayerLoadAllElements,
-	VizMSEStateLayerContinue,
-	VizMSEStateLayerInitializeShows,
-	VizMSEStateLayerCleanupShows,
-	VizMSEStateLayerConcept,
 	VizMSEStateLayer,
-	VizMSEStateLayerInternal,
-	VizMSEStateLayerPilot,
 	VizMSECommandType,
 	VizMSECommandLoadAllElements,
 	VizMSECommandElementBase,
@@ -200,7 +189,13 @@ export class VizMSEDevice extends DeviceWithState<VizMSEState, VizMSEDeviceTypes
 			.state
 
 		const convertTrace = startTrace(`device:convertState`, { deviceId: this.deviceId })
-		const newVizMSEState = this.convertStateToVizMSE(newState, newMappings)
+		const manager = this._vizmseManager
+		const newVizMSEState = convertStateToVizMSE(
+			newState,
+			newMappings,
+			(showName) => manager.resolveShowNameToId(showName),
+			{ warning: (message) => this.emit('warning', message) }
+		)
 		this.emit('timeTrace', endTrace(convertTrace))
 
 		const diffTrace = startTrace(`device:diffState`, { deviceId: this.deviceId })
@@ -349,172 +344,6 @@ export class VizMSEDevice extends DeviceWithState<VizMSEState, VizMSEDeviceTypes
 		}
 		this.emit('connectionChanged', this.getStatus())
 	}
-	/**
-	 * Takes a timeline state and returns a VizMSE State that will work with the state lib.
-	 * @param timelineState The timeline state to generate from.
-	 */
-	convertStateToVizMSE(timelineState: DeviceTimelineState<TSRTimelineContent>, mappings: Mappings): VizMSEState {
-		const state: VizMSEState = {
-			time: timelineState.time,
-			layer: {},
-		}
-
-		timelineState.objects.forEach((tlObj) => {
-			let foundMapping = mappings[tlObj.layer] as Mapping<SomeMappingVizMSE> | undefined
-
-			let isLookahead = false
-			if (!foundMapping && tlObj.isLookahead && tlObj.lookaheadForLayer) {
-				foundMapping = mappings[tlObj.lookaheadForLayer] as Mapping<SomeMappingVizMSE>
-				isLookahead = true
-			}
-			if (foundMapping && foundMapping.device === DeviceType.VIZMSE && foundMapping.deviceId === this.deviceId) {
-				if (tlObj.content) {
-					const content = tlObj.content as TimelineContentVIZMSEAny
-
-					switch (content.type) {
-						case TimelineContentTypeVizMSE.LOAD_ALL_ELEMENTS:
-							state.layer[tlObj.layer] = literal<VizMSEStateLayerLoadAllElements>({
-								timelineObjId: tlObj.id,
-								contentType: TimelineContentTypeVizMSE.LOAD_ALL_ELEMENTS,
-							})
-							break
-						case TimelineContentTypeVizMSE.CLEAR_ALL_ELEMENTS: {
-							// Special case: clear all graphics:
-							const showId = this._vizmseManager?.resolveShowNameToId(content.showName)
-							if (!showId) {
-								this.emit(
-									'warning',
-									`convertStateToVizMSE: Unable to find Show Id for Clear-All template and Show Name "${content.showName}"`
-								)
-								break
-							}
-							state.isClearAll = {
-								timelineObjId: tlObj.id,
-								showId,
-								channelsToSendCommands: content.channelsToSendCommands,
-							}
-							break
-						}
-						case TimelineContentTypeVizMSE.CONTINUE:
-							state.layer[tlObj.layer] = literal<VizMSEStateLayerContinue>({
-								timelineObjId: tlObj.id,
-								contentType: TimelineContentTypeVizMSE.CONTINUE,
-								direction: content.direction,
-								reference: content.reference,
-							})
-							break
-						case TimelineContentTypeVizMSE.INITIALIZE_SHOWS:
-							state.layer[tlObj.layer] = literal<VizMSEStateLayerInitializeShows>({
-								timelineObjId: tlObj.id,
-								contentType: TimelineContentTypeVizMSE.INITIALIZE_SHOWS,
-								showIds: _.compact(
-									content.showNames.map((showName) => this._vizmseManager?.resolveShowNameToId(showName))
-								),
-							})
-							break
-						case TimelineContentTypeVizMSE.CLEANUP_SHOWS:
-							state.layer[tlObj.layer] = literal<VizMSEStateLayerCleanupShows>({
-								timelineObjId: tlObj.id,
-								contentType: TimelineContentTypeVizMSE.CLEANUP_SHOWS,
-								showIds: _.compact(
-									content.showNames.map((showName) => this._vizmseManager?.resolveShowNameToId(showName))
-								),
-							})
-							break
-						case TimelineContentTypeVizMSE.CONCEPT:
-							state.layer[tlObj.layer] = literal<VizMSEStateLayerConcept>({
-								timelineObjId: tlObj.id,
-								contentType: TimelineContentTypeVizMSE.CONCEPT,
-								concept: content.concept,
-							})
-							break
-						default: {
-							const stateLayer = this._contentToStateLayer(tlObj.id, content)
-							if (stateLayer) {
-								if (isLookahead) stateLayer.lookahead = true
-
-								state.layer[tlObj.layer] = stateLayer
-							}
-							break
-						}
-					}
-				}
-			}
-		})
-
-		if (state.isClearAll) {
-			// clear rest of state:
-			state.layer = {}
-		}
-
-		// Fix references:
-		_.each(state.layer, (layer) => {
-			if (layer.contentType === TimelineContentTypeVizMSE.CONTINUE) {
-				const otherLayer = state.layer[layer.reference]
-				if (otherLayer) {
-					if (
-						otherLayer.contentType === TimelineContentTypeVizMSE.ELEMENT_INTERNAL ||
-						otherLayer.contentType === TimelineContentTypeVizMSE.ELEMENT_PILOT
-					) {
-						layer.referenceContent = otherLayer
-					} else {
-						// it's not possible to reference that kind of object
-						this.emit(
-							'warning',
-							`object "${layer.timelineObjId}" of contentType="${layer.contentType}", cannot reference object "${otherLayer.timelineObjId}" on layer "${layer.reference}" of contentType="${otherLayer.contentType}" `
-						)
-					}
-				}
-			}
-		})
-
-		return state
-	}
-
-	private _contentToStateLayer(
-		timelineObjId: string,
-		content: TimelineContentVIZMSEElementInternal | TimelineContentVIZMSEElementPilot
-	): VizMSEStateLayer | undefined {
-		if (content.type === TimelineContentTypeVizMSE.ELEMENT_INTERNAL) {
-			const showId = this._vizmseManager?.resolveShowNameToId(content.showName)
-			if (!showId) {
-				this.emit(
-					'warning',
-					`_contentToStateLayer: Unable to find Show Id for template "${content.templateName}" and Show Name "${content.showName}"`
-				)
-				return undefined
-			}
-			const o: VizMSEStateLayerInternal = {
-				timelineObjId: timelineObjId,
-				contentType: TimelineContentTypeVizMSE.ELEMENT_INTERNAL,
-				continueStep: content.continueStep,
-				cue: content.cue,
-				outTransition: content.outTransition,
-
-				templateName: content.templateName,
-				templateData: content.templateData,
-				channelName: content.channelName,
-				delayTakeAfterOutTransition: content.delayTakeAfterOutTransition,
-				showId,
-			}
-			return o
-		} else if (content.type === TimelineContentTypeVizMSE.ELEMENT_PILOT) {
-			const o: VizMSEStateLayerPilot = {
-				timelineObjId: timelineObjId,
-				contentType: TimelineContentTypeVizMSE.ELEMENT_PILOT,
-				continueStep: content.continueStep,
-				cue: content.cue,
-				outTransition: content.outTransition,
-
-				templateVcpId: content.templateVcpId,
-				channelName: content.channelName,
-				delayTakeAfterOutTransition: content.delayTakeAfterOutTransition,
-			}
-			return o
-		}
-		return undefined
-	}
-
 	async executeStandDown(): Promise<ActionExecutionResult> {
 		if (this._vizmseManager) {
 			if (!this._initOptions || !this._initOptions.dontDeactivateOnStandDown) {
