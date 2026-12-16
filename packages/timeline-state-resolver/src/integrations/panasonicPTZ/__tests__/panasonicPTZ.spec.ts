@@ -1,4 +1,4 @@
-/* eslint-disable jest/expect-expect */
+/* eslint-disable vitest/expect-expect */
 import { Response } from 'got'
 import { DeviceTimelineState } from 'timeline-state-resolver-api'
 import {
@@ -11,6 +11,7 @@ import {
 	TimelineContentTypePanasonicPtz,
 	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { getDeviceContext } from '../../__tests__/testlib.js'
 import got from '../../../__mocks__/got.js'
@@ -28,11 +29,9 @@ async function getInitialisedDevice() {
 }
 
 describe('Panasonic PTZ', () => {
-	jest.mock('got', () => got)
-
 	const mockTime = new MockTime()
 
-	const onGet = jest.fn(async (url, _options) => {
+	const onGet = vi.fn(async (url, _options) => {
 		return new Promise<Pick<Response, 'body' | 'statusCode'>>((resolve, reject) => {
 			orgSetTimeout(() => {
 				if (url === 'http://192.168.0.10:8000/cgi-bin/aw_ptz?cmd=%23O&res=1') {

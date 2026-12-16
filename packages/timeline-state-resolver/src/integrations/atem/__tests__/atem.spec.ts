@@ -14,6 +14,7 @@ import {
 	TimelineContentTypeAtem,
 	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
+import { beforeEach, describe, expect, test } from 'vitest'
 
 import { getDeviceContext } from '../../__tests__/testlib.js'
 import { makeDeviceTimelineStateObject } from '../../../__mocks__/objects.js'

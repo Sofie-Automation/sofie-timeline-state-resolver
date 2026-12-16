@@ -1,3 +1,5 @@
+import { describe, expect, it } from 'vitest'
+
 import { FocusMode } from '../../enums.js'
 import {
 	FocusModeInquiryCommand,

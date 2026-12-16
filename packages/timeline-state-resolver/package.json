@@ -4,9 +4,14 @@
 	"description": "Have timeline, control stuff",
 	"main": "dist/index.js",
 	"typings": "dist/index.d.ts",
-	"module": "dist/module/index.js",
-	"browser": "dist/browser/index.js",
-	"type": "commonjs",
+	"type": "module",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
+		},
+		"./package.json": "./package.json"
+	},
 	"license": "MIT",
 	"repository": {
 		"type": "git",
@@ -50,13 +55,11 @@
 	"scripts": {
 		"unlink:all": "yarn unlink atem-connection & yarn unlink atem-state & yarn unlink casparcg-connection & yarn unlink casparcg-state & yarn unlink superfly-timeline",
 		"lint": "run -T eslint .",
-		"unit": "run -T jest --forceExit",
-		"unitci": "run -T jest --forceExit --coverage",
+		"unit": "run vitest:run --project timeline-state-resolver",
+		"watch": "run vitest:watch --project timeline-state-resolver",
 		"test": "run unit",
-		"test:integration": "run -T jest --config=jest-integration.config.js",
-		"watch": "run -T jest --watch",
-		"cov": "run -T jest --coverage && run cov-open",
-		"cov-open": "run -T open-cli coverage/lcov-report/index.html",
+		"cov": "run unit --coverage && run cov-open",
+		"cov-open": "run -T open-cli ../coverage/lcov-report/index.html",
 		"validate:dependencies": "yarn npm audit --environment production",
 		"validate:dev-dependencies": "yarn npm audit --environment development",
 		"generate-schema-types": "run schema:deref && run schema:types",
@@ -95,7 +98,7 @@
 		"debug": "^4.4.3",
 		"deepmerge": "^4.3.1",
 		"emberplus-connection": "^0.3.1",
-		"got": "^11.8.6",
+		"got": "^16.2.0",
 		"hpagent": "^1.2.0",
 		"hyperdeck-connection": "3.1.0",
 		"kairos-connection": "^1.0.0",
@@ -110,7 +113,6 @@
 		"threadedclass": "^1.4.1",
 		"timeline-state-resolver-api": "10.0.0",
 		"timeline-state-resolver-types": "10.0.0",
-		"tslib": "^2.9.1",
 		"tv-automation-quantel-gateway-client": "^3.1.7",
 		"type-fest": "^6.0.3",
 		"underscore": "^1.13.8",
@@ -124,7 +126,6 @@
 	},
 	"devDependencies": {
 		"@types/simple-oauth2": "^5.0.8",
-		"jest-mock-extended": "^4.0.2",
 		"timeline-state-resolver-tools": "10.0.0"
 	}
 }

@@ -1,6 +1,7 @@
 import { EventEmitter } from 'node:events'
+import { fileURLToPath } from 'node:url'
 
-import { assertNever } from 'atem-connection/dist/lib/atemUtil'
+import { assertNever } from 'atem-connection/dist/lib/atemUtil.js'
 import { ThreadedClassConfig } from 'threadedclass'
 import { DeviceOptionsAny, DeviceOptionsBase, DeviceType } from 'timeline-state-resolver-types'
 import _ from 'underscore'
@@ -249,6 +250,7 @@ export class ConnectionManager extends EventEmitter<ConnectionManagerEvents> {
 			// set up event handlers
 			await this._setupDeviceListeners(id, container)
 
+			container.on('error', (context, e) => this.emit('error', context, e))
 			container.onChildClose = () => {
 				this.emit('error', 'Connection ' + id + ' closed')
 				this._connections.delete(id)
@@ -416,7 +418,7 @@ function createContainer(
 	switch (deviceOptions.type) {
 		case DeviceType.CASPARCG:
 			return DeviceContainer.create<DeviceOptionsCasparCGInternal, typeof CasparCGDevice>(
-				'../../dist/integrations/casparCG/index.js',
+				fileURLToPath(new URL('../../dist/integrations/casparCG/index.js', import.meta.url)),
 				'CasparCGDevice',
 				deviceId,
 				deviceOptions,
@@ -425,7 +427,7 @@ function createContainer(
 			)
 		case DeviceType.VIZMSE:
 			return DeviceContainer.create<DeviceOptionsVizMSEInternal, typeof VizMSEDevice>(
-				'../../dist/integrations/vizMSE/index.js',
+				fileURLToPath(new URL('../../dist/integrations/vizMSE/index.js', import.meta.url)),
 				'VizMSEDevice',
 				deviceId,
 				deviceOptions,

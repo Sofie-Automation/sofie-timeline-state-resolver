@@ -1,3 +1,5 @@
+import { describe, expect, test } from 'vitest'
+
 import { ReceiveWSMessageType } from '../api.js'
 import { diffStates } from '../diffStates.js'
 import { SofieChefCommandWithContext, SofieChefState } from '../index.js'

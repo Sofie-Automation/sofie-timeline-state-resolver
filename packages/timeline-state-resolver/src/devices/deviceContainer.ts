@@ -1,8 +1,11 @@
-import { ThreadedClass, threadedClass, ThreadedClassConfig, ThreadedClassManager } from 'threadedclass'
+import threadedClassPkg, { ThreadedClass, ThreadedClassConfig, ThreadedClassManager } from 'threadedclass'
 import { DeviceOptionsBase, DeviceType } from 'timeline-state-resolver-types'
 
 import { BaseRemoteDeviceIntegration, DeviceContainerEvents } from '../service/remoteDeviceInstance.js'
 import { Device } from './device.js'
+
+// Node can't detect this as a named export of the CommonJS package
+const { threadedClass } = threadedClassPkg
 
 export { DeviceContainerEvents }
 
@@ -30,6 +33,7 @@ export class DeviceContainer<
 		TOptions extends DeviceOptionsBase<DeviceType, unknown>,
 		TCtor extends new (...args: any[]) => Device<any, TOptions>,
 	>(
+		/** Absolute path to the module. threadedClass can't resolve relative paths when called from an ES module */
 		orgModule: string,
 		orgClassExport: string,
 		deviceId: string,
@@ -37,8 +41,8 @@ export class DeviceContainer<
 		getCurrentTime: () => number,
 		threadConfig?: ThreadedClassConfig
 	): Promise<DeviceContainer<TOptions>> {
-		if (process.env.JEST_WORKER_ID !== undefined && threadConfig && threadConfig.disableMultithreading) {
-			// running in Jest test environment.
+		if (process.env.VITEST !== undefined && threadConfig && threadConfig.disableMultithreading) {
+			// running in Vitest test environment.
 			// hack: we need to work around the mangling performed by threadedClass, as getCurrentTime needs to not return a promise
 			getCurrentTime = { inner: getCurrentTime } as any
 		}

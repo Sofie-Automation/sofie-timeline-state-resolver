@@ -1,3 +1,5 @@
+import { beforeEach, describe, expect, test, vi } from 'vitest'
+
 import * as OSC from '../../../__mocks__/osc.js'
 import { SisyfosApi } from '../../../integrations/sisyfos/connection.js'
 
@@ -12,15 +14,14 @@ async function wait(time = 1) {
 }
 
 describe('SisyfosAPI', () => {
-	jest.mock('osc', () => OSC)
 	beforeEach(() => {
-		jest.useFakeTimers()
+		vi.useFakeTimers()
 	})
 	test('Connectivity', async () => {
-		const onError = jest.fn()
-		const onInitialized = jest.fn()
-		const onConnected = jest.fn()
-		const onDisconnected = jest.fn()
+		const onError = vi.fn()
+		const onInitialized = vi.fn()
+		const onConnected = vi.fn()
+		const onDisconnected = vi.fn()
 
 		const sisyfos = new SisyfosApi()
 		sisyfos.on('error', onError)
@@ -37,9 +38,9 @@ describe('SisyfosAPI', () => {
 
 		// Failed reconnection attempt:
 		MockOSC.connectionIsGood = false
-		jest.advanceTimersByTime(3000)
+		vi.advanceTimersByTime(3000)
 		await wait(1)
-		jest.advanceTimersByTime(3000)
+		vi.advanceTimersByTime(3000)
 		await wait(1)
 
 		expect(sisyfos.connected).toEqual(false)
@@ -48,9 +49,9 @@ describe('SisyfosAPI', () => {
 		// Successful reconnection attempt:
 		MockOSC.connectionIsGood = true
 		// Allow time to pass and triggers to run:
-		jest.advanceTimersByTime(3000)
+		vi.advanceTimersByTime(3000)
 		await wait(1)
-		jest.advanceTimersByTime(3000)
+		vi.advanceTimersByTime(3000)
 		await wait(1)
 
 		expect(sisyfos.connected).toEqual(true)

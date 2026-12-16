@@ -1,4 +1,5 @@
 import { Commands, TransportStatus } from 'hyperdeck-connection'
+import { describe, expect, test, vi } from 'vitest'
 
 import { diffHyperdeckStates } from '../diffState.js'
 import { getDefaultHyperdeckState, HyperdeckDeviceState, HyperdeckDeviceTransportState } from '../stateBuilder.js'
@@ -63,7 +64,7 @@ describe('Diff States', () => {
 	describe('to default state', () => {
 		test('from undefined state', async () => {
 			const newState = getDefaultHyperdeckState()
-			const logError = jest.fn()
+			const logError = vi.fn()
 
 			const commands = diffHyperdeckStates(undefined, newState, logError)
 			expect(commands).toHaveLength(1)
@@ -75,7 +76,7 @@ describe('Diff States', () => {
 		test('from recording', async () => {
 			const oldState = createRecordingState(undefined)
 			const newState = getDefaultHyperdeckState()
-			const logError = jest.fn()
+			const logError = vi.fn()
 
 			const commands = diffHyperdeckStates(oldState, newState, logError)
 			expect(commands).toHaveLength(1)
@@ -95,14 +96,14 @@ describe('Diff States', () => {
 			['uncontrolled recording', { ...createRecordingState(undefined), isUncontrolled: true }],
 			['uncontrolled playing', { ...createPlayingState(1), isUncontrolled: true }],
 		])('from %s state: leave running', async (_name, oldState) => {
-			const logError = jest.fn()
+			const logError = vi.fn()
 
 			expect(diffHyperdeckStates(oldState, createUncontrolledState(), logError)).toHaveLength(0)
 			expect(logError).toHaveBeenCalledTimes(0)
 		})
 
 		test('from controlled recording', async () => {
-			const commands = diffHyperdeckStates(createRecordingState('abc'), createUncontrolledState(), jest.fn())
+			const commands = diffHyperdeckStates(createRecordingState('abc'), createUncontrolledState(), vi.fn())
 			expect(commands).toHaveLength(1)
 			expect(commands[0].command).toBeInstanceOf(Commands.StopCommand)
 		})
@@ -118,7 +119,7 @@ describe('Diff States', () => {
 
 		test('from uncontrolled recording to an explicit stop', async () => {
 			const oldState = { ...createRecordingState(undefined), isUncontrolled: true }
-			const commands = diffHyperdeckStates(oldState, createStoppedState(), jest.fn())
+			const commands = diffHyperdeckStates(oldState, createStoppedState(), vi.fn())
 			expect(commands).toHaveLength(1)
 			expect(commands[0].command).toBeInstanceOf(Commands.StopCommand)
 		})
@@ -127,7 +128,7 @@ describe('Diff States', () => {
 	describe('to recording', () => {
 		test('from undefined state', async () => {
 			const newState = createRecordingState('test record')
-			const logError = jest.fn()
+			const logError = vi.fn()
 
 			const commands = diffHyperdeckStates(undefined, newState, logError)
 			expect(commands).toHaveLength(1)
@@ -142,7 +143,7 @@ describe('Diff States', () => {
 		test('from playing state', async () => {
 			const oldState = createPlayingState(12)
 			const newState = createRecordingState('test record')
-			const logError = jest.fn()
+			const logError = vi.fn()
 
 			const commands = diffHyperdeckStates(oldState, newState, logError)
 			expect(commands).toHaveLength(1)
@@ -157,7 +158,7 @@ describe('Diff States', () => {
 		test('from other record state', async () => {
 			const oldState = createRecordingState(undefined)
 			const newState = createRecordingState('test record')
-			const logError = jest.fn()
+			const logError = vi.fn()
 
 			const commands = diffHyperdeckStates(oldState, newState, logError)
 			expect(commands).toHaveLength(0)
@@ -168,7 +169,7 @@ describe('Diff States', () => {
 		test('from record with different filename', async () => {
 			const oldState = createRecordingState('old name')
 			const newState = createRecordingState('test record')
-			const logError = jest.fn()
+			const logError = vi.fn()
 
 			const commands = diffHyperdeckStates(oldState, newState, logError)
 			expect(commands).toHaveLength(2)
@@ -185,7 +186,7 @@ describe('Diff States', () => {
 	describe('to playing', () => {
 		test('from undefined state', async () => {
 			const newState = createPlayingState(15)
-			const logError = jest.fn()
+			const logError = vi.fn()
 
 			const commands = diffHyperdeckStates(undefined, newState, logError)
 			expect(commands).toHaveLength(3)
@@ -212,7 +213,7 @@ describe('Diff States', () => {
 		test('from stopped state', async () => {
 			const oldState = createStoppedState()
 			const newState = createPlayingState(15)
-			const logError = jest.fn()
+			const logError = vi.fn()
 
 			const commands = diffHyperdeckStates(oldState, newState, logError)
 			expect(commands).toHaveLength(3)
@@ -239,7 +240,7 @@ describe('Diff States', () => {
 		test('from other playing state', async () => {
 			const oldState = createPlayingState(12)
 			const newState = createPlayingState(15)
-			const logError = jest.fn()
+			const logError = vi.fn()
 
 			const commands = diffHyperdeckStates(oldState, newState, logError)
 			expect(commands).toHaveLength(2)
@@ -260,7 +261,7 @@ describe('Diff States', () => {
 		test('same clip, different speed', async () => {
 			const oldState = createPlayingState(15)
 			const newState = createPlayingState(15, { speed: 1.1 })
-			const logError = jest.fn()
+			const logError = vi.fn()
 
 			const commands = diffHyperdeckStates(oldState, newState, logError)
 			expect(commands).toHaveLength(1)
@@ -278,7 +279,7 @@ describe('Diff States', () => {
 	describe('to preview', () => {
 		test('from undefined state', async () => {
 			const newState = createPreviewState()
-			const logError = jest.fn()
+			const logError = vi.fn()
 
 			const commands = diffHyperdeckStates(undefined, newState, logError)
 			expect(commands).toHaveLength(1)
@@ -293,7 +294,7 @@ describe('Diff States', () => {
 		test('from stopped state', async () => {
 			const oldState = createStoppedState()
 			const newState = createPreviewState()
-			const logError = jest.fn()
+			const logError = vi.fn()
 
 			const commands = diffHyperdeckStates(oldState, newState, logError)
 			expect(commands).toHaveLength(1)
@@ -308,7 +309,7 @@ describe('Diff States', () => {
 		test('from other preview state', async () => {
 			const oldState = createPreviewState()
 			const newState = createPreviewState()
-			const logError = jest.fn()
+			const logError = vi.fn()
 
 			const commands = diffHyperdeckStates(oldState, newState, logError)
 			expect(commands).toHaveLength(0)

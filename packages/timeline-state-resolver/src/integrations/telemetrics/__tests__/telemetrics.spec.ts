@@ -8,6 +8,7 @@ import {
 	TimelineContentTelemetrics,
 	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getDeviceContext } from '../../__tests__/testlib.js'
 import { DoOrderFunctionNothing } from '../../../devices/doOnTime.js'
@@ -17,42 +18,42 @@ import { TelemetricsDevice } from '../index.js'
 const SERVER_PORT = 5000
 const SERVER_HOST = '1.1.1.1'
 
-const MOCKED_SOCKET_CONNECT = jest.fn()
-const MOCKED_SOCKET_WRITE = jest.fn()
+const MOCKED_SOCKET_CONNECT = vi.fn()
+const MOCKED_SOCKET_WRITE = vi.fn()
 const SOCKET_EVENTS: Map<string, (...args: any[]) => void> = new Map()
 
-jest.mock('net', () => {
+vi.mock('net', () => {
 	return {
-		Socket: jest.fn().mockImplementation(() => {
+		Socket: vi.fn().mockImplementation(function () {
 			return {
 				connect: MOCKED_SOCKET_CONNECT,
 				write: MOCKED_SOCKET_WRITE,
 				on: (event: string, listener: (...args: any[]) => void) => {
 					SOCKET_EVENTS.set(event, listener)
 				},
-				destroy: jest.fn(),
+				destroy: vi.fn(),
 			}
 		}),
 	}
 })
 
-jest.mock('../../../devices/doOnTime', () => {
+vi.mock('../../../devices/doOnTime', () => {
 	return {
-		DoOnTime: jest.fn().mockImplementation(() => {
+		DoOnTime: vi.fn().mockImplementation(function () {
 			return {
 				queue: (_time: number, _queueId: string | undefined, fcn: DoOrderFunctionNothing) => {
 					fcn()
 				},
-				on: jest.fn(),
-				dispose: jest.fn(),
-				clearQueueNowAndAfter: jest.fn(),
+				on: vi.fn(),
+				dispose: vi.fn(),
+				clearQueueNowAndAfter: vi.fn(),
 			}
 		}),
 	}
 })
 
 describe('telemetrics', () => {
-	const mockedSocket = jest.mocked(Socket)
+	const mockedSocket = vi.mocked(Socket)
 
 	let device: TelemetricsDevice
 
@@ -68,7 +69,7 @@ describe('telemetrics', () => {
 	})
 
 	afterAll(() => {
-		jest.restoreAllMocks()
+		vi.restoreAllMocks()
 	})
 
 	describe('init', () => {

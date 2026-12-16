@@ -1,6 +1,6 @@
 // import * as orgGot from 'got'
 
-import { OptionsOfTextResponseBody } from 'got/dist/source'
+import { OptionsOfTextResponseBody } from 'got'
 
 // orgGot.default([
 // 	asdf
@@ -16,7 +16,7 @@ let _mockPatch: (url: string | Options, options?: Options) => Promise<any>
 let _mockDel: (url: string | Options, options?: Options) => Promise<any>
 let _mockDelete: (url: string | Options, options?: Options) => Promise<any>
 
-type Options = Pick<OptionsOfTextResponseBody, 'url' | 'method' | 'json' | 'timeout' | 'responseType'>
+type Options = Pick<OptionsOfTextResponseBody, 'method' | 'json' | 'timeout' | 'responseType'> & { url?: string | URL }
 
 const gotMethods = {
 	// mock functions:

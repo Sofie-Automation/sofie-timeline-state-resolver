@@ -1,7 +1,7 @@
 import { EventEmitter } from 'node:events'
 
 import { EmberClient, Model as EmberModel } from 'emberplus-connection'
-import { EmberValue } from 'emberplus-connection/dist/types'
+import { EmberValue } from 'emberplus-connection/dist/types/index.js'
 import { LawoDeviceMode, LawoOptions } from 'timeline-state-resolver-types'
 import _ from 'underscore'
 

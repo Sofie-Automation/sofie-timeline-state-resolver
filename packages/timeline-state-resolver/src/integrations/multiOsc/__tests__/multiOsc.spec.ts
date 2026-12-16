@@ -10,8 +10,9 @@ import {
 	SomeOSCValue,
 	TimelineContentOSCMessage,
 	TimelineContentTypeOSC,
+	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
-import { TSRTimelineContent } from 'timeline-state-resolver-types/src'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { getDeviceContext } from '../../__tests__/testlib.js'
 import { getMockCall } from '../../../__tests__/lib.js'
@@ -25,7 +26,7 @@ describe('MultiOSC-Message', () => {
 		mockTime.init()
 	})
 	test('MultiOSC message', async () => {
-		const commandReceiver0: any = jest.fn(async () => {
+		const commandReceiver0: any = vi.fn(async () => {
 			return Promise.resolve()
 		})
 		const myLayerMapping0: Mapping<MappingMultiOscLayer> = {

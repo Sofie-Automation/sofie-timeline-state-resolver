@@ -4,9 +4,8 @@ import type { TSRDevicesManifestEntry } from 'timeline-state-resolver-api'
 import type { TranslationsBundle } from 'timeline-state-resolver-types'
 
 import { builtinDeviceManifest } from '../manifest.js'
+import Translations from '../translations.json' with { type: 'json' }
 import type { TSRManifest } from '../manifestLib.js'
-
-import Translations = require('../translations.json')
 
 export class DevicesRegistry {
 	private _manifest: TSRManifest

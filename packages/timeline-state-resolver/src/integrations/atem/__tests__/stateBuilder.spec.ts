@@ -1,5 +1,5 @@
 import * as AtemConnection from 'atem-connection'
-import { SuperSourceArtOption } from 'atem-connection/dist/enums'
+import { SuperSourceArtOption } from 'atem-connection/dist/enums/index.js'
 import { Defaults } from 'atem-state'
 import { DeviceTimelineStateObject } from 'timeline-state-resolver-api'
 import {
@@ -30,6 +30,7 @@ import {
 	TimelineContentTypeAtem,
 	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
+import { describe, expect, test, vi } from 'vitest'
 
 import { makeDeviceTimelineStateObject } from '../../../__mocks__/objects.js'
 import { cloneDeep } from '../../../lib.js'
@@ -815,7 +816,7 @@ describe('AtemStateBuilder', () => {
 
 	describe('USK Conflict Detection', () => {
 		test('Detects conflict when both legacy and new USK control are used', async () => {
-			const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation()
+			const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined)
 
 			const myLayerMapping: Mappings = {
 				legacyLayer: {

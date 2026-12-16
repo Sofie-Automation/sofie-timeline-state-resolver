@@ -10,6 +10,7 @@ src/**.js
 wallaby.conf.js
 
 .DS_Store
+packages/coverage/
 packages/*/coverage/
 packages/timeline-state-resolver/src/$schemas/generated
 packages/timeline-state-resolver/src/translations.json

@@ -1,5 +1,5 @@
-import { mockDeep, MockProxy } from 'jest-mock-extended'
 import { DeviceContextAPI } from 'timeline-state-resolver-api'
+import { mockDeep, MockProxy } from 'vitest-mock-extended'
 
 /** A default context for devices used in unit tests */
 

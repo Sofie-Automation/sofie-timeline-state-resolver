@@ -10,6 +10,7 @@ import {
 	TransportStatus,
 	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
+import { describe, expect, test } from 'vitest'
 
 import { makeDeviceTimelineStateObject } from '../../../__mocks__/objects.js'
 import { convertTimelineStateToHyperdeckState, getDefaultHyperdeckState } from '../stateBuilder.js'

@@ -1,4 +1,5 @@
 import { OptionsOfTextResponseBody, Response } from 'got'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
 
 import got from '../../../__mocks__/got.js'
 import WebSocket from '../../../__mocks__/ws.js'
@@ -8,7 +9,7 @@ import { Pharos, ProjectInfo, Protocol, RemoteDeviceInfo, SystemInfo } from '../
 const orgSetTimeout = setTimeout
 
 function getStandardPharosMockReply() {
-	return jest.fn((_ws: WebSocket, message: string): string | null => {
+	return vi.fn((_ws: WebSocket, message: string): string | null => {
 		const data = JSON.parse(message)
 		if (data.request) {
 			const reply = ((): any => {
@@ -235,9 +236,6 @@ async function wait(time = 1) {
 	})
 }
 describe('PharosAPI', () => {
-	jest.mock('ws', () => WebSocket)
-	jest.mock('got', () => got)
-
 	const requestReturnsOK = true
 	async function handleRequest(url: string, _options?: OptionsOfTextResponseBody) {
 		return new Promise<Pick<Response, 'statusCode' | 'body'>>((resolve) => {
@@ -254,13 +252,13 @@ describe('PharosAPI', () => {
 		})
 	}
 
-	const onGet = jest.fn(handleRequest)
-	const onPost = jest.fn(handleRequest)
-	const onPut = jest.fn(handleRequest)
-	const onHead = jest.fn(handleRequest)
-	const onPatch = jest.fn(handleRequest)
-	const onDel = jest.fn(handleRequest)
-	const onDelete = jest.fn(handleRequest)
+	const onGet = vi.fn(handleRequest)
+	const onPost = vi.fn(handleRequest)
+	const onPut = vi.fn(handleRequest)
+	const onHead = vi.fn(handleRequest)
+	const onPatch = vi.fn(handleRequest)
+	const onDel = vi.fn(handleRequest)
+	const onDelete = vi.fn(handleRequest)
 
 	got.setMockGet(onGet)
 	got.setMockPost(onPost)
@@ -271,7 +269,7 @@ describe('PharosAPI', () => {
 	got.setMockDelete(onDelete)
 
 	beforeEach(() => {
-		jest.useFakeTimers()
+		vi.useFakeTimers()
 		// @ts-ignore
 		WebSocket.clearMockInstances()
 		onGet.mockClear()
@@ -284,10 +282,10 @@ describe('PharosAPI', () => {
 	})
 	test('Connectivity', async () => {
 		const mockReply = getStandardPharosMockReply()
-		const onError = jest.fn()
-		const onRestart = jest.fn()
-		const onConnected = jest.fn()
-		const onDisconnected = jest.fn()
+		const onError = vi.fn()
+		const onRestart = vi.fn()
+		const onConnected = vi.fn()
+		const onDisconnected = vi.fn()
 
 		let allowSocketConnected = true
 
@@ -332,7 +330,7 @@ describe('PharosAPI', () => {
 
 		// Failed reconnection attempt:
 		allowSocketConnected = false
-		jest.advanceTimersByTime(4000)
+		vi.advanceTimersByTime(4000)
 		await wait(1)
 
 		wsInstances = WebSocket.getMockInstances()
@@ -345,9 +343,9 @@ describe('PharosAPI', () => {
 		// Successful reconnection attempt:
 		allowSocketConnected = true
 		// Allow time to pass and triggers to run:
-		jest.advanceTimersByTime(1000)
+		vi.advanceTimersByTime(1000)
 		await wait(1)
-		jest.advanceTimersByTime(1000)
+		vi.advanceTimersByTime(1000)
 		await wait(1)
 
 		wsInstances = WebSocket.getMockInstances()
@@ -365,10 +363,10 @@ describe('PharosAPI', () => {
 	})
 	test('Dispose', async () => {
 		const mockReply = getStandardPharosMockReply()
-		const onError = jest.fn()
-		const onRestart = jest.fn()
-		const onConnected = jest.fn()
-		const onDisconnected = jest.fn()
+		const onError = vi.fn()
+		const onRestart = vi.fn()
+		const onConnected = vi.fn()
+		const onDisconnected = vi.fn()
 
 		const allowSocketConnected = true
 
@@ -417,7 +415,7 @@ describe('PharosAPI', () => {
 		expect(pharos.connected).toEqual(true)
 
 		// dispose during request
-		const onCatch = jest.fn()
+		const onCatch = vi.fn()
 		pharos.getSystemInfo().catch(onCatch)
 		await pharos.dispose()
 		expect(onCatch).toHaveBeenCalledTimes(1)
@@ -425,10 +423,10 @@ describe('PharosAPI', () => {
 	})
 	test('Basic methods', async () => {
 		const mockReply = getStandardPharosMockReply()
-		const onError = jest.fn()
-		const onRestart = jest.fn()
-		const onConnected = jest.fn()
-		const onDisconnected = jest.fn()
+		const onError = vi.fn()
+		const onRestart = vi.fn()
+		const onConnected = vi.fn()
+		const onDisconnected = vi.fn()
 
 		WebSocket.mockConstructor((ws: WebSocket) => {
 			// @ts-ignore mock
@@ -630,10 +628,10 @@ describe('PharosAPI', () => {
 	})
 	test('Subscriptions', async () => {
 		const mockReply = getStandardPharosMockReply()
-		const onError = jest.fn()
-		const onRestart = jest.fn()
-		const onConnected = jest.fn()
-		const onDisconnected = jest.fn()
+		const onError = vi.fn()
+		const onRestart = vi.fn()
+		const onConnected = vi.fn()
+		const onDisconnected = vi.fn()
 
 		WebSocket.mockConstructor((ws: WebSocket) => {
 			// @ts-ignore mock
@@ -663,13 +661,13 @@ describe('PharosAPI', () => {
 		expect(pharos.connected).toEqual(true)
 		expect(mockReply).toHaveBeenCalledTimes(0)
 
-		const cbSubscribeTimelineStatus = jest.fn()
-		const cbSubscribeSceneStatus = jest.fn()
-		const cbSubscribeGroupStatus = jest.fn()
-		const cbSubscribeContentTargetStatus = jest.fn()
-		const cbSubscribeRemoteDeviceStatus = jest.fn()
-		const cbSubscribeBeacon = jest.fn()
-		const cbSubscribeLua = jest.fn()
+		const cbSubscribeTimelineStatus = vi.fn()
+		const cbSubscribeSceneStatus = vi.fn()
+		const cbSubscribeGroupStatus = vi.fn()
+		const cbSubscribeContentTargetStatus = vi.fn()
+		const cbSubscribeRemoteDeviceStatus = vi.fn()
+		const cbSubscribeBeacon = vi.fn()
+		const cbSubscribeLua = vi.fn()
 
 		await pharos.subscribeTimelineStatus(cbSubscribeTimelineStatus)
 		await pharos.subscribeSceneStatus(cbSubscribeSceneStatus)
@@ -738,10 +736,10 @@ describe('PharosAPI', () => {
 	})
 	test('Handle Misc', async () => {
 		const mockReply = getStandardPharosMockReply()
-		const onError = jest.fn()
-		const onRestart = jest.fn()
-		const onConnected = jest.fn()
-		const onDisconnected = jest.fn()
+		const onError = vi.fn()
+		const onRestart = vi.fn()
+		const onConnected = vi.fn()
+		const onDisconnected = vi.fn()
 
 		WebSocket.mockConstructor((ws: WebSocket) => {
 			// @ts-ignore mock
@@ -1045,10 +1043,10 @@ describe('PharosAPI', () => {
 	})
 	test('Handle Timeline', async () => {
 		const mockReply = getStandardPharosMockReply()
-		const onError = jest.fn()
-		const onRestart = jest.fn()
-		const onConnected = jest.fn()
-		const onDisconnected = jest.fn()
+		const onError = vi.fn()
+		const onRestart = vi.fn()
+		const onConnected = vi.fn()
+		const onDisconnected = vi.fn()
 
 		WebSocket.mockConstructor((ws: WebSocket) => {
 			// @ts-ignore mock
@@ -1185,10 +1183,10 @@ describe('PharosAPI', () => {
 	})
 	test('Handle Scene', async () => {
 		const mockReply = getStandardPharosMockReply()
-		const onError = jest.fn()
-		const onRestart = jest.fn()
-		const onConnected = jest.fn()
-		const onDisconnected = jest.fn()
+		const onError = vi.fn()
+		const onRestart = vi.fn()
+		const onConnected = vi.fn()
+		const onDisconnected = vi.fn()
 
 		WebSocket.mockConstructor((ws: WebSocket) => {
 			// @ts-ignore mock

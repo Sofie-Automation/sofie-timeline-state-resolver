@@ -1,5 +1,6 @@
 import { QuantelControlMode } from 'timeline-state-resolver-types'
 import { QuantelGateway } from 'tv-automation-quantel-gateway-client'
+import { beforeEach, describe, expect, test } from 'vitest'
 
 import { MockTime } from '../../../__tests__/mockTime.js'
 import { QuantelManager } from '../connection.js'

@@ -1,7 +1,9 @@
+import { beforeEach, describe, expect, test, vi } from 'vitest'
+
 import { VMixConnection } from '../connection.js'
 import { setupVmixMock } from './vmixMock.js'
 
-jest.mock('net', () => jest.requireActual('../../../__mocks__/net.js'))
+vi.mock('net')
 
 const orgSetTimeout = setTimeout
 
@@ -14,19 +16,19 @@ describe('vMixAPI', () => {
 	const { vmixServer, onConnect, onData, disconnectAll } = setupVmixMock()
 
 	beforeEach(() => {
-		// jest.useFakeTimers()
+		// vi.useFakeTimers()
 		// @ts-ignore
 		// WebSocket.clearMockInstances()
 		vmixServer.repliesAreGood = true
 		vmixServer.serverIsUp = true
 		onConnect.mockClear()
 		onData.mockClear()
-		jest.useFakeTimers()
+		vi.useFakeTimers()
 	})
 	test('Connectivity', async () => {
-		const onError = jest.fn()
-		const onConnected = jest.fn()
-		const onDisconnected = jest.fn()
+		const onError = vi.fn()
+		const onConnected = vi.fn()
+		const onDisconnected = vi.fn()
 
 		const vmix = new VMixConnection('255.255.255.255')
 		vmix.on('error', onError)
@@ -53,9 +55,9 @@ describe('vMixAPI', () => {
 	})
 	test('Connection status', async () => {
 		const vmix = new VMixConnection('255.255.255.255')
-		const onError = jest.fn()
-		const onConnected = jest.fn()
-		const onDisconnected = jest.fn()
+		const onError = vi.fn()
+		const onConnected = vi.fn()
+		const onDisconnected = vi.fn()
 		vmix.on('error', onError)
 		vmix.on('connected', onConnected)
 		vmix.on('disconnected', onDisconnected)
@@ -78,7 +80,7 @@ describe('vMixAPI', () => {
 		onDisconnected.mockClear()
 
 		// should try to reconnect
-		jest.advanceTimersByTime(6000)
+		vi.advanceTimersByTime(6000)
 
 		await wait(10)
 

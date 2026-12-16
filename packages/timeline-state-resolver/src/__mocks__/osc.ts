@@ -61,3 +61,5 @@ export class UDPPort extends EventEmitter {
 		//
 	}
 }
+
+export default { UDPPort }

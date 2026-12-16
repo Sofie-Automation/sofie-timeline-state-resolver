@@ -1,3 +1,5 @@
+import { describe, expect, it } from 'vitest'
+
 import { FocusDirection, FocusMode, PanTiltDirection, PresetOperation, ZoomDirection } from '../../enums.js'
 import { FocusDirectCommand } from '../visca/focusDirectCommand.js'
 import {

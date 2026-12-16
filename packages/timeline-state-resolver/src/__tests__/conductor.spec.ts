@@ -13,8 +13,8 @@ import {
 	TSRTimelineObj,
 } from 'timeline-state-resolver-types'
 import _ from 'underscore'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
 
-import { setupAllMocks } from '../__mocks__/_setup-all-mocks.js'
 import { Conductor, TimelineTriggerTimeResult } from '../conductor.js'
 import { addConnections, getMockCall, removeConnections } from './lib.js'
 import {
@@ -25,19 +25,12 @@ import {
 import { MockTime } from './mockTime.js'
 import type { DeviceInstanceWrapper } from '../service/DeviceInstance.js'
 
-// Mock explicitly the 'dist' version, as that is what threadedClass is being told to load
-jest.mock('../../dist/service/DeviceInstance', () => ({
-	DeviceInstanceWrapper: MockDeviceInstanceWrapper,
-}))
-jest.mock('../service/DeviceInstance', () => ({
-	DeviceInstanceWrapper: MockDeviceInstanceWrapper,
+vi.mock('../service/DeviceInstance.js', async () => ({
+	DeviceInstanceWrapper: (await import('./mockDeviceInstanceWrapper.js')).MockDeviceInstanceWrapper,
 }))
 
 describe('Conductor', () => {
 	const mockTime = new MockTime()
-	beforeAll(() => {
-		setupAllMocks()
-	})
 	beforeEach(() => {
 		mockTime.init()
 		DiscardAllMockDevices()
@@ -285,7 +278,7 @@ describe('Conductor', () => {
 			const timeline: TSRTimeline = [abstractThing0, abstractThing1]
 
 			// Implement the `setTimelineTriggerTime` callback
-			const setTimelineTriggerTime = jest.fn((results: TimelineTriggerTimeResult) => {
+			const setTimelineTriggerTime = vi.fn((results: TimelineTriggerTimeResult) => {
 				for (const trigger of results) {
 					const o = timeline.find((obj) => obj.id === trigger.id)
 					if (o) {
@@ -298,7 +291,7 @@ describe('Conductor', () => {
 			})
 			conductor.on('setTimelineTriggerTime', setTimelineTriggerTime)
 
-			const timelineCallback = jest.fn()
+			const timelineCallback = vi.fn()
 			conductor.on('timelineCallback', timelineCallback)
 
 			const device0 = await getMockDeviceWrapper(conductor, 'device0')
@@ -437,7 +430,7 @@ describe('Conductor', () => {
 	}, 1500)
 
 	test('Changing of mappings live', async () => {
-		const commandReceiver0: any = jest.fn(async () => {
+		const commandReceiver0: any = vi.fn(async () => {
 			return Promise.resolve()
 		})
 

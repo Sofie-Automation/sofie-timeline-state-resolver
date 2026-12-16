@@ -3,6 +3,7 @@ import {
 	TimelineContentTypeVindralComposer,
 	VindralComposerPlaybackEndBehaviour,
 } from 'timeline-state-resolver-types'
+import { describe, expect, test } from 'vitest'
 
 import { EMPTY_STATE, MAPPINGS } from '../lib.js'
 import { compareStates, diffVindralStates, makeState } from './helpers.js'

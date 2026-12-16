@@ -1,4 +1,5 @@
 import * as _ from 'underscore'
+import { describe, expect, test } from 'vitest'
 
 import * as TSR from '../index.js'
 
