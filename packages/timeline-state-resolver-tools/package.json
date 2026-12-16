@@ -51,7 +51,7 @@
 		"tsr-schema-types": "bin/schema-types.mjs"
 	},
 	"engines": {
-		"node": ">= 22.18"
+		"node": ">= 22.22"
 	},
 	"files": [
 		"/lib",
