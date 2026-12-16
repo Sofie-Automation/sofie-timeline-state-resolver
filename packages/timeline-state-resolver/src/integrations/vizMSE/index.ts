@@ -163,12 +163,19 @@ export class VizMSEDevice extends DeviceWithState<VizMSEState, VizMSEDeviceTypes
 	 * Terminates the device safely such that things can be garbage collected.
 	 */
 	async terminate(): Promise<void> {
-		if (this._vizmseManager) {
-			await this._vizmseManager.terminate()
-			this._vizmseManager.removeAllListeners()
+		const manager = this._vizmseManager
+		if (manager) {
 			delete this._vizmseManager
+			try {
+				await manager.terminate()
+			} finally {
+				manager.removeAllListeners()
+				// Anything which is still in progress is likely to fail now. An unhandled 'error' event would be thrown
+				manager.on('error', () => null)
+			}
 		}
 		this._doOnTime.dispose()
+		this._doOnTimeBurst.dispose()
 	}
 	/** Called by the Conductor a bit before a .handleState is called */
 	prepareForHandleState(newStateTime: number) {

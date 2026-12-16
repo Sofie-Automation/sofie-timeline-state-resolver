@@ -281,6 +281,66 @@ describe('vizMSE timeline', () => {
 		})
 	})
 
+	describe('removing the device', () => {
+		async function removeDevice() {
+			const manager = conductor!.connectionManager
+			manager.setConnections({})
+			await mockTime.advanceTimeTicks(100)
+			expect(manager.getConnection('myViz')).toBeUndefined()
+		}
+
+		test('while the MSE is unreachable', async () => {
+			let pingCount = 0
+			vConnection.setMockBeforePing(async () => {
+				pingCount++
+				throw new Error('Mock unreachable')
+			})
+			const { runUntil } = await setup()
+			await runUntil(10000)
+			expect(pingCount).toBeGreaterThan(1) // It keeps trying
+
+			await removeDevice()
+			pingCount = 0
+			await runUntil(60000)
+			expect(pingCount).toBe(0)
+		})
+
+		test('while elements are waiting to be deleted', async () => {
+			const { device, runUntil, takeSent } = await setup({ preloadAllElements: true })
+			await device.handleExpectedPlayoutItems([
+				{ templateName: 'strap', showName: SHOW, rundownId: 'r0', playlistId: 'p0' },
+			])
+			await device.executeAction(VizMSEActions.Activate, { activeRundownPlaylistId: 'p0' })
+			await runUntil(10000)
+			await device.handleExpectedPlayoutItems([])
+			await runUntil(11000)
+			takeSent()
+
+			await removeDevice()
+			await runUntil(60000)
+			expect(takeSent()).toEqual([])
+		})
+
+		test('while a playlist is being activated', async () => {
+			const { device, runUntil, errors } = await setup({ preloadAllElements: true })
+			await device.handleExpectedPlayoutItems([{ vcpid: 1, channel: 'FULL1', rundownId: 'r0', playlistId: 'p0' }])
+			await device.executeAction(VizMSEActions.Activate, { activeRundownPlaylistId: 'p0' })
+
+			// Activating continues for a while in the background, which fails once the connection has been closed
+			let failedCalls = 0
+			vConnection.setMockBeforeRundownCall(async () => {
+				failedCalls++
+				throw new Error('Mock connection was closed')
+			})
+			await removeDevice()
+			await runUntil(10000)
+
+			// This also fails if there are any unhandled rejections, which would crash the process
+			expect(failedCalls).toBeGreaterThan(0)
+			expect(errors).toEqual([])
+		})
+	})
+
 	describe('elements', () => {
 		test('internal element is created ahead of time, then taken and taken out', async () => {
 			const { setTimeline, runUntil, takeSent, commandErrors } = await setup()

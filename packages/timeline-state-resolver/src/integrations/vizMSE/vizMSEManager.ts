@@ -77,6 +77,8 @@ export class VizMSEManager extends EventEmitter {
 	private _expectedPlayoutItems: Array<ExpectedPlayoutItem> = []
 	private _monitorAndLoadElementsTimeout?: NodeJS.Timeout
 	private _monitorMSEConnectionTimeout?: NodeJS.Timeout
+	private _initializeRetryTimeout?: NodeJS.Timeout
+	private _deleteElementsTimeouts = new Set<NodeJS.Timeout>()
 	private _lastTimeCommandSent = 0
 	private _hasActiveRundown = false
 	private _getRundownPromise?: Promise<VRundown>
@@ -140,7 +142,9 @@ export class VizMSEManager extends EventEmitter {
 				this._showToIdMap = await this._vizMSE.listShowsFromDirectory()
 			} catch (e) {
 				this.emit('debug', `VizMSE: initializeRundownInner ${e}`)
-				setTimeout(() => {
+				if (this._terminated) return
+
+				this._initializeRetryTimeout = setTimeout(() => {
 					deferAsync(
 						async () => initializeRundownInner(),
 						(_e) => {
@@ -150,6 +154,8 @@ export class VizMSEManager extends EventEmitter {
 				}, INIT_RETRY_INTERVAL)
 				return
 			}
+
+			if (this._terminated) return
 
 			// const profile = await this._vizMSE.getProfile('sofie') // TODO: Figure out if this is needed
 			this._setMonitorLoadedElementsTimeout()
@@ -171,6 +177,13 @@ export class VizMSEManager extends EventEmitter {
 		if (this._monitorMSEConnectionTimeout) {
 			clearTimeout(this._monitorMSEConnectionTimeout)
 		}
+		if (this._initializeRetryTimeout) {
+			clearTimeout(this._initializeRetryTimeout)
+		}
+		for (const timeout of this._deleteElementsTimeouts) {
+			clearTimeout(timeout)
+		}
+		this._deleteElementsTimeouts.clear()
 		if (this._vizMSE) {
 			await this._vizMSE.close()
 		}
@@ -211,7 +224,10 @@ export class VizMSEManager extends EventEmitter {
 						const uniqueShowIds = Array.from(showIdsToInitialize)
 						await this._initializeShows(uniqueShowIds)
 
-						setTimeout(() => {
+						if (this._terminated) return
+
+						const deleteTimeout = setTimeout(() => {
+							this._deleteElementsTimeouts.delete(deleteTimeout)
 							Promise.all(
 								elementHashesToDelete.map(async (elementHash) => {
 									const element = this._elementCache[elementHash]
@@ -222,6 +238,7 @@ export class VizMSEManager extends EventEmitter {
 								})
 							).catch((error) => this.emit('error', error))
 						}, DELETE_TIME_WAIT)
+						this._deleteElementsTimeouts.add(deleteTimeout)
 					}
 				})
 				.catch((error) => this.emit('error', error))
