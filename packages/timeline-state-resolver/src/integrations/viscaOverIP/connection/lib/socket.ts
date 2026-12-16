@@ -181,8 +181,12 @@ export class ViscaUdpSocket extends EventEmitter {
 		} else if (type === CommandType.ControlReply) {
 			this._connectionState = ConnectionState.Connected
 			this.emit('connected')
+
+			if (this._inFlight?.command.commandType === CommandType.ControlCommand) this._inFlight.promise.resolve()
 		}
 
+		// We move on to the next command after any reply. If it wasn't settled above, then nothing else is going to
+		this._inFlight?.promise.reject(new Error('Unexpected reply'))
 		this._inFlight = undefined
 		this._sendNextPacket()
 	}
