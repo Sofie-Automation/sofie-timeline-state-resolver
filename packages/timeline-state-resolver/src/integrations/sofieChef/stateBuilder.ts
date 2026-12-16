@@ -1,13 +1,14 @@
+import { DeviceTimelineState } from 'timeline-state-resolver-api'
 import {
-	TSRTimelineContent,
-	Mappings,
-	Mapping,
-	SomeMappingSofieChef,
 	DeviceType,
 	interpolateTemplateStringIfNeeded,
+	Mapping,
+	Mappings,
+	SomeMappingSofieChef,
+	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
+
 import type { SofieChefState } from './index.js'
-import { DeviceTimelineState } from 'timeline-state-resolver-api'
 
 export function buildSofieChefState(
 	timelineState: DeviceTimelineState<TSRTimelineContent>,

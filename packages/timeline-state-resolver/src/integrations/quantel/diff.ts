@@ -1,7 +1,8 @@
 import { QuantelOutTransition } from 'timeline-state-resolver-types'
+import _ from 'underscore'
+
 import { QuantelCommandWithContext } from './index.js'
 import { QuantelCommand, QuantelCommandType, QuantelState, QuantelStatePort, QuantelStatePortClip } from './types.js'
-import _ from 'underscore'
 
 const IDEAL_PREPARE_TIME = 1000
 const PREPARE_TIME_WAIT = 50
@@ -101,7 +102,8 @@ export function diffStates(
 		// Release ports should always be done first:
 		if (a.command.type === QuantelCommandType.RELEASEPORT && b.command.type !== QuantelCommandType.RELEASEPORT)
 			return -1
-		if (a.command.type !== QuantelCommandType.RELEASEPORT && b.command.type === QuantelCommandType.RELEASEPORT) return 1
+		if (a.command.type !== QuantelCommandType.RELEASEPORT && b.command.type === QuantelCommandType.RELEASEPORT)
+			return 1
 		return 0
 	})
 

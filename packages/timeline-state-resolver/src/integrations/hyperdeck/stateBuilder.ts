@@ -6,9 +6,9 @@ import {
 	MappingHyperdeckType,
 	Mappings,
 	SomeMappingHyperdeck,
-	TSRTimelineContent,
 	TimelineContentTypeHyperdeck,
 	TransportStatus,
+	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
 
 const DEFAULT_SPEED = 100 // 1x speed

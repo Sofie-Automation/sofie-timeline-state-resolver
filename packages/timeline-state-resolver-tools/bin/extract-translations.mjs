@@ -1,7 +1,7 @@
 #!/usr/bin/env node
+import meow from 'meow'
 
 import { extractTranslations } from '../lib/translation/extract.mjs'
-import meow from 'meow'
 
 const cli = meow(
 	`

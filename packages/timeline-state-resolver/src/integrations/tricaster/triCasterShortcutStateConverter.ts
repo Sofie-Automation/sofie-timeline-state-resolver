@@ -9,20 +9,21 @@ import {
 	TriCasterMixOutputName,
 } from 'timeline-state-resolver-types'
 import { ElementCompact, xml2js } from 'xml-js'
+
+import { CommandName, TriCasterGenericCommandName } from './triCasterCommands.js'
 import {
 	fillRecord,
-	TriCasterMixEffectState,
 	TriCasterAudioChannelState,
 	TriCasterInputState,
 	TriCasterKeyerState,
 	TriCasterLayerState,
+	TriCasterMatrixOutputState,
+	TriCasterMixEffectState,
+	TriCasterMixOutputState,
 	TriCasterState,
 	WithContext,
 	wrapStateInContext,
-	TriCasterMixOutputState,
-	TriCasterMatrixOutputState,
 } from './triCasterStateDiffer.js'
-import { CommandName, TriCasterGenericCommandName } from './triCasterCommands.js'
 
 type ShortcutStates = {
 	[key: string]: string | number
@@ -149,7 +150,11 @@ export class TriCasterShortcutStateConverter {
 	): WithContext<Record<TriCasterMatrixOutputName, TriCasterMatrixOutputState>> {
 		return fillRecord(this.resourceNames.matrixOutputs, (matrixOutputName) =>
 			wrapStateInContext<TriCasterMatrixOutputState>({
-				source: this.parseString(shortcutStates, [matrixOutputName], CommandName.CROSSPOINT_SOURCE)?.toLowerCase(),
+				source: this.parseString(
+					shortcutStates,
+					[matrixOutputName],
+					CommandName.CROSSPOINT_SOURCE
+				)?.toLowerCase(),
 			})
 		)
 	}

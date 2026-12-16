@@ -1,9 +1,9 @@
 import {
-	LawoStatusDetail,
+	interpolateTemplateString,
 	LawoStatusCode,
 	LawoStatusContextMap,
+	LawoStatusDetail,
 	LawoStatusMessages,
-	interpolateTemplateString,
 } from 'timeline-state-resolver-types'
 
 /**

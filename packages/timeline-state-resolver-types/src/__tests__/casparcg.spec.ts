@@ -1,4 +1,5 @@
 import { Enum } from 'casparcg-connection'
+
 import { CasparCGScaleMode } from '../index.js'
 
 describe('CasparCG types', () => {

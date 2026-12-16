@@ -1,19 +1,22 @@
+import deepMerge from 'deepmerge'
 import {
 	DeviceTimelineState,
 	DeviceTimelineStateObject,
 	DeviceType,
 	Mapping,
-	MappingVmixType,
 	Mappings,
+	MappingVmixType,
 	SomeMappingVmix,
-	TSRTimelineContent,
 	TimelineContentTypeVMix,
+	TSRTimelineContent,
 	VMixInputOverlays,
 	VMixLayer,
 	VMixLayers,
 	VMixTransition,
 	VMixTransitionType,
 } from 'timeline-state-resolver-types'
+import _ from 'underscore'
+
 import {
 	PropertyWithContext,
 	TSR_INPUT_PREFIX,
@@ -23,8 +26,6 @@ import {
 	VMixState,
 	VMixStateExtended,
 } from './vMixStateDiffer.js'
-import deepMerge from 'deepmerge'
-import _ from 'underscore'
 
 const mappingPriority: { [k in MappingVmixType]: number } = {
 	[MappingVmixType.Program]: 0,
@@ -102,7 +103,15 @@ export class VMixTimelineStateConverter {
 					break
 				case MappingVmixType.AudioChannel:
 					if (content.type === TimelineContentTypeVMix.AUDIO) {
-						const filteredVMixTlAudio = _.pick(content, 'volume', 'balance', 'audioAuto', 'audioBuses', 'muted', 'fade')
+						const filteredVMixTlAudio = _.pick(
+							content,
+							'volume',
+							'balance',
+							'audioAuto',
+							'audioBuses',
+							'muted',
+							'fade'
+						)
 						if (mapping.options.index) {
 							deviceState.reportedState = this._modifyInputAudio(deviceState, filteredVMixTlAudio, {
 								key: mapping.options.index,
@@ -151,7 +160,9 @@ export class VMixTimelineStateConverter {
 								transform: this._wrapInContext(content.transform, tlObject),
 								layers: this._normalizeLayerInputs(
 									content.layers ??
-										(content.overlays ? this._convertDeprecatedInputOverlays(content.overlays) : undefined)
+										(content.overlays
+											? this._convertDeprecatedInputOverlays(content.overlays)
+											: undefined)
 								),
 								listFilePaths: this._wrapInContext(content.listFilePaths, tlObject),
 								restart: this._wrapInContext(content.restart, tlObject),
@@ -314,9 +325,8 @@ export class VMixTimelineStateConverter {
 				}
 				case MappingVmixType.Input:
 					if (mapping.options.index) {
-						state.reportedState.existingInputs[mapping.options.index] = this.defaultStateFactory.getDefaultInputState(
-							mapping.options.index
-						)
+						state.reportedState.existingInputs[mapping.options.index] =
+							this.defaultStateFactory.getDefaultInputState(mapping.options.index)
 					}
 					break
 				case MappingVmixType.AudioChannel:
@@ -344,7 +354,8 @@ export class VMixTimelineStateConverter {
 					}
 					break
 				case MappingVmixType.AudioBus:
-					state.reportedState.audioBuses[mapping.options.index] = this.defaultStateFactory.getDefaultAudioBusState()
+					state.reportedState.audioBuses[mapping.options.index] =
+						this.defaultStateFactory.getDefaultAudioBusState()
 					break
 				case MappingVmixType.Replay:
 					state.reportedState.replay = {

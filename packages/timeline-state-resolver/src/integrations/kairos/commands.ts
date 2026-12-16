@@ -1,24 +1,25 @@
-import {
-	type UpdateSceneObject,
-	type UpdateSceneLayerObject,
-	type UpdateAuxObject,
-	type UpdateClipPlayerObject,
-	type SceneRef,
-	type SceneLayerRef,
-	type AuxRef,
-	type MacroRef,
-	type SceneSnapshotRef,
-	type KairosConnection,
-	type UpdateRamRecPlayerObject,
-	type UpdateAudioPlayerObject,
-	type UpdateImageStoreObject,
-	isRef,
+import { isRef } from 'kairos-connection'
+import { SceneLayerEffectRef, TimelineContentKairosSceneAnySceneLayerEffect } from 'timeline-state-resolver-types'
+import { isEqual } from 'underscore'
+import type {
+	AuxRef,
+	KairosConnection,
+	MacroRef,
+	SceneLayerRef,
+	SceneRef,
+	SceneSnapshotRef,
+	UpdateAudioPlayerObject,
+	UpdateAuxObject,
+	UpdateClipPlayerObject,
+	UpdateImageStoreObject,
+	UpdateRamRecPlayerObject,
+	UpdateSceneLayerObject,
+	UpdateSceneObject,
 } from 'kairos-connection'
 import type { CommandWithContext } from 'timeline-state-resolver-api'
-import { isEqual } from 'underscore'
+
 import { assertNever } from '../../lib.js'
 import type { KairosRamLoader } from './lib/kairosRamLoader.js'
-import { SceneLayerEffectRef, TimelineContentKairosSceneAnySceneLayerEffect } from 'timeline-state-resolver-types'
 
 export type KairosCommandWithContext = CommandWithContext<KairosCommandAny, string>
 
@@ -346,15 +347,19 @@ export async function sendCommand(
 				}
 				case 'stepForward': {
 					if (command.playerType === 'clip-player') await kairos.clipPlayerStepForward(command.playerId)
-					else if (command.playerType === 'ram-rec-player') await kairos.ramRecorderStepForward(command.playerId)
-					else if (command.playerType === 'sound-player') await kairos.audioPlayerStepForward(command.playerId)
+					else if (command.playerType === 'ram-rec-player')
+						await kairos.ramRecorderStepForward(command.playerId)
+					else if (command.playerType === 'sound-player')
+						await kairos.audioPlayerStepForward(command.playerId)
 					else assertNever(command.playerType)
 					break
 				}
 				case 'fastForward': {
 					if (command.playerType === 'clip-player') await kairos.clipPlayerFastForward(command.playerId)
-					else if (command.playerType === 'ram-rec-player') await kairos.ramRecorderFastForward(command.playerId)
-					else if (command.playerType === 'sound-player') await kairos.audioPlayerFastForward(command.playerId)
+					else if (command.playerType === 'ram-rec-player')
+						await kairos.ramRecorderFastForward(command.playerId)
+					else if (command.playerType === 'sound-player')
+						await kairos.audioPlayerFastForward(command.playerId)
 					else assertNever(command.playerType)
 					break
 				}
@@ -367,29 +372,37 @@ export async function sendCommand(
 				}
 				case 'playlistBegin': {
 					if (command.playerType === 'clip-player') await kairos.clipPlayerPlaylistBegin(command.playerId)
-					else if (command.playerType === 'ram-rec-player') await kairos.ramRecorderPlaylistBegin(command.playerId)
-					else if (command.playerType === 'sound-player') await kairos.audioPlayerPlaylistBegin(command.playerId)
+					else if (command.playerType === 'ram-rec-player')
+						await kairos.ramRecorderPlaylistBegin(command.playerId)
+					else if (command.playerType === 'sound-player')
+						await kairos.audioPlayerPlaylistBegin(command.playerId)
 					else assertNever(command.playerType)
 					break
 				}
 				case 'playlistBack': {
 					if (command.playerType === 'clip-player') await kairos.clipPlayerPlaylistBack(command.playerId)
-					else if (command.playerType === 'ram-rec-player') await kairos.ramRecorderPlaylistBack(command.playerId)
-					else if (command.playerType === 'sound-player') await kairos.audioPlayerPlaylistBack(command.playerId)
+					else if (command.playerType === 'ram-rec-player')
+						await kairos.ramRecorderPlaylistBack(command.playerId)
+					else if (command.playerType === 'sound-player')
+						await kairos.audioPlayerPlaylistBack(command.playerId)
 					else assertNever(command.playerType)
 					break
 				}
 				case 'playlistNext': {
 					if (command.playerType === 'clip-player') await kairos.clipPlayerPlaylistNext(command.playerId)
-					else if (command.playerType === 'ram-rec-player') await kairos.ramRecorderPlaylistNext(command.playerId)
-					else if (command.playerType === 'sound-player') await kairos.audioPlayerPlaylistNext(command.playerId)
+					else if (command.playerType === 'ram-rec-player')
+						await kairos.ramRecorderPlaylistNext(command.playerId)
+					else if (command.playerType === 'sound-player')
+						await kairos.audioPlayerPlaylistNext(command.playerId)
 					else assertNever(command.playerType)
 					break
 				}
 				case 'playlistEnd': {
 					if (command.playerType === 'clip-player') await kairos.clipPlayerPlaylistEnd(command.playerId)
-					else if (command.playerType === 'ram-rec-player') await kairos.ramRecorderPlaylistEnd(command.playerId)
-					else if (command.playerType === 'sound-player') await kairos.audioPlayerPlaylistEnd(command.playerId)
+					else if (command.playerType === 'ram-rec-player')
+						await kairos.ramRecorderPlaylistEnd(command.playerId)
+					else if (command.playerType === 'sound-player')
+						await kairos.audioPlayerPlaylistEnd(command.playerId)
 					else assertNever(command.playerType)
 					break
 				}

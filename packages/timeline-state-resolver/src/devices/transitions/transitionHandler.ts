@@ -1,5 +1,6 @@
 import { TSRTransitionOptions } from 'timeline-state-resolver-types'
 import * as _ from 'underscore'
+
 import { Animator, LinearMovement, PhysicalAcceleration } from './animate.js'
 
 export interface AnimatorType {
@@ -116,7 +117,10 @@ export class InternalTransitionHandler {
 									options2.maxSpeed || 0.05,
 									options2.snapDistance || 1 / 1920
 								)
-							: new LinearMovement(getGroupValues(t.values, groups, groupId), options2.linearSpeed || 1 / 1000),
+							: new LinearMovement(
+									getGroupValues(t.values, groups, groupId),
+									options2.linearSpeed || 1 / 1000
+								),
 				}
 			})
 			const updateInterval = options.updateInterval || 1000 / 25

@@ -1,21 +1,22 @@
-import { Conductor } from '../../../conductor.js'
+import { Commands } from 'casparcg-connection'
 import {
-	TimelineContentTypeCasparCg,
 	CasparCGScaleMode,
-	SomeMappingCasparCG,
-	Mappings,
-	DeviceType,
 	ChannelFormat,
-	Transition,
-	Ease,
+	DeviceType,
 	Direction,
-	TSRTimeline,
+	Ease,
 	Mapping,
 	MappingCasparCGType,
+	Mappings,
+	SomeMappingCasparCG,
+	TimelineContentTypeCasparCg,
+	Transition,
+	TSRTimeline,
 } from 'timeline-state-resolver-types'
-import { MockTime } from '../../../__tests__/mockTime.js'
+
 import { addConnections, getMockCall } from '../../../__tests__/lib.js'
-import { Commands } from 'casparcg-connection'
+import { MockTime } from '../../../__tests__/mockTime.js'
+import { Conductor } from '../../../conductor.js'
 
 // usage logCalls(commandReceiver0)
 // function logCalls (fcn) {

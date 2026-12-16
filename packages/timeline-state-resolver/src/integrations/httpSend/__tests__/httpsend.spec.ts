@@ -2,12 +2,13 @@
 import {
 	ActionExecutionResultCode,
 	DeviceType,
-	TimelineContentTypeHTTP,
-	TimelineContentHTTPSendAny,
 	HttpSendActions,
+	TimelineContentHTTPSendAny,
+	TimelineContentTypeHTTP,
 } from 'timeline-state-resolver-types'
-import { HTTPSendDevice, HttpSendDeviceCommand, HttpSendDeviceState } from '../index.js'
+
 import { getDeviceContext } from '../../__tests__/testlib.js'
+import { HTTPSendDevice, HttpSendDeviceCommand, HttpSendDeviceState } from '../index.js'
 
 const MOCKED_SOCKET_GET = jest.fn()
 const MOCKED_SOCKET_POST = jest.fn()

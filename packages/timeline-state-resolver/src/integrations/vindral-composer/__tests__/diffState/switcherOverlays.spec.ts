@@ -5,8 +5,9 @@ import {
 	SomeMappingVindralComposer,
 	TimelineContentTypeVindralComposer,
 } from 'timeline-state-resolver-types'
-import { buildVindralState } from '../../stateBuilder.js'
+
 import { makeDeviceTimelineStateObject } from '../../../../__mocks__/objects.js'
+import { buildVindralState } from '../../stateBuilder.js'
 import { EMPTY_STATE, MAPPINGS } from '../lib.js'
 import { compareStates, makeState } from './helpers.js'
 
@@ -164,6 +165,11 @@ describe('diffState — switcher overlays', () => {
 	})
 
 	test('overlay removed → no commands', () => {
-		compareStates(MAPPINGS, makeState([ovObj({ inputName: 'cam1', show: true })]), { ...EMPTY_STATE, stateTime: 0 }, [])
+		compareStates(
+			MAPPINGS,
+			makeState([ovObj({ inputName: 'cam1', show: true })]),
+			{ ...EMPTY_STATE, stateTime: 0 },
+			[]
+		)
 	})
 })

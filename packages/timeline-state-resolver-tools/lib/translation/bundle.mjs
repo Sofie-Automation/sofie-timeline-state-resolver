@@ -4,7 +4,8 @@
  */
 
 import { readdir, readFile } from 'node:fs/promises'
-import { join, basename, dirname } from 'node:path'
+import { basename, dirname, join } from 'node:path'
+
 import { gettextToI18next } from 'i18next-conv'
 
 import { conversionOptions } from './config.mjs'

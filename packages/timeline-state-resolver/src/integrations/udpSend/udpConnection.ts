@@ -1,6 +1,7 @@
-import { EventEmitter } from 'node:events'
-import { UdpSendOptions } from 'timeline-state-resolver-types'
 import dgram from 'node:dgram'
+import { EventEmitter } from 'node:events'
+
+import { UdpSendOptions } from 'timeline-state-resolver-types'
 
 const TIMEOUT = 5000 // ms
 

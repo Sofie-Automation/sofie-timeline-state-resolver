@@ -1,5 +1,5 @@
-import { DeviceType } from '../../generated/index.js'
 import { DeviceStatusDetail } from '../../deviceStatusDetail.js'
+import { DeviceType } from '../../generated/index.js'
 
 /**
  * Status codes for Hyperdeck device issues.

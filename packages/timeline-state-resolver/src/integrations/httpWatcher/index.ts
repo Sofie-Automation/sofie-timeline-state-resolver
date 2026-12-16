@@ -1,15 +1,16 @@
-import {
-	TimelineContentTypeHTTP,
-	HttpWatcherOptions,
-	StatusCode,
-	DeviceStatusInput,
-	HttpWatcherDeviceTypes,
-	HttpMethod,
-	HTTPWatcherStatusDetail,
-	HTTPWatcherStatusCode,
-} from 'timeline-state-resolver-types'
 import got, { Headers, Response } from 'got'
-import type { Device, CommandWithContext, DeviceContextAPI } from 'timeline-state-resolver-api'
+import {
+	DeviceStatusInput,
+	HttpMethod,
+	HttpWatcherDeviceTypes,
+	HttpWatcherOptions,
+	HTTPWatcherStatusCode,
+	HTTPWatcherStatusDetail,
+	StatusCode,
+	TimelineContentTypeHTTP,
+} from 'timeline-state-resolver-types'
+import type { CommandWithContext, Device, DeviceContextAPI } from 'timeline-state-resolver-api'
+
 import { createHTTPWatcherStatusDetail } from './messages.js'
 
 type HTTPWatcherDeviceState = Record<string, never>
@@ -65,7 +66,9 @@ export class HTTPWatcherDevice implements Device<
 						context.statusCode = error.response.statusCode
 						context.body = error.response.body
 					}
-					this._setStatus(StatusCode.BAD, [createHTTPWatcherStatusDetail(HTTPWatcherStatusCode.REQUEST_ERROR, context)])
+					this._setStatus(StatusCode.BAD, [
+						createHTTPWatcherStatusDetail(HTTPWatcherStatusCode.REQUEST_ERROR, context),
+					])
 				})
 		} else {
 			this._setStatus(StatusCode.BAD, [

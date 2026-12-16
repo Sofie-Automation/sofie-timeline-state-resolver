@@ -1,14 +1,14 @@
 import {
-	DeviceType as Types_DeviceType,
+	DeviceOptionsAbstract,
+	TimelineContentEmpty,
 	TSRTimeline,
 	TSRTimelineObj,
-	TimelineContentEmpty,
-	DeviceOptionsAbstract,
+	DeviceType as Types_DeviceType,
 } from 'timeline-state-resolver-types'
 
 // These imports are pointed to what external libraries will import
 // eslint-disable-next-line n/no-missing-import
-import { Conductor, DeviceType, CasparCGDevice } from '../../dist/index.js'
+import { CasparCGDevice, Conductor, DeviceType } from '../../dist/index.js'
 
 describe('Usage of library', () => {
 	// These tests test that the library can be imported and used by the library consumers.

@@ -1,7 +1,8 @@
 import { HttpMethod, HttpWatcherOptions, StatusCode } from 'timeline-state-resolver-types'
+
+import { getDeviceContext } from '../../__tests__/testlib.js'
 import { MockTime } from '../../../__tests__/mockTime.js'
 import { HTTPWatcherDevice } from '../index.js'
-import { getDeviceContext } from '../../__tests__/testlib.js'
 
 const MOCKED_SOCKET_GET = jest.fn()
 const MOCKED_SOCKET_POST = jest.fn()

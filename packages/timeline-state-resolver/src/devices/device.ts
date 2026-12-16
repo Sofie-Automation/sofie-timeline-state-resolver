@@ -1,18 +1,20 @@
-import * as _ from 'underscore'
+import { EventEmitter } from 'node:events'
+
 import {
-	Mappings,
-	DeviceType,
-	MediaObject,
+	ActionExecutionResult,
 	DeviceOptionsBase,
 	DeviceStatusInput,
+	DeviceType,
+	Mappings,
+	MediaObject,
 	TSRTimelineContent,
-	ActionExecutionResult,
 } from 'timeline-state-resolver-types'
-import { EventEmitter } from 'node:events'
-import { CommandReport, DoOnTime, SlowFulfilledCommandInfo, SlowSentCommandInfo } from './doOnTime.js'
+import * as _ from 'underscore'
+import type { CommandWithContext, DeviceEvents, DeviceTimelineState, FinishedTrace } from 'timeline-state-resolver-api'
+
 import { ExpectedPlayoutItem } from '../expectedPlayoutItems.js'
 import { actionNotFoundMessage } from '../lib.js'
-import type { DeviceTimelineState, FinishedTrace, CommandWithContext, DeviceEvents } from 'timeline-state-resolver-api'
+import { CommandReport, DoOnTime, SlowFulfilledCommandInfo, SlowSentCommandInfo } from './doOnTime.js'
 
 // =================================================================================================
 // =================================================================================================

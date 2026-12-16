@@ -1,8 +1,9 @@
-import { Pharos, SystemInfo, ProjectInfo, RemoteDeviceInfo, Protocol } from '../connection.js'
-import { getMockCall } from '../../../__tests__/lib.js'
-import WebSocket from '../../../__mocks__/ws.js'
-import got from '../../../__mocks__/got.js'
 import { OptionsOfTextResponseBody, Response } from 'got'
+
+import got from '../../../__mocks__/got.js'
+import WebSocket from '../../../__mocks__/ws.js'
+import { getMockCall } from '../../../__tests__/lib.js'
+import { Pharos, ProjectInfo, Protocol, RemoteDeviceInfo, SystemInfo } from '../connection.js'
 
 const orgSetTimeout = setTimeout
 

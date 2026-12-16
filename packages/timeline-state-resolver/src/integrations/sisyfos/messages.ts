@@ -1,9 +1,9 @@
 import {
-	SisyfosStatusDetail,
+	interpolateTemplateString,
 	SisyfosStatusCode,
 	SisyfosStatusContextMap,
+	SisyfosStatusDetail,
 	SisyfosStatusMessages,
-	interpolateTemplateString,
 } from 'timeline-state-resolver-types'
 
 /**

@@ -1,9 +1,9 @@
-import { DeviceType, StatusCode } from 'timeline-state-resolver-types'
-import { DeviceInstanceWrapper } from '../DeviceInstance.js'
-import { ActionExecutionResultCode } from 'timeline-state-resolver-types'
-import { t } from '../../lib.js'
-import { DevicesDict } from '../devices.js'
+import { ActionExecutionResultCode, DeviceType, StatusCode } from 'timeline-state-resolver-types'
+
 import { waitTime } from '../../__tests__/lib.js'
+import { t } from '../../lib.js'
+import { DeviceInstanceWrapper } from '../DeviceInstance.js'
+import { DevicesDict } from '../devices.js'
 
 const StateHandler = {
 	terminate: jest.fn(),

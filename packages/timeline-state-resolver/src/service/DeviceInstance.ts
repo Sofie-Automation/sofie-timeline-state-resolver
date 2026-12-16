@@ -1,14 +1,5 @@
 import { EventEmitter } from 'node:events'
-import { actionNotFoundMessage, cloneDeep } from '../lib.js'
-import type {
-	FinishedTrace,
-	DeviceEntry,
-	Device,
-	CommandWithContext,
-	DeviceContextAPI,
-	DeviceEvents,
-	DeviceTimelineState,
-} from 'timeline-state-resolver-api'
+
 import {
 	type DeviceStatus,
 	type DeviceStatusInput,
@@ -17,12 +8,23 @@ import {
 	type MediaObject,
 	type TSRTimelineContent,
 } from 'timeline-state-resolver-types'
-import { StateHandler } from './stateHandler.js'
-import { StateEventHandler } from './stateEventHandler.js'
+import type {
+	CommandWithContext,
+	Device,
+	DeviceContextAPI,
+	DeviceEntry,
+	DeviceEvents,
+	DeviceTimelineState,
+	FinishedTrace,
+} from 'timeline-state-resolver-api'
+
+import { actionNotFoundMessage, cloneDeep } from '../lib.js'
 import { DevicesDict } from './devices.js'
+import { StateEventHandler } from './stateEventHandler.js'
+import { StateHandler } from './stateHandler.js'
+import { StateTracker } from './stateTracker.js'
 import type { DeviceOptionsAny, DeviceTypeExt, ExpectedPlayoutItem, SomeTSRStateEvent } from '../index.js'
 import type { StateChangeReport } from './measure.js'
-import { StateTracker } from './stateTracker.js'
 
 type Config = DeviceOptionsAny
 type DeviceState = object
@@ -158,7 +160,8 @@ export class DeviceInstanceWrapper extends EventEmitter<DeviceInstanceEvents> {
 
 		if (!config.disableSharedHardwareControl && this._device.diffAddressStates && this._device.applyAddressState) {
 			this._stateTracker = new StateTracker(
-				(state1, state2) => (this._device.diffAddressStates ? this._device.diffAddressStates(state1, state2) : false),
+				(state1, state2) =>
+					this._device.diffAddressStates ? this._device.diffAddressStates(state1, state2) : false,
 				config.syncOnStartup ?? true
 			)
 
@@ -217,7 +220,10 @@ export class DeviceInstanceWrapper extends EventEmitter<DeviceInstanceEvents> {
 								internalDelay: 0,
 							})
 						}
-						if (cReport.fulfilledDelay && cReport.fulfilledDelay > (this.config.limitSlowFulfilledCommand || 100)) {
+						if (
+							cReport.fulfilledDelay &&
+							cReport.fulfilledDelay > (this.config.limitSlowFulfilledCommand || 100)
+						) {
 							this.emit('slowFulfilledCommand', {
 								added: report.added,
 								prepareTime: 0,

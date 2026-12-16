@@ -1,8 +1,10 @@
-import got from 'got'
 import { EventEmitter } from 'node:events'
+
+import got from 'got'
 import WebSocket from 'ws'
-import { TriCasterInfoParser, TriCasterProductInfo, TriCasterSwitcherInfo } from './triCasterInfoParser.js'
+
 import { serializeToWebSocketMessage, TriCasterCommand } from './triCasterCommands.js'
+import { TriCasterInfoParser, TriCasterProductInfo, TriCasterSwitcherInfo } from './triCasterInfoParser.js'
 
 export type TriCasterConnectionEvents = {
 	connected: [info: TriCasterInfo, shortcutStateXml: string]

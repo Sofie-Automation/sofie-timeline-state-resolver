@@ -1,4 +1,5 @@
 import { DeviceType, TimelineContentTypeVindralComposer } from 'timeline-state-resolver-types'
+
 import { EMPTY_STATE, MAPPINGS } from '../lib.js'
 import { compareStates, makeState } from './helpers.js'
 

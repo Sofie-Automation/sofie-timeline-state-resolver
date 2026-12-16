@@ -1,10 +1,12 @@
-import { AtemCommandWithContext, AtemDevice } from '../index.js'
-import * as AtemConnection from 'atem-connection'
 import { promisify } from 'util'
+
+import * as AtemConnection from 'atem-connection'
+import { ISerializableCommand } from 'atem-connection/dist/commands'
 import { AtemOptions } from 'timeline-state-resolver-types'
+
 import { getDeviceContext } from '../../__tests__/testlib.js'
 import { literal } from '../../../lib.js'
-import { ISerializableCommand } from 'atem-connection/dist/commands'
+import { AtemCommandWithContext, AtemDevice } from '../index.js'
 
 const sleep = promisify(setTimeout)
 

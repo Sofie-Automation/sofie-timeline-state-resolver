@@ -146,7 +146,8 @@ export class PhysicalAcceleration extends Animator {
 				const acceleration = (this.acceleration * distanceToTarget) / totalDistanceToTarget
 
 				const maxSpeed =
-					Math.abs(totalSpeed > 0 ? (this.maxSpeed * this.speed[index]) / totalSpeed : this.maxSpeed) || Infinity
+					Math.abs(totalSpeed > 0 ? (this.maxSpeed * this.speed[index]) / totalSpeed : this.maxSpeed) ||
+					Infinity
 
 				/** Distance to use as threshold for snapping to position */
 				// const snapDistance = 4 * acceleration * timeSinceLastUpdate
@@ -174,7 +175,10 @@ export class PhysicalAcceleration extends Animator {
 					// And decelerate, to prevent wobbling:
 					this.speed[index] *= 0.8
 				} else {
-					if (minimumDistanceToStop > distanceToTarget && Math.sign(this.speed[index]) === directionToTarget) {
+					if (
+						minimumDistanceToStop > distanceToTarget &&
+						Math.sign(this.speed[index]) === directionToTarget
+					) {
 						// Decelerate:
 						const speedSign = Math.sign(this.speed[index])
 						this.speed[index] -= stepAcceleration

@@ -1,18 +1,3 @@
-import { Mapping, MappingKairosType, Mappings, SomeMappingKairos } from 'timeline-state-resolver-types'
-import {
-	getLayerEffectEffectName,
-	KairosDeviceState,
-	KairosDeviceStateAux,
-	KairosDeviceStateClipPlayers,
-	KairosDeviceStateImageStores,
-	KairosDeviceStateMacros,
-	KairosDeviceStateRamRecPlayers,
-	KairosDeviceStateSceneLayers,
-	KairosDeviceStateScenes,
-	KairosDeviceStateSceneSnapshots,
-	KairosDeviceStateSoundPlayers,
-} from './stateBuilder.js'
-import { KairosCommandWithContext } from './commands.js'
 import {
 	AnyRef,
 	assertNever,
@@ -28,6 +13,22 @@ import {
 	refSceneLayerEffect,
 	refToPath,
 } from 'kairos-connection'
+import { Mapping, MappingKairosType, Mappings, SomeMappingKairos } from 'timeline-state-resolver-types'
+
+import { KairosCommandWithContext } from './commands.js'
+import {
+	getLayerEffectEffectName,
+	KairosDeviceState,
+	KairosDeviceStateAux,
+	KairosDeviceStateClipPlayers,
+	KairosDeviceStateImageStores,
+	KairosDeviceStateMacros,
+	KairosDeviceStateRamRecPlayers,
+	KairosDeviceStateSceneLayers,
+	KairosDeviceStateScenes,
+	KairosDeviceStateSceneSnapshots,
+	KairosDeviceStateSoundPlayers,
+} from './stateBuilder.js'
 
 /**
  * The goal of this module is to calculate a "dependency graph" of the Kairos state,

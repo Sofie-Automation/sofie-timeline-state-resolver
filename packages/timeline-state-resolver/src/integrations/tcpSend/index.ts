@@ -1,24 +1,25 @@
-import type {
-	Device,
-	CommandWithContext,
-	DeviceContextAPI,
-	DeviceTimelineState,
-	DeviceTimelineStateObject,
-} from 'timeline-state-resolver-api'
 import {
 	ActionExecutionResult,
 	ActionExecutionResultCode,
 	DeviceStatusInput,
 	StatusCode,
-	TSRTimelineContent,
-	TcpSendCommandContent,
-	TcpSendOptions,
 	TcpSendActionMethods,
-	TcpSendDeviceTypes,
 	TcpSendActions,
+	TcpSendCommandContent,
+	TcpSendDeviceTypes,
+	TcpSendOptions,
+	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
-import { t } from '../../lib.js'
 import _ from 'underscore'
+import type {
+	CommandWithContext,
+	Device,
+	DeviceContextAPI,
+	DeviceTimelineState,
+	DeviceTimelineStateObject,
+} from 'timeline-state-resolver-api'
+
+import { t } from '../../lib.js'
 import { TcpConnection } from './tcpConnection.js'
 
 export type TcpSendDeviceState = Record<string, DeviceTimelineStateObject<TSRTimelineContent>>
@@ -136,7 +137,9 @@ export class TcpSendDevice implements Device<TcpSendDeviceTypes, TcpSendDeviceSt
 			}
 		}
 		// removed
-		for (const [layerKey, oldLayer] of Object.entries<DeviceTimelineStateObject<TSRTimelineContent>>(oldState ?? {})) {
+		for (const [layerKey, oldLayer] of Object.entries<DeviceTimelineStateObject<TSRTimelineContent>>(
+			oldState ?? {}
+		)) {
 			const newLayer = newState[layerKey]
 			if (!newLayer) {
 				// removed!

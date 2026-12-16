@@ -1,21 +1,22 @@
-import {
-	Mappings,
-	DeviceType,
-	TimelineContentTypeOSC,
-	OSCValueType,
-	TimelineContentOSCMessage,
-	MultiOSCDeviceType,
-	MappingMultiOscLayer,
-	Mapping,
-	MappingMultiOscType,
-	SomeOSCValue,
-} from 'timeline-state-resolver-types'
-import { MockTime } from '../../../__tests__/mockTime.js'
-import { getMockCall } from '../../../__tests__/lib.js'
-import { MultiOSCMessageDevice } from '../index.js'
-import { getDeviceContext } from '../../__tests__/testlib.js'
-import { TSRTimelineContent } from 'timeline-state-resolver-types/src'
 import { DeviceTimelineState } from 'timeline-state-resolver-api'
+import {
+	DeviceType,
+	Mapping,
+	MappingMultiOscLayer,
+	MappingMultiOscType,
+	Mappings,
+	MultiOSCDeviceType,
+	OSCValueType,
+	SomeOSCValue,
+	TimelineContentOSCMessage,
+	TimelineContentTypeOSC,
+} from 'timeline-state-resolver-types'
+import { TSRTimelineContent } from 'timeline-state-resolver-types/src'
+
+import { getDeviceContext } from '../../__tests__/testlib.js'
+import { getMockCall } from '../../../__tests__/lib.js'
+import { MockTime } from '../../../__tests__/mockTime.js'
+import { MultiOSCMessageDevice } from '../index.js'
 
 // let nowActual = Date.now()
 describe('MultiOSC-Message', () => {

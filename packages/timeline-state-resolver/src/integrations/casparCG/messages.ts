@@ -1,5 +1,5 @@
-import type { CasparCGStatusCode, CasparCGStatusContextMap, CasparCGStatusDetail } from 'timeline-state-resolver-types'
 import { CasparCGStatusMessages, interpolateTemplateString } from 'timeline-state-resolver-types'
+import type { CasparCGStatusCode, CasparCGStatusContextMap, CasparCGStatusDetail } from 'timeline-state-resolver-types'
 
 /**
  * Create a type-safe CasparCG status detail.

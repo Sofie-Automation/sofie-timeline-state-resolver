@@ -1,22 +1,23 @@
 /* eslint-disable jest/expect-expect */
-import { PanasonicPtzDevice } from '../index.js'
+import { Response } from 'got'
+import { DeviceTimelineState } from 'timeline-state-resolver-api'
 import {
-	Mappings,
 	DeviceType,
 	Mapping,
-	SomeMappingPanasonicPTZ,
 	MappingPanasonicPTZType,
-	TSRTimelineContent,
+	Mappings,
+	SomeMappingPanasonicPTZ,
 	TimelineContentPanasonicPtzAny,
 	TimelineContentTypePanasonicPtz,
+	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
-import { MockTime } from '../../../__tests__/mockTime.js'
-import got from '../../../__mocks__/got.js'
-import { Response } from 'got'
-import { PanasonicPtzState } from '../state.js'
+
 import { getDeviceContext } from '../../__tests__/testlib.js'
+import got from '../../../__mocks__/got.js'
+import { MockTime } from '../../../__tests__/mockTime.js'
 import { PanasonicPtzCommandWithContext } from '../diff.js'
-import { DeviceTimelineState } from 'timeline-state-resolver-api'
+import { PanasonicPtzDevice } from '../index.js'
+import { PanasonicPtzState } from '../state.js'
 
 const orgSetTimeout = setTimeout
 

@@ -1,3 +1,4 @@
+import { VElement } from '@tv2media/v-connection'
 import {
 	TimelineContentTypeVizMSE,
 	VIZMSEOutTransition,
@@ -5,7 +6,6 @@ import {
 	VIZMSEPlayoutItemContentExternal,
 	VIZMSEPlayoutItemContentInternal,
 } from 'timeline-state-resolver-types'
-import { VElement } from '@tv2media/v-connection'
 
 export interface VizMSEState {
 	time: number

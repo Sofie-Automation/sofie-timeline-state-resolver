@@ -1,9 +1,9 @@
 import {
-	ShotokuStatusDetail,
+	interpolateTemplateString,
 	ShotokuStatusCode,
 	ShotokuStatusContextMap,
+	ShotokuStatusDetail,
 	ShotokuStatusMessages,
-	interpolateTemplateString,
 } from 'timeline-state-resolver-types'
 
 /**

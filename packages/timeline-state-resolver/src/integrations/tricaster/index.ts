@@ -1,20 +1,21 @@
 import {
-	DeviceType,
 	DeviceStatusInput,
-	TriCasterOptions,
-	SomeMappingTricaster,
-	TSRTimelineContent,
+	DeviceType,
 	Mapping,
+	SomeMappingTricaster,
 	StatusCode,
 	TricasterDeviceTypes,
-	TriCasterStatusDetail,
+	TriCasterOptions,
 	TriCasterStatusCode,
+	TriCasterStatusDetail,
+	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
-import { WithContext, MappingsTriCaster, TriCasterState, TriCasterStateDiffer } from './triCasterStateDiffer.js'
+import type { Device, DeviceContextAPI, DeviceTimelineState } from 'timeline-state-resolver-api'
+
+import { createTriCasterStatusDetail } from './messages.js'
 import { TriCasterCommandWithContext } from './triCasterCommands.js'
 import { TriCasterConnection } from './triCasterConnection.js'
-import type { Device, DeviceContextAPI, DeviceTimelineState } from 'timeline-state-resolver-api'
-import { createTriCasterStatusDetail } from './messages.js'
+import { MappingsTriCaster, TriCasterState, TriCasterStateDiffer, WithContext } from './triCasterStateDiffer.js'
 
 const DEFAULT_PORT = 5951
 
@@ -88,7 +89,10 @@ export class TriCasterDevice implements Device<
 
 		const triCasterMappings: MappingsTriCaster = this.filterTriCasterMappings(mappings)
 
-		return this._stateDiffer.timelineStateConverter.getTriCasterStateFromTimelineState(timelineState, triCasterMappings)
+		return this._stateDiffer.timelineStateConverter.getTriCasterStateFromTimelineState(
+			timelineState,
+			triCasterMappings
+		)
 	}
 
 	/**

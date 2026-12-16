@@ -1,5 +1,6 @@
-import * as osc from 'osc'
 import { EventEmitter } from 'node:events'
+
+import * as osc from 'osc'
 import { MetaArgument } from 'osc'
 
 /** How often to check connection status */
@@ -217,7 +218,10 @@ export class SisyfosApi extends EventEmitter<SisyfosApiEvents> {
 			fadeTime: apiState.fadeTime,
 			showChannel: apiState.visible,
 		}
-		this._oscClient.send({ address: `/setchannel/${channel}`, args: { type: 's', value: JSON.stringify(oscApiState) } })
+		this._oscClient.send({
+			address: `/setchannel/${channel}`,
+			args: { type: 's', value: JSON.stringify(oscApiState) },
+		})
 	}
 
 	getChannelByLabel(label: string): number | undefined {

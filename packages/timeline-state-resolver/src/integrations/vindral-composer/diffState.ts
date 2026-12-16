@@ -1,8 +1,10 @@
-import type { SomeMappingVindralComposer, Mappings } from 'timeline-state-resolver-types'
 import { isEqual } from 'underscore'
-import { buildVindralState, type VindralComposerDeviceState, type VindralMediaPlayerState } from './stateBuilder.js'
-import type { VindralCommandWithContext, VindralObjectSelector } from './commands.js'
+import type { Mappings, SomeMappingVindralComposer } from 'timeline-state-resolver-types'
+
 import { TSR_SCRIPT_FN_MEDIA_PLAYER } from './constants.js'
+import { buildVindralState } from './stateBuilder.js'
+import type { VindralCommandWithContext, VindralObjectSelector } from './commands.js'
+import type { VindralComposerDeviceState, VindralMediaPlayerState } from './stateBuilder.js'
 
 export function diffVindralStates(
 	oldState: VindralComposerDeviceState | undefined,
@@ -103,7 +105,13 @@ function diffSwitchers(
 			// background (preview) and take it to program. The raw backgroundInputName is ignored here.
 			if (next.foregroundInputName !== undefined && old?.foregroundInputName !== next.foregroundInputName) {
 				commands.push(
-					createSetPropertyCommand(next, context, next.selector, 'BackgroundInputName', next.foregroundInputName)
+					createSetPropertyCommand(
+						next,
+						context,
+						next.selector,
+						'BackgroundInputName',
+						next.foregroundInputName
+					)
 				)
 				commands.push(
 					createInvokeCommand(
@@ -118,12 +126,24 @@ function diffSwitchers(
 			// No transition: set program (foreground) and preview (background) directly.
 			if (next.foregroundInputName !== undefined && old?.foregroundInputName !== next.foregroundInputName) {
 				commands.push(
-					createSetPropertyCommand(next, context, next.selector, 'ForegroundInputName', next.foregroundInputName)
+					createSetPropertyCommand(
+						next,
+						context,
+						next.selector,
+						'ForegroundInputName',
+						next.foregroundInputName
+					)
 				)
 			}
 			if (next.backgroundInputName !== undefined && old?.backgroundInputName !== next.backgroundInputName) {
 				commands.push(
-					createSetPropertyCommand(next, context, next.selector, 'BackgroundInputName', next.backgroundInputName)
+					createSetPropertyCommand(
+						next,
+						context,
+						next.selector,
+						'BackgroundInputName',
+						next.backgroundInputName
+					)
 				)
 			}
 		}
@@ -214,10 +234,12 @@ function diffMediaPlayers(
 				if (next.playing !== undefined) parameter.playing = next.playing
 				// Send the resolved in-point (catch-up + lookahead folded in) on a (re)load or when the
 				// anchor moved.
-				if (scriptInTime !== undefined && (sourceChanged || inTimeAnchorChanged)) parameter.inTime = scriptInTime
+				if (scriptInTime !== undefined && (sourceChanged || inTimeAnchorChanged))
+					parameter.inTime = scriptInTime
 				if (next.outTime !== undefined) parameter.outTime = next.outTime
 				if (next.endBehaviour !== undefined) parameter.playbackEndCondition = next.endBehaviour
-				if (next.autoPlayOnMediaChange !== undefined) parameter.autoPlayOnMediaChange = next.autoPlayOnMediaChange
+				if (next.autoPlayOnMediaChange !== undefined)
+					parameter.autoPlayOnMediaChange = next.autoPlayOnMediaChange
 				commands.push({
 					timelineObjId,
 					context,
@@ -232,11 +254,19 @@ function diffMediaPlayers(
 		// emitted; the unsupported request is surfaced to logs + device status via the single detector
 		// getDisabledScriptEngineWarnings (do not add a parallel warning path here).
 		if (next.endBehaviour !== undefined && old?.endBehaviour !== next.endBehaviour) {
-			commands.push(createSetPropertyCommand(next, context, next.selector, 'PlayBackEndCondition', next.endBehaviour))
+			commands.push(
+				createSetPropertyCommand(next, context, next.selector, 'PlayBackEndCondition', next.endBehaviour)
+			)
 		}
 		if (next.autoPlayOnMediaChange !== undefined && old?.autoPlayOnMediaChange !== next.autoPlayOnMediaChange) {
 			commands.push(
-				createSetPropertyCommand(next, context, next.selector, 'AutoPlayOnMediaChange', next.autoPlayOnMediaChange)
+				createSetPropertyCommand(
+					next,
+					context,
+					next.selector,
+					'AutoPlayOnMediaChange',
+					next.autoPlayOnMediaChange
+				)
 			)
 		}
 		const nextSourceUrl = next.sourceUrl
@@ -263,7 +293,11 @@ function diffMediaPlayers(
 				commands.push({
 					timelineObjId,
 					context,
-					command: { type: 'play-video-file-input', inputName: next.selector.targetName!, sourceUri: nextSourceUrl },
+					command: {
+						type: 'play-video-file-input',
+						inputName: next.selector.targetName!,
+						sourceUri: nextSourceUrl,
+					},
 				})
 				usedPlayVideoFileInput = true
 			} else {
@@ -274,7 +308,9 @@ function diffMediaPlayers(
 		// Skip play/pause when StopCommand or play-video-file-input already covers it.
 		if (!usedPlayVideoFileInput && (nextSourceUrl !== '' || !sourceChanged)) {
 			if (next.playing !== undefined && old?.playing !== next.playing) {
-				commands.push(createInvokeCommand(next, context, next.selector, next.playing ? 'PlayCommand' : 'PauseCommand'))
+				commands.push(
+					createInvokeCommand(next, context, next.selector, next.playing ? 'PlayCommand' : 'PauseCommand')
+				)
 			}
 		}
 	}
@@ -324,7 +360,9 @@ function diffHtmlRenderers(
 
 		const runningChanged = next.running !== undefined && old?.running !== next.running
 		if (runningChanged) {
-			commands.push(createInvokeCommand(next, context, next.selector, next.running ? 'StartCommand' : 'StopCommand'))
+			commands.push(
+				createInvokeCommand(next, context, next.selector, next.running ? 'StartCommand' : 'StopCommand')
+			)
 		} else if (urlChanged && next.running === true) {
 			// URL change forced a stop above; restart since the desired state is still running.
 			commands.push(createInvokeCommand(next, context, next.selector, 'StartCommand'))

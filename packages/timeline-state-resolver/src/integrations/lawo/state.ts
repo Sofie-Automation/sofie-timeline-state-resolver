@@ -1,19 +1,18 @@
+import { Model as EmberModel } from 'emberplus-connection'
+import { EmberValue } from 'emberplus-connection/dist/types'
+import { DeviceTimelineState } from 'timeline-state-resolver-api'
 import {
 	DeviceType,
 	Mapping,
 	MappingLawoFullpath,
 	MappingLawoSource,
 	Mappings,
-	TSRTimelineContent,
 	TimelineContentLawoEmberProperty,
 	TimelineContentLawoSource,
 	TimelineContentLawoSources,
 	TimelineContentTypeLawo,
+	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
-
-import { EmberValue } from 'emberplus-connection/dist/types'
-import { Model as EmberModel } from 'emberplus-connection'
-import { DeviceTimelineState } from 'timeline-state-resolver-api'
 
 export interface LawoState {
 	faders: {

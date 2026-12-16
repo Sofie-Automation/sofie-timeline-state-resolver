@@ -1,6 +1,8 @@
-import { ThreadedClass, threadedClass, ThreadedClassConfig, ThreadedClassManager } from 'threadedclass'
-import { DeviceType, DeviceOptionsBase, DeviceOptionsAny } from 'timeline-state-resolver-types'
 import { EventEmitter } from 'node:events'
+
+import { ThreadedClass, threadedClass, ThreadedClassConfig, ThreadedClassManager } from 'threadedclass'
+import { DeviceOptionsAny, DeviceOptionsBase, DeviceType } from 'timeline-state-resolver-types'
+
 import { DeviceDetails, DeviceInstanceWrapper } from './DeviceInstance.js'
 import type { Device } from '../conductor.js'
 
@@ -44,7 +46,10 @@ export abstract class BaseRemoteDeviceIntegration<
 	}
 
 	public abstract reloadProps(): Promise<void>
-	public abstract init(_initOptions: TOptions['options'], activeRundownPlaylistId: string | undefined): Promise<boolean>
+	public abstract init(
+		_initOptions: TOptions['options'],
+		activeRundownPlaylistId: string | undefined
+	): Promise<boolean>
 
 	public async terminate() {
 		this._onEventListeners.forEach((listener) => listener.stop())
@@ -171,7 +176,10 @@ export class RemoteDeviceInstance<
 		this._details.version = props.version
 	}
 
-	public async init(_initOptions: TOptions['options'], activeRundownPlaylistId: string | undefined): Promise<boolean> {
+	public async init(
+		_initOptions: TOptions['options'],
+		activeRundownPlaylistId: string | undefined
+	): Promise<boolean> {
 		if (this.initialized) {
 			throw new Error(`Device ${this.deviceId} is already initialized`)
 		}

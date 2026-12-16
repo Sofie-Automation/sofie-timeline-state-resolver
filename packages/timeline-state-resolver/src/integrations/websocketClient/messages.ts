@@ -1,9 +1,9 @@
 import {
-	WebSocketClientStatusDetail,
+	interpolateTemplateString,
 	WebSocketClientStatusCode,
 	WebSocketClientStatusContextMap,
+	WebSocketClientStatusDetail,
 	WebSocketClientStatusMessages,
-	interpolateTemplateString,
 } from 'timeline-state-resolver-types'
 
 /**

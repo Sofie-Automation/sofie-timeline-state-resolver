@@ -1,6 +1,8 @@
-import { TSRTimelineContent, DeviceTimelineState } from 'timeline-state-resolver-types'
-import { StateHandler } from '../stateHandler.js'
+import { DeviceTimelineState, TSRTimelineContent } from 'timeline-state-resolver-types'
+
 import { MockTime } from '../../__tests__/mockTime.js'
+import { StateHandler } from '../stateHandler.js'
+import { StateTracker } from '../stateTracker.js'
 
 interface DeviceState {
 	[prop: string]: {
@@ -89,7 +91,6 @@ const deviceTrackerMethodsImpl = {
 	}),
 	addressStateReassertsControl: jest.fn(() => deviceTrackerMethodsImpl.reassertsControl),
 }
-import { StateTracker } from '../stateTracker.js'
 
 describe('stateHandler', () => {
 	const mockTime = new MockTime()

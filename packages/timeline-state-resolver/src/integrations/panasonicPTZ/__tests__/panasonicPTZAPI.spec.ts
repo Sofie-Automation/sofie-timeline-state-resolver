@@ -1,23 +1,25 @@
-import { PanasonicFocusMode, PanasonicPtzHttpInterface } from '../../../integrations/panasonicPTZ/connection.js'
-import got from '../../../__mocks__/got.js'
 import { URL } from 'url'
+
 import { OptionsOfJSONResponseBody, Response } from 'got'
+
+import got from '../../../__mocks__/got.js'
+import { PanasonicFocusMode, PanasonicPtzHttpInterface } from '../../../integrations/panasonicPTZ/connection.js'
 import {
-	PresetRegisterControl,
-	PresetDeleteControl,
-	PresetPlaybackControl,
-	PresetSpeedControl,
-	ZoomSpeedControl,
-	ZoomPositionControl,
-	PanTiltSpeedControl,
-	FocusSpeedControl,
 	AutoFocusOnOffControl,
+	FocusSpeedControl,
 	OneTouchFocusControl,
-	PresetNumberQuery,
-	PresetSpeedQuery,
-	ZoomSpeedQuery,
-	ZoomPositionQuery,
+	PanTiltSpeedControl,
 	PowerMode,
+	PresetDeleteControl,
+	PresetNumberQuery,
+	PresetPlaybackControl,
+	PresetRegisterControl,
+	PresetSpeedControl,
+	PresetSpeedQuery,
+	ZoomPositionControl,
+	ZoomPositionQuery,
+	ZoomSpeedControl,
+	ZoomSpeedQuery,
 } from '../commands.js'
 
 const orgSetTimeout = setTimeout
@@ -173,7 +175,10 @@ describe('PanasonicAPI', () => {
 		expect(await panasonicPTZ.executeCommand(new ZoomPositionControl(0x555))).toEqual(0x555)
 		expect(await panasonicPTZ.executeCommand(new ZoomPositionControl(1 * 0xaaa + 0x555))).toEqual(1 * 0xaaa + 0x555)
 
-		expect(await panasonicPTZ.executeCommand(new PanTiltSpeedControl(50, 50))).toEqual({ panSpeed: 50, tiltSpeed: 50 })
+		expect(await panasonicPTZ.executeCommand(new PanTiltSpeedControl(50, 50))).toEqual({
+			panSpeed: 50,
+			tiltSpeed: 50,
+		})
 		expect(await panasonicPTZ.executeCommand(new PanTiltSpeedControl(50 + 22, 50 - 5))).toEqual({
 			panSpeed: 50 + 22,
 			tiltSpeed: 45,

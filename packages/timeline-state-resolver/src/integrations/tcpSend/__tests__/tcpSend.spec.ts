@@ -1,9 +1,11 @@
-import { DeviceType, TimelineContentTCPSendAny } from 'timeline-state-resolver-types'
 import { Socket as OrgSocket } from 'net'
-import { Socket as MockSocket } from '../../../__mocks__/net.js'
-import { TcpSendDevice, TcpSendDeviceState } from '../index.js'
+
+import { DeviceType, TimelineContentTCPSendAny } from 'timeline-state-resolver-types'
+
 import { getDeviceContext } from '../../__tests__/testlib.js'
+import { Socket as MockSocket } from '../../../__mocks__/net.js'
 import { literal } from '../../../lib.js'
+import { TcpSendDevice, TcpSendDeviceState } from '../index.js'
 
 jest.mock('net')
 

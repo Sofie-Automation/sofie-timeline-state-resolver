@@ -1,37 +1,40 @@
-import { Conductor } from '../../../conductor.js'
-import {
-	Mappings,
-	DeviceType,
-	TSRTimeline,
-	Mapping,
-	SomeMappingVizMSE,
-	TimelineContentTypeVizMSE,
-	VIZMSETransitionType,
-	VizMSEOptions,
-	VizMSEActions,
-	ActivatePayload,
-	StatusCode,
-} from 'timeline-state-resolver-types'
-import { MockTime } from '../../../__tests__/mockTime.js'
 import { ThreadedClass } from 'threadedclass'
-import { addConnections, awaitNextRemoval, getMockCall } from '../../../__tests__/lib.js'
-import { VizMSEDevice } from '../index.js'
-import * as vConnection from '../../../__mocks__/v-connection.js'
+import {
+	ActivatePayload,
+	DeviceType,
+	Mapping,
+	Mappings,
+	SomeMappingVizMSE,
+	StatusCode,
+	TimelineContentTypeVizMSE,
+	TSRTimeline,
+	VizMSEActions,
+	VizMSEOptions,
+	VIZMSETransitionType,
+} from 'timeline-state-resolver-types'
+import _ from 'underscore'
+
 import * as net from '../../../__mocks__/net.js'
+import * as vConnection from '../../../__mocks__/v-connection.js'
+import { MOCK_SHOWS } from '../../../__mocks__/v-connection.js'
+import { addConnections, awaitNextRemoval, getMockCall } from '../../../__tests__/lib.js'
+import { MockTime } from '../../../__tests__/mockTime.js'
+import { Conductor } from '../../../conductor.js'
+import { ExpectedPlayoutItem } from '../../../expectedPlayoutItems.js'
+import { literal } from '../../../lib.js'
+import { VizMSEDevice } from '../index.js'
 
 const getMockMSEs = vConnection.getMockMSEs
 type MSEMock = vConnection.MSEMock
 type VRundownMocked = vConnection.VRundownMocked
-import _ from 'underscore'
-import { MOCK_SHOWS } from '../../../__mocks__/v-connection.js'
-import { literal } from '../../../lib.js'
-import { ExpectedPlayoutItem } from '../../../expectedPlayoutItems.js'
 
 async function setupDevice() {
 	let device: ThreadedClass<VizMSEDevice> = undefined as any
-	const commandReceiver0 = jest.fn<Promise<any>, Parameters<typeof device._defaultCommandReceiver>>(async (...args) => {
-		return device._defaultCommandReceiver(...args)
-	})
+	const commandReceiver0 = jest.fn<Promise<any>, Parameters<typeof device._defaultCommandReceiver>>(
+		async (...args) => {
+			return device._defaultCommandReceiver(...args)
+		}
+	)
 
 	const myChannelMapping0: Mapping<SomeMappingVizMSE> = {
 		device: DeviceType.VIZMSE,

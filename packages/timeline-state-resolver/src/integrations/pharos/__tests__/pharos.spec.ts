@@ -1,15 +1,17 @@
+import { EventEmitter } from 'events'
+
 import {
-	Mappings,
 	DeviceType,
 	Mapping,
+	Mappings,
 	SomeMappingPharos,
 	TimelineContentTypePharos,
 } from 'timeline-state-resolver-types'
+
 import { getDeviceContext } from '../../__tests__/testlib.js'
-import { EventEmitter } from 'events'
-import type { Pharos, ProjectInfo } from '../connection.js'
 import { makeDeviceTimelineStateObject } from '../../../__mocks__/objects.js'
 import { PharosDevice, PharosState } from '../index.js'
+import type { Pharos, ProjectInfo } from '../connection.js'
 
 class MockPharosApi
 	extends EventEmitter

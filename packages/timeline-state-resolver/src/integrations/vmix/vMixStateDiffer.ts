@@ -1,17 +1,18 @@
 import {
+	MappingVmixAudioBus,
 	VMixCommand,
+	VMixImages,
 	VMixInputType,
-	VMixTransform,
-	VMixTransition,
-	VMixTransitionType,
 	VMixLayer,
 	VMixLayers,
 	VMixText,
-	VMixImages,
-	MappingVmixAudioBus,
+	VMixTransform,
+	VMixTransition,
+	VMixTransitionType,
 } from 'timeline-state-resolver-types'
-import { CommandContext, VMixStateCommandWithContext } from './vMixCommands.js'
 import _ from 'underscore'
+
+import { CommandContext, VMixStateCommandWithContext } from './vMixCommands.js'
 import { VMixInputHandler } from './vMixInputHandler.js'
 
 /** Prefix of media input added by TSR. Only those with this prefix can be removed by this implementation */
@@ -184,7 +185,9 @@ export class VMixStateDiffer implements VMixDefaultStateFactory {
 		commands = commands.concat(this._resolveOverlaysState(oldVMixState, newVMixState))
 		commands = commands.concat(inputCommands.postTransitionCommands)
 		commands = commands.concat(this._resolveInputsAudioState(oldVMixState, newVMixState))
-		commands = commands.concat(this._resolveAudioBusesState(oldVMixState?.reportedState, newVMixState.reportedState))
+		commands = commands.concat(
+			this._resolveAudioBusesState(oldVMixState?.reportedState, newVMixState.reportedState)
+		)
 		commands = commands.concat(this._resolveRecordingState(oldVMixState?.reportedState, newVMixState.reportedState))
 		commands = commands.concat(this._resolveStreamingState(oldVMixState?.reportedState, newVMixState.reportedState))
 		commands = commands.concat(this._resolveExternalState(oldVMixState?.reportedState, newVMixState.reportedState))
@@ -328,7 +331,8 @@ export class VMixStateDiffer implements VMixDefaultStateFactory {
 			}
 
 			if (
-				(newMixState?.transition.effect === VMixTransitionType.Cut || oldMixState?.program === newMixState?.program) &&
+				(newMixState?.transition.effect === VMixTransitionType.Cut ||
+					oldMixState?.program === newMixState?.program) &&
 				// if we're not switching what is on program using a transition, because that will break the transition
 				newMixState?.preview !== undefined &&
 				newMixState.preview !== oldMixState?.preview
@@ -510,7 +514,11 @@ export class VMixStateDiffer implements VMixDefaultStateFactory {
 				timelineObjId: input.position?.timelineObjId ?? '',
 			})
 		}
-		if (input.restart?.value !== undefined && oldInput.restart?.value !== input.restart.value && input.restart.value) {
+		if (
+			input.restart?.value !== undefined &&
+			oldInput.restart?.value !== input.restart.value &&
+			input.restart.value
+		) {
 			isRestarting = true
 			commands.push({
 				command: {
@@ -1074,7 +1082,8 @@ export class VMixStateDiffer implements VMixDefaultStateFactory {
 		const commands: Array<VMixStateCommandWithContext> = []
 		for (const [name, output] of Object.entries<VMixOutput | undefined>({ ...newVMixState.outputs })) {
 			const nameKey = name as keyof VMixStateExtended['outputs']
-			const oldOutput = oldVMixState && nameKey in oldVMixState.outputs ? oldVMixState.outputs[nameKey] : undefined
+			const oldOutput =
+				oldVMixState && nameKey in oldVMixState.outputs ? oldVMixState.outputs[nameKey] : undefined
 			if (
 				output != null &&
 				(oldOutput == null || output.source !== oldOutput.source || output.input !== oldOutput.input)

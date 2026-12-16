@@ -49,7 +49,7 @@ Check the main [timeline-state-resolver](/packages/timeline-state-resolver) pack
 If you are using a TSR plugin in your own project, you can easily extend the TSR types to include your own device by adding a file into your project like `tsr-extend.d.ts`:
 
 ```ts
-import type { FakeDeviceType, TimelineContentFakeAny, DeviceOptionsFake } from './test-types.js'
+import type { DeviceOptionsFake, FakeDeviceType, TimelineContentFakeAny } from './test-types.js'
 
 declare module 'timeline-state-resolver-types' {
 	interface TimelineContentMap {

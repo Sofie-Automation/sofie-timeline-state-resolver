@@ -1,6 +1,6 @@
 import { EventEmitter } from 'events'
 
-import { TransportStatus, Commands, VideoFormat, SlotStatus } from 'hyperdeck-connection'
+import { Commands, SlotStatus, TransportStatus, VideoFormat } from 'hyperdeck-connection'
 
 const setTimeoutOrg = setTimeout
 

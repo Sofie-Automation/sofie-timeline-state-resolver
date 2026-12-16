@@ -1,5 +1,5 @@
-import { setupVmixMock } from './vmixMock.js'
 import { VMixConnection } from '../connection.js'
+import { setupVmixMock } from './vmixMock.js'
 
 jest.mock('net', () => jest.requireActual('../../../__mocks__/net.js'))
 

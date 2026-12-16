@@ -1,5 +1,6 @@
 import * as _ from 'underscore'
 import type { BaseDeviceAPI, CommandWithContext } from 'timeline-state-resolver-api'
+
 import { Measurement } from './measure.js'
 import { StateHandlerContext } from './stateHandler.js'
 

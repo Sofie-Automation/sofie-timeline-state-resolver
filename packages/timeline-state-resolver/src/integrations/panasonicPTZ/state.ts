@@ -5,8 +5,8 @@ import {
 	MappingPanasonicPTZType,
 	Mappings,
 	SomeMappingPanasonicPTZ,
-	TSRTimelineContent,
 	TimelineContentTypePanasonicPtz,
+	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
 
 export interface PanasonicPtzState {

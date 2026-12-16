@@ -8,9 +8,10 @@ import {
 	pathToRef,
 	refToPath,
 } from 'kairos-connection'
-import { KairosDeviceState } from '../stateBuilder.js'
 import { DeviceContextAPI } from 'timeline-state-resolver-api'
 import { KairosDeviceTypes } from 'timeline-state-resolver-types'
+
+import { KairosDeviceState } from '../stateBuilder.js'
 
 export class KairosRamLoader {
 	private debounceTrackLoadRAM = new Set<string>()
@@ -46,7 +47,8 @@ export class KairosRamLoader {
 			return
 		}
 
-		const identifier = clipRef.realm === 'media-ramrec' ? `RamRec ${refToPath(clipRef)}` : `Still ${refToPath(clipRef)}`
+		const identifier =
+			clipRef.realm === 'media-ramrec' ? `RamRec ${refToPath(clipRef)}` : `Still ${refToPath(clipRef)}`
 
 		// Step 1: Check that the clip exists:
 		const media =

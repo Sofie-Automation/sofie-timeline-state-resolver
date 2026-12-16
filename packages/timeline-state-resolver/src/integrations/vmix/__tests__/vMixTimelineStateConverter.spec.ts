@@ -11,8 +11,9 @@ import {
 	VMixInputType,
 	VMixTransitionType,
 } from 'timeline-state-resolver-types'
-import { VMixTimelineStateConverter } from '../vMixTimelineStateConverter.js'
+
 import { VMixOutput, VMixStateDiffer } from '../vMixStateDiffer.js'
+import { VMixTimelineStateConverter } from '../vMixTimelineStateConverter.js'
 import { prefixAddedInput } from './mockState.js'
 
 function createTestee(): VMixTimelineStateConverter {

@@ -1,5 +1,6 @@
-import type { VindralComposer } from 'vindral-composer-connection'
 import type { CommandWithContext } from 'timeline-state-resolver-api'
+import type { VindralComposer } from 'vindral-composer-connection'
+
 import { assertNever } from '../../lib.js'
 
 export type VindralCommandWithContext = CommandWithContext<VindralCommandAny, string>

@@ -1,7 +1,7 @@
 import {
-	HTTPWatcherStatusDetail,
 	HTTPWatcherStatusCode,
 	HTTPWatcherStatusContextMap,
+	HTTPWatcherStatusDetail,
 	HTTPWatcherStatusMessages,
 	interpolateTemplateString,
 } from 'timeline-state-resolver-types'

@@ -1,6 +1,7 @@
-import { ActionExecutionResult, HttpSendOptions, SendCommandResult } from 'timeline-state-resolver-types'
-import { HTTPSendDevice, HttpSendDeviceCommand } from './index.js'
 import { AccessToken, ClientCredentials } from 'simple-oauth2'
+import { ActionExecutionResult, HttpSendOptions, SendCommandResult } from 'timeline-state-resolver-types'
+
+import { HTTPSendDevice, HttpSendDeviceCommand } from './index.js'
 
 const TOKEN_REQUEST_RETRY_TIMEOUT_MS = 1000
 const TOKEN_EXPIRATION_WINDOW_SEC = 60
@@ -121,7 +122,9 @@ export class AuthenticatedHTTPSendDevice extends HTTPSendDevice {
 	}: HttpSendDeviceCommand): Promise<ActionExecutionResult<SendCommandResult>> {
 		if (this.authOptions) {
 			const bearerToken =
-				this.authOptions.method === AuthMethod.BEARER_TOKEN ? this.authOptions.bearerToken : await this.tokenPromise
+				this.authOptions.method === AuthMethod.BEARER_TOKEN
+					? this.authOptions.bearerToken
+					: await this.tokenPromise
 			if (bearerToken) {
 				const bearerHeader = `Bearer ${typeof bearerToken === 'string' ? bearerToken : bearerToken.token.access_token}`
 				command = {

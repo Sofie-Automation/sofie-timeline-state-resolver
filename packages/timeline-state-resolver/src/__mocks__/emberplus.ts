@@ -1,5 +1,6 @@
-import * as fs from 'fs'
 import { EventEmitter } from 'events'
+import * as fs from 'fs'
+
 import { EmberValue } from 'timeline-state-resolver-types'
 
 // @ts-ignore import json file

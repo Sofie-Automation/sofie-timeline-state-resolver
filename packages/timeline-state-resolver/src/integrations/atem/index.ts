@@ -1,35 +1,36 @@
-import * as _ from 'underscore'
 import {
-	AtemOptions,
-	Mappings,
-	ActionExecutionResult,
-	ActionExecutionResultCode,
-	SomeMappingAtem,
-	RunMacroPayload,
-	AtemDeviceTypes,
-	AtemActionMethods,
-	AtemActions,
-	StatusCode,
-	AtemStatusCode,
-	AtemStatusDetail,
-} from 'timeline-state-resolver-types'
+	Commands as AtemCommands,
+	AtemStateUtil,
+	BasicAtem,
+	Enums as ConnectionEnums,
+	AtemState as NativeAtemState,
+} from 'atem-connection'
 import { AtemState, State as DeviceState } from 'atem-state'
 import {
-	BasicAtem,
-	Commands as AtemCommands,
-	AtemState as NativeAtemState,
-	AtemStateUtil,
-	Enums as ConnectionEnums,
-} from 'atem-connection'
+	ActionExecutionResult,
+	ActionExecutionResultCode,
+	AtemActionMethods,
+	AtemActions,
+	AtemDeviceTypes,
+	AtemOptions,
+	AtemStatusCode,
+	AtemStatusDetail,
+	Mappings,
+	RunMacroPayload,
+	SomeMappingAtem,
+	StatusCode,
+} from 'timeline-state-resolver-types'
+import * as _ from 'underscore'
 import type {
-	Device,
-	DeviceStatusInput,
 	CommandWithContext,
+	Device,
 	DeviceContextAPI,
+	DeviceStatusInput,
 	DeviceTimelineState,
 } from 'timeline-state-resolver-api'
-import { AtemStateBuilder } from './stateBuilder.js'
+
 import { createDiffOptions } from './diffState.js'
+import { createAtemStatusDetail } from './messages.js'
 import {
 	AnyAddressState,
 	applyAddressStateToAtemState,
@@ -38,7 +39,7 @@ import {
 	diffAddressStates,
 	updateFromAtemState,
 } from './state.js'
-import { createAtemStatusDetail } from './messages.js'
+import { AtemStateBuilder } from './stateBuilder.js'
 
 export type AtemCommandWithContext = CommandWithContext<AtemCommands.ISerializableCommand[], string>
 
@@ -93,7 +94,10 @@ export class AtemDevice implements Device<AtemDeviceTypes, AtemDeviceState, Atem
 			this._connectionChanged()
 
 			if (this._atem.state) {
-				updateFromAtemState((addr, addrState) => this.context.setAddressState(addr, addrState), this._atem.state)
+				updateFromAtemState(
+					(addr, addrState) => this.context.setAddressState(addr, addrState),
+					this._atem.state
+				)
 
 				// Do a state diff to get to the desired state
 				this._protocolVersion = this._atem.state.info.apiVersion
@@ -252,7 +256,10 @@ export class AtemDevice implements Device<AtemDeviceTypes, AtemDeviceState, Atem
 	diffAddressStates(state1: AnyAddressState, state2: AnyAddressState): boolean {
 		return diffAddressStates(state1, state2)
 	}
-	addressStateReassertsControl(oldState: AnyAddressState | undefined, newState: AnyAddressState | undefined): boolean {
+	addressStateReassertsControl(
+		oldState: AnyAddressState | undefined,
+		newState: AnyAddressState | undefined
+	): boolean {
 		if (!newState) return false // undefined incoming state should never reassert
 
 		return oldState?.controlValue !== newState.controlValue

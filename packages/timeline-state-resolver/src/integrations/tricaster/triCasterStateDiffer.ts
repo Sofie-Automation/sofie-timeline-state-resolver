@@ -1,35 +1,36 @@
 import {
-	TriCasterLayer,
+	Mapping,
+	Mappings,
+	MappingTricasterType,
+	SomeMappingTricaster,
+	TriCasterAudioChannel,
+	TriCasterAudioChannelName,
+	TriCasterInput,
+	TriCasterInputName,
 	TriCasterKeyer,
 	TriCasterKeyerName,
+	TriCasterLayer,
 	TriCasterLayerName,
-	TriCasterInputName,
-	TriCasterAudioChannelName,
-	TriCasterMixEffectName,
 	TriCasterMatrixOutputName,
-	TriCasterSourceName,
-	TriCasterMixOutputName,
-	TriCasterAudioChannel,
-	TriCasterInput,
 	TriCasterMixEffectInEffectMode,
-	TriCasterMixEffectWithPreview,
 	TriCasterMixEffectInMixMode,
-	SomeMappingTricaster,
-	MappingTricasterType,
-	Mappings,
-	Mapping,
+	TriCasterMixEffectName,
+	TriCasterMixEffectWithPreview,
+	TriCasterMixOutputName,
+	TriCasterSourceName,
 } from 'timeline-state-resolver-types'
+import _ from 'underscore'
+
 import {
-	TriCasterCommand,
 	CommandName,
+	TriCasterCommand,
 	TriCasterCommandWithContext,
-	TriCasterGenericCommandName,
 	TriCasterGenericCommand,
+	TriCasterGenericCommandName,
 } from './triCasterCommands.js'
+import { TriCasterInfo } from './triCasterConnection.js'
 import { TriCasterShortcutStateConverter } from './triCasterShortcutStateConverter.js'
 import { TriCasterTimelineStateConverter } from './triCasterTimelineStateConverter.js'
-import { TriCasterInfo } from './triCasterConnection.js'
-import _ from 'underscore'
 
 const BLACK_INPUT = 'black'
 const DEFAULT_TRANSITION_DURATION = 1 // in seconds
@@ -86,7 +87,8 @@ export type WithContext<T> = T extends any[] | string | number | boolean
 		}
 
 export type TriCasterMixEffectState = Partial<
-	Omit<TriCasterMixEffectWithPreview & TriCasterMixEffectInEffectMode, 'transitionEffect'> & TriCasterMixEffectInMixMode
+	Omit<TriCasterMixEffectWithPreview & TriCasterMixEffectInEffectMode, 'transitionEffect'> &
+		TriCasterMixEffectInMixMode
 > & { isInEffectMode?: boolean }
 
 export type CompleteTriCasterMixEffectState = RequiredDeep<Omit<TriCasterMixEffectState, 'layers' | 'previewInput'>> &
@@ -177,16 +179,19 @@ export class TriCasterStateDiffer {
 	getDefaultState(mappings: MappingsTriCaster): WithContext<CompleteTriCasterState> {
 		const controlledResources = this.getControlledResourcesNames(mappings)
 		return wrapStateInContext<CompleteTriCasterState>({
-			mixEffects: fillRecord(Array.from(controlledResources.mixEffects), (meName): CompleteTriCasterMixEffectState => ({
-				programInput: BLACK_INPUT,
-				previewInput: undefined,
-				isInEffectMode: false,
-				transitionEffect: 'cut',
-				transitionDuration: DEFAULT_TRANSITION_DURATION,
-				layers: meName !== 'main' ? fillRecord(this.layerNames, () => this.getDefaultLayerState()) : {},
-				keyers: fillRecord(this.dskNames, () => this.getDefaultKeyerState()),
-				delegates: ['background'],
-			})),
+			mixEffects: fillRecord(
+				Array.from(controlledResources.mixEffects),
+				(meName): CompleteTriCasterMixEffectState => ({
+					programInput: BLACK_INPUT,
+					previewInput: undefined,
+					isInEffectMode: false,
+					transitionEffect: 'cut',
+					transitionDuration: DEFAULT_TRANSITION_DURATION,
+					layers: meName !== 'main' ? fillRecord(this.layerNames, () => this.getDefaultLayerState()) : {},
+					keyers: fillRecord(this.dskNames, () => this.getDefaultKeyerState()),
+					delegates: ['background'],
+				})
+			),
 			inputs: fillRecord(Array.from(controlledResources.inputs), (): CompleteTriCasterInputState => ({
 				videoSource: undefined,
 				videoActAsAlpha: false,
@@ -197,10 +202,13 @@ export class TriCasterStateDiffer {
 			),
 			isRecording: false,
 			isStreaming: false,
-			mixOutputs: fillRecord(Array.from(controlledResources.mixOutputs), (): RequiredDeep<TriCasterMixOutputState> => ({
-				source: 'program',
-				meClean: false,
-			})),
+			mixOutputs: fillRecord(
+				Array.from(controlledResources.mixOutputs),
+				(): RequiredDeep<TriCasterMixOutputState> => ({
+					source: 'program',
+					meClean: false,
+				})
+			),
 			matrixOutputs: fillRecord(
 				Array.from(controlledResources.matrixOutputs),
 				(): RequiredDeep<TriCasterMatrixOutputState> => ({ source: 'mix1' })
@@ -313,7 +321,11 @@ export class TriCasterStateDiffer {
 			const outputIndex = Number(target.match(/\d+/)?.[0]) - 1
 			return [
 				wrapInContext(
-					{ name: CommandName.SET_OUTPUT_CONFIG_VIDEO_SOURCE, output_index: outputIndex, me_clean: entry.value },
+					{
+						name: CommandName.SET_OUTPUT_CONFIG_VIDEO_SOURCE,
+						output_index: outputIndex,
+						me_clean: entry.value,
+					},
 					entry
 				),
 			]
@@ -341,7 +353,11 @@ export class TriCasterStateDiffer {
 			return [
 				wrapInContext({ name: selectCommand, target, value }, entry),
 				wrapInContext(
-					{ name: CommandName.SPEED, target, value: state.transitionDuration?.value ?? DEFAULT_TRANSITION_DURATION },
+					{
+						name: CommandName.SPEED,
+						target,
+						value: state.transitionDuration?.value ?? DEFAULT_TRANSITION_DURATION,
+					},
 					entry
 				),
 			]
@@ -458,7 +474,10 @@ export class TriCasterStateDiffer {
 			return null
 		}
 		return [
-			wrapInContext({ name: CommandName.ROW_NAMED_INPUT, value: entry.value, target: target + B_ROW_SUFFIX }, entry),
+			wrapInContext(
+				{ name: CommandName.ROW_NAMED_INPUT, value: entry.value, target: target + B_ROW_SUFFIX },
+				entry
+			),
 		]
 	}
 
@@ -478,11 +497,17 @@ export class TriCasterStateDiffer {
 				]
 			}
 			return [
-				wrapInContext({ name: CommandName.ROW_NAMED_INPUT, value: entry.value, target: target + A_ROW_SUFFIX }, entry),
+				wrapInContext(
+					{ name: CommandName.ROW_NAMED_INPUT, value: entry.value, target: target + A_ROW_SUFFIX },
+					entry
+				),
 			]
 		}
 		return [
-			wrapInContext({ name: CommandName.ROW_NAMED_INPUT, value: entry.value, target: target + B_ROW_SUFFIX }, entry),
+			wrapInContext(
+				{ name: CommandName.ROW_NAMED_INPUT, value: entry.value, target: target + B_ROW_SUFFIX },
+				entry
+			),
 			wrapInContext({ name: CommandName.AUTO, target }, entry),
 		]
 	}

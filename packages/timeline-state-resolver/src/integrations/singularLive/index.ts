@@ -1,20 +1,21 @@
-import * as _ from 'underscore'
-import {
-	DeviceType,
-	SingularLiveOptions,
-	TimelineContentTypeSingularLive,
-	SomeMappingSingularLive,
-	SingularCompositionControlNode,
-	Mappings,
-	TSRTimelineContent,
-	Mapping,
-	DeviceStatusInput,
-	StatusCode,
-	SingularLiveDeviceTypes,
-} from 'timeline-state-resolver-types'
 import got from 'got'
+import {
+	DeviceStatusInput,
+	DeviceType,
+	Mapping,
+	Mappings,
+	SingularCompositionControlNode,
+	SingularLiveDeviceTypes,
+	SingularLiveOptions,
+	SomeMappingSingularLive,
+	StatusCode,
+	TimelineContentTypeSingularLive,
+	TSRTimelineContent,
+} from 'timeline-state-resolver-types'
+import * as _ from 'underscore'
+import type { CommandWithContext, Device, DeviceContextAPI, DeviceTimelineState } from 'timeline-state-resolver-api'
+
 import { literal } from '../../lib.js'
-import type { Device, CommandWithContext, DeviceContextAPI, DeviceTimelineState } from 'timeline-state-resolver-api'
 
 export interface SingularLiveControlNodeCommandContent extends SingularLiveCommandContent {
 	state?: string

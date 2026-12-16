@@ -1,10 +1,3 @@
-import type {
-	Device,
-	CommandWithContext,
-	DeviceContextAPI,
-	DeviceTimelineState,
-	DeviceTimelineStateObject,
-} from 'timeline-state-resolver-api'
 import {
 	ActionExecutionResultCode,
 	DeviceStatusInput,
@@ -12,12 +5,20 @@ import {
 	StatusCode,
 	TimelineContentTypeWebSocketClient,
 	TSRTimelineContent,
-	WebsocketClientOptions,
-	WebsocketClientDeviceTypes,
+	WebsocketClientActionMethods,
 	WebsocketClientActions,
+	WebsocketClientDeviceTypes,
+	WebsocketClientOptions,
 } from 'timeline-state-resolver-types'
+import type {
+	CommandWithContext,
+	Device,
+	DeviceContextAPI,
+	DeviceTimelineState,
+	DeviceTimelineStateObject,
+} from 'timeline-state-resolver-api'
+
 import { WebSocketConnection } from './connection.js'
-import { WebsocketClientActionMethods } from 'timeline-state-resolver-types'
 
 /** this is not an extends but an implementation of the CommandWithContext */
 export type WebSocketCommand = CommandWithContext<
@@ -78,7 +79,9 @@ export class WebSocketClientDevice implements Device<
 		return this.connection?.connectionStatus() ?? { statusCode: StatusCode.BAD, statusDetails: [] }
 	}
 
-	public convertTimelineStateToDeviceState(state: DeviceTimelineState<TSRTimelineContent>): WebSocketClientDeviceState {
+	public convertTimelineStateToDeviceState(
+		state: DeviceTimelineState<TSRTimelineContent>
+	): WebSocketClientDeviceState {
 		// When a new Timeline State is about to be executed
 		// This is called to convert the generic Timeline State into a custom "device state".
 		// For example:
@@ -103,7 +106,9 @@ export class WebSocketClientDevice implements Device<
 		// later (send to sendCommand() ).
 
 		const commands: WebSocketCommand[] = []
-		for (const [layerName, timelineObject] of Object.entries<DeviceTimelineStateObject<TSRTimelineContent>>(newState)) {
+		for (const [layerName, timelineObject] of Object.entries<DeviceTimelineStateObject<TSRTimelineContent>>(
+			newState
+		)) {
 			if (timelineObject.content.deviceType !== DeviceType.WEBSOCKET_CLIENT) continue
 
 			// We should send the command whenever the timeline object content has been ADDED or CHANGED

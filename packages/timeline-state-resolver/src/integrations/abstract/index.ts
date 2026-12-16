@@ -1,16 +1,16 @@
 import {
-	AbstractOptions,
-	TSRTimelineContent,
 	AbstractActionMethods,
-	ActionExecutionResultCode,
-	AbstractDeviceTypes,
 	AbstractActions,
-	StatusCode,
+	AbstractDeviceTypes,
+	AbstractOptions,
+	ActionExecutionResultCode,
 	DeviceStatusInput,
+	StatusCode,
+	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
 import type {
-	Device,
 	CommandWithContext,
+	Device,
 	DeviceContextAPI,
 	DeviceTimelineState,
 	DeviceTimelineStateObject,

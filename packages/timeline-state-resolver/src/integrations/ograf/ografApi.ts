@@ -2,8 +2,9 @@
 // with minimal adjustments.
 
 import got, { OptionsOfTextResponseBody } from 'got'
-import { assertNever } from '../../lib.js'
 import type { ServerApi } from 'ograf'
+
+import { assertNever } from '../../lib.js'
 
 // --------- This class is written based on the types in ./ograf/server-api.d.ts, --------
 // ---------    If the types are updated, ensure to update this class as well.    --------

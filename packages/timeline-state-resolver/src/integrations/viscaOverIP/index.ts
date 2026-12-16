@@ -1,4 +1,3 @@
-import type { Device, CommandWithContext, DeviceContextAPI, DeviceTimelineState } from 'timeline-state-resolver-api'
 import {
 	ActionExecutionResult,
 	ActionExecutionResultCode,
@@ -10,19 +9,20 @@ import {
 	ViscaOverIPDeviceTypes,
 	ViscaOverIPOptions,
 } from 'timeline-state-resolver-types'
+import type { CommandWithContext, Device, DeviceContextAPI, DeviceTimelineState } from 'timeline-state-resolver-api'
 
-import * as ConnectionEnums from './connection/enums.js'
-import { ViscaCommand, ViscaDevice, ViscaInquiryCommand } from './connection/index.js'
-import { PanTiltDriveCommand, PresetCommand, ZoomCommand } from './connection/commands/visca/index.js'
-import { FocusCommand } from './connection/commands/visca/focusCommand.js'
-import { FocusModeCommand } from './connection/commands/visca/focusModeCommand.js'
-import { FocusOnePushTriggerCommand } from './connection/commands/visca/focusOnePushTriggerCommand.js'
 import {
 	FocusModeInquiryCommand,
 	FocusPositionInquiryCommand,
 	PanTiltPositionInquiryCommand,
 	ZoomPositionInquiryCommand,
 } from './connection/commands/inquiry/index.js'
+import { FocusCommand } from './connection/commands/visca/focusCommand.js'
+import { FocusModeCommand } from './connection/commands/visca/focusModeCommand.js'
+import { FocusOnePushTriggerCommand } from './connection/commands/visca/focusOnePushTriggerCommand.js'
+import { PanTiltDriveCommand, PresetCommand, ZoomCommand } from './connection/commands/visca/index.js'
+import * as ConnectionEnums from './connection/enums.js'
+import { ViscaCommand, ViscaDevice, ViscaInquiryCommand } from './connection/index.js'
 import { ViscaValueConverter } from './connection/lib/ViscaValueConverter.js'
 
 export type ViscaDeviceState = DeviceTimelineState<TSRTimelineContent>
@@ -100,7 +100,9 @@ export class ViscaOverIpDevice implements Device<ViscaOverIPDeviceTypes, ViscaDe
 		},
 		[ViscaOverIPActions.GetZoomPosition]: async () =>
 			this.safelyExecuteCommand(async () =>
-				this.converter.mapZoomPositionFromVisca(await this.connection!.sendCommand(new ZoomPositionInquiryCommand()))
+				this.converter.mapZoomPositionFromVisca(
+					await this.connection!.sendCommand(new ZoomPositionInquiryCommand())
+				)
 			),
 		[ViscaOverIPActions.SetFocusSpeed]: async (payload) => {
 			const focusCommand = new FocusCommand(
@@ -119,7 +121,9 @@ export class ViscaOverIpDevice implements Device<ViscaOverIPDeviceTypes, ViscaDe
 		},
 		[ViscaOverIPActions.GetFocusPosition]: async () =>
 			this.safelyExecuteCommand(async () =>
-				this.converter.mapFocusPositionFromVisca(await this.connection!.sendCommand(new FocusPositionInquiryCommand()))
+				this.converter.mapFocusPositionFromVisca(
+					await this.connection!.sendCommand(new FocusPositionInquiryCommand())
+				)
 			),
 		[ViscaOverIPActions.GetFocusMode]: async () =>
 			this.safelyExecuteCommand(async () =>

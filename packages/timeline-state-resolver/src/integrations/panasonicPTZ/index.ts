@@ -1,26 +1,25 @@
 import {
 	ActionExecutionResult,
 	ActionExecutionResultCode,
-	DeviceStatusInput,
 	DeviceStatusDetail,
-	Mappings,
-	PanasonicPTZActionMethods,
-	PanasonicPTZOptions,
-	StatusCode,
-	TSRTimelineContent,
-	TimelineContentTypePanasonicPtz,
+	DeviceStatusInput,
 	FocusMode,
-	PanasonicPTZDeviceTypes,
 	GetFocusModeResult,
 	GetFocusPositionResult,
 	GetZoomPositionResult,
+	Mappings,
+	PanasonicPTZActionMethods,
 	PanasonicPTZActions,
+	PanasonicPTZDeviceTypes,
+	PanasonicPTZOptions,
 	PanasonicPTZStatusCode,
+	StatusCode,
+	TimelineContentTypePanasonicPtz,
+	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
 import type { Device, DeviceContextAPI, DeviceTimelineState } from 'timeline-state-resolver-api'
-import { PanasonicPtzState, convertStateToPtz, getDefaultState } from './state.js'
-import { PanasonicPtzCommandWithContext, diffStates } from './diff.js'
-import { PanasonicFocusMode, PanasonicPtzHttpInterface } from './connection.js'
+
+import { t } from '../../lib.js'
 import {
 	AutoFocusOnOffControl,
 	AutoFocusOnOffQuery,
@@ -37,8 +36,10 @@ import {
 	ZoomPositionQuery,
 	ZoomSpeedControl,
 } from './commands.js'
-import { t } from '../../lib.js'
+import { PanasonicFocusMode, PanasonicPtzHttpInterface } from './connection.js'
+import { diffStates, PanasonicPtzCommandWithContext } from './diff.js'
 import { createPanasonicPTZStatusDetail } from './messages.js'
+import { convertStateToPtz, getDefaultState, PanasonicPtzState } from './state.js'
 
 const FOCUS_MODE_MAP = {
 	[FocusMode.AUTO]: PanasonicFocusMode.AUTO,
@@ -118,7 +119,9 @@ export class PanasonicPtzDevice implements Device<
 						// set zoom
 						if (cmd.zoom !== undefined) {
 							// scale 0 - +1 range to 555h - FFFh range
-							result = await this._device.executeCommand(new ZoomPositionControl(cmd.zoom * 0xaaa + 0x555))
+							result = await this._device.executeCommand(
+								new ZoomPositionControl(cmd.zoom * 0xaaa + 0x555)
+							)
 						} else throw new Error(`Bad parameter: zoom`)
 						break
 					default:
@@ -190,7 +193,9 @@ export class PanasonicPtzDevice implements Device<
 		},
 		[PanasonicPTZActions.GetZoomPosition]: async () => {
 			return this.safelyExecuteActionCommand(async (device) =>
-				device.executeCommand(new ZoomPositionQuery()).then((res): GetZoomPositionResult => ({ zoomPosition: res }))
+				device
+					.executeCommand(new ZoomPositionQuery())
+					.then((res): GetZoomPositionResult => ({ zoomPosition: res }))
 			)
 		},
 		[PanasonicPTZActions.SetFocusSpeed]: async (payload) => {
@@ -210,7 +215,9 @@ export class PanasonicPtzDevice implements Device<
 		},
 		[PanasonicPTZActions.GetFocusPosition]: async () => {
 			return this.safelyExecuteActionCommand(async (device) =>
-				device.executeCommand(new FocusPositionQuery()).then((res): GetFocusPositionResult => ({ focusPosition: res }))
+				device
+					.executeCommand(new FocusPositionQuery())
+					.then((res): GetFocusPositionResult => ({ focusPosition: res }))
 			)
 		},
 		[PanasonicPTZActions.GetFocusMode]: async () => {

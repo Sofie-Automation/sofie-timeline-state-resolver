@@ -51,7 +51,9 @@ export class VMixResponseStreamReader extends EventEmitter<ResponseStreamReaderE
 					// create a response object
 					const response: Response = {
 						command: result.groups?.['command'],
-						response: (Number.isNaN(responseLen) ? result.groups?.['response'] : 'OK') as Response['response'],
+						response: (Number.isNaN(responseLen)
+							? result.groups?.['response']
+							: 'OK') as Response['response'],
 						message: result.groups?.['responseMsg'],
 						body: undefined as undefined | string,
 					}
@@ -71,7 +73,10 @@ export class VMixResponseStreamReader extends EventEmitter<ResponseStreamReaderE
 					// now do something with response
 					this.emit('response', response)
 				} catch (e) {
-					this.emit('error', e instanceof Error ? e : new Error(`Couldn't process the response: "${lineToProcess}"`))
+					this.emit(
+						'error',
+						e instanceof Error ? e : new Error(`Couldn't process the response: "${lineToProcess}"`)
+					)
 				}
 			} else if (lineToProcess.length > 0) {
 				// there is some data, but we can't recognize it, emit an error

@@ -1,7 +1,9 @@
-import * as _ from 'underscore'
 import { EventEmitter } from 'events'
-import got from 'got'
 import * as querystring from 'querystring'
+
+import got from 'got'
+import * as _ from 'underscore'
+
 import { Command, PowerMode, PowerModeQuery } from './commands.js'
 
 const PROBE_INTERVAL = 10 * 1000 // Probe every 10s
@@ -62,8 +64,7 @@ export class PanasonicPtzCamera extends EventEmitter {
 		this.emit('debug', 'Command sent', queryUrl)
 
 		qItem.executing = true
-		got
-			.get(queryUrl)
+		got.get(queryUrl)
 			.then((response) => {
 				this._dropFromQueue(qItem)
 				qItem.resolve(response.body)

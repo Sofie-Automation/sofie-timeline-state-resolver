@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-
 import * as fs from 'fs/promises'
 import * as path from 'path'
+
 import $RefParser from '@apidevtools/json-schema-ref-parser'
 import meow from 'meow'
 
@@ -84,7 +84,10 @@ async function derefSchema(dirPath, schemaPath, outputDirectory) {
 		if (await fsExists(filePath)) {
 			const derefOptions = await $RefParser.dereference(filePath)
 			await fs.mkdir(outputDirectory, { recursive: true })
-			await fs.writeFile(path.join(outputDirectory, `${schemaPath}.json`), JSON.stringify(derefOptions, undefined, 2))
+			await fs.writeFile(
+				path.join(outputDirectory, `${schemaPath}.json`),
+				JSON.stringify(derefOptions, undefined, 2)
+			)
 		}
 	} catch (e) {
 		console.error(`Error while dereferencing ${schemaPath} for '${dirPath}', continuing...`)

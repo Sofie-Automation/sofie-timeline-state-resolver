@@ -1,16 +1,17 @@
 import {
 	DeviceType,
+	Mapping,
 	MappingTricasterType,
-	TimelineContentTypeTriCaster,
+	SomeMappingTricaster,
 	TimelineContentTriCasterInput,
+	TimelineContentTriCasterMatrixOutput,
 	TimelineContentTriCasterME,
 	TimelineContentTriCasterMixOutput,
-	TimelineContentTriCasterMatrixOutput,
-	Mapping,
-	SomeMappingTricaster,
+	TimelineContentTypeTriCaster,
 	TriCasterMixEffect,
 } from 'timeline-state-resolver-types'
-import { TriCasterTimelineStateConverter } from '../triCasterTimelineStateConverter.js'
+
+import { literal } from '../../../lib.js'
 import {
 	CompleteTriCasterMixEffectState,
 	CompleteTriCasterState,
@@ -20,7 +21,7 @@ import {
 	WithContext,
 	wrapStateInContext,
 } from '../triCasterStateDiffer.js'
-import { literal } from '../../../lib.js'
+import { TriCasterTimelineStateConverter } from '../triCasterTimelineStateConverter.js'
 import { wrapIntoResolvedInstance } from './helpers.js'
 
 function setupTimelineStateConverter() {

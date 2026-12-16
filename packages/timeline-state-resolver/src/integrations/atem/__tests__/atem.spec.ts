@@ -1,26 +1,27 @@
 import * as AtemConnection from 'atem-connection'
-import { AtemDevice } from '../index.js'
-import { MockTime } from '../../../__tests__/mockTime.js'
+import { DeviceTimelineState } from 'timeline-state-resolver-api'
 import {
-	Mappings,
+	AtemOptions,
+	AtemStatusCode,
+	AtemTransitionStyle,
 	DeviceType,
 	Mapping,
-	SomeMappingAtem,
 	MappingAtemType,
-	TimelineContentTypeAtem,
-	AtemOptions,
-	AtemTransitionStyle,
-	TSRTimelineContent,
-	TimelineContentAtemME,
+	Mappings,
+	SomeMappingAtem,
 	StatusCode,
-	AtemStatusCode,
+	TimelineContentAtemME,
+	TimelineContentTypeAtem,
+	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
-import { literal } from '../../../lib.js'
-import { makeDeviceTimelineStateObject } from '../../../__mocks__/objects.js'
-import { compareAtemCommands, createDevice, extractAllCommands, waitForConnection } from './util.js'
+
 import { getDeviceContext } from '../../__tests__/testlib.js'
-import { DeviceTimelineState } from 'timeline-state-resolver-api'
+import { makeDeviceTimelineStateObject } from '../../../__mocks__/objects.js'
+import { MockTime } from '../../../__tests__/mockTime.js'
+import { literal } from '../../../lib.js'
+import { AtemDevice } from '../index.js'
 import { createAtemStatusDetail } from '../messages.js'
+import { compareAtemCommands, createDevice, extractAllCommands, waitForConnection } from './util.js'
 
 describe('Atem', () => {
 	const mockTime = new MockTime()

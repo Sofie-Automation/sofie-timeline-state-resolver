@@ -1,7 +1,8 @@
-import WebSocket from 'ws'
 import { EventEmitter } from 'events'
+
 import got, { GotRequestFunction } from 'got'
 import * as _ from 'underscore'
+import WebSocket from 'ws'
 
 /**
  * Note: This work is derived from
@@ -559,7 +560,11 @@ export class Pharos extends EventEmitter<PharosEvents> {
 			return
 		})
 	}
-	public async command(method: 'GET' | 'POST' | 'DELETE' | 'PUT', url0: string, data0?: { [key: string]: Primitives }) {
+	public async command(
+		method: 'GET' | 'POST' | 'DELETE' | 'PUT',
+		url0: string,
+		data0?: { [key: string]: Primitives }
+	) {
 		const orgError = new Error() // for later
 		return new Promise((resolve, reject) => {
 			const url = `${this._options.ssl ? 'https' : 'http'}://${this._options.host}${url0}${this._queryString}`

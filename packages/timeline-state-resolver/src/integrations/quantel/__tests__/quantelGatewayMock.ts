@@ -1,6 +1,8 @@
-import * as _ from 'underscore'
 import { Q } from 'tv-automation-quantel-gateway-client'
+import * as _ from 'underscore'
+
 import got from '../../../__mocks__/got.js'
+
 // const orgSetTimeout = setTimeout
 
 /*
@@ -269,7 +271,9 @@ async function handleRequest(
 					]
 				},
 				// Create Port:
-				'put /:zoneID/server/:serverID/port/:portID/channel/:channelID': (params): Q.PortInfo | ErrorResponse => {
+				'put /:zoneID/server/:serverID/port/:portID/channel/:channelID': (
+					params
+				): Q.PortInfo | ErrorResponse => {
 					if (!quantelServer.ISAOptionHasBeenProvided) return noIsaSetupResponse
 
 					if (quantelServer.channels[params.channelID]) {
@@ -308,7 +312,9 @@ async function handleRequest(
 					}
 				},
 				// Release Port
-				'delete /:zoneID/server/:serverID/port/:portID': async (params): Promise<Q.ReleaseStatus | ErrorResponse> => {
+				'delete /:zoneID/server/:serverID/port/:portID': async (
+					params
+				): Promise<Q.ReleaseStatus | ErrorResponse> => {
 					if (!quantelServer.ISAOptionHasBeenProvided) return noIsaSetupResponse
 
 					await sleep(100)
@@ -525,7 +531,13 @@ async function handleRequest(
 				'get /:zoneID/clip/:clipID/fragments': (params): Q.ServerFragments | ErrorResponse => {
 					if (!quantelServer.ISAOptionHasBeenProvided) return noIsaSetupResponse
 					const finish =
-						params.clipID === '2' ? 1000 : params.clipID === '1337' ? 2000 : params.clipID === '1338' ? 1234 : 0
+						params.clipID === '2'
+							? 1000
+							: params.clipID === '1337'
+								? 2000
+								: params.clipID === '1338'
+									? 1234
+									: 0
 					let inPoint = 0
 					let outPoint = finish
 
@@ -713,7 +725,9 @@ async function handleRequest(
 					}
 				},
 				// Prepare jump
-				'put /:zoneID/server/:serverID/port/:portID/jump?offset=:offset': (params): Q.JumpResult | ErrorResponse => {
+				'put /:zoneID/server/:serverID/port/:portID/jump?offset=:offset': (
+					params
+				): Q.JumpResult | ErrorResponse => {
 					if (!quantelServer.ISAOptionHasBeenProvided) return noIsaSetupResponse
 
 					if (!quantelServer.ports[params.portID]) {
@@ -778,7 +792,9 @@ async function handleRequest(
 					}
 				},
 				// Trigger (start, stop, jump)
-				'post /:zoneID/server/:serverID/port/:portID/trigger/:trigger': (params): Q.JumpResult | ErrorResponse => {
+				'post /:zoneID/server/:serverID/port/:portID/trigger/:trigger': (
+					params
+				): Q.JumpResult | ErrorResponse => {
 					if (!quantelServer.ISAOptionHasBeenProvided) return noIsaSetupResponse
 					if (!quantelServer.ports[params.portID]) {
 						return {

@@ -1,15 +1,16 @@
-import { WebSocketConnection } from '../connection.js'
-import { WebSocketClientDevice, WebSocketClientDeviceState, WebSocketCommand } from '../index.js'
+import { DeviceTimelineState } from 'timeline-state-resolver-api'
 import {
 	DeviceType,
-	WebsocketClientOptions,
-	TimelineContentTypeWebSocketClient,
 	StatusCode,
+	TimelineContentTypeWebSocketClient,
 	TSRTimelineContent,
+	WebsocketClientOptions,
 } from 'timeline-state-resolver-types'
-import { MockTime } from '../../../__tests__/mockTime.js'
 import { TimelineContentWebSocketClientAny } from 'timeline-state-resolver-types/src'
-import { DeviceTimelineState } from 'timeline-state-resolver-api'
+
+import { MockTime } from '../../../__tests__/mockTime.js'
+import { WebSocketConnection } from '../connection.js'
+import { WebSocketClientDevice, WebSocketClientDeviceState, WebSocketCommand } from '../index.js'
 
 // Mock the WebSocketConnection
 jest.mock('../connection')
