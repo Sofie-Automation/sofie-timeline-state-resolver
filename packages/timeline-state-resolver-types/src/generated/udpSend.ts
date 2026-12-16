@@ -11,17 +11,7 @@ export interface UdpSendOptions {
 	host: string
 	port: number
 	bufferEncoding?:
-		| 'ascii'
-		| 'utf8'
-		| 'utf-8'
-		| 'utf16le'
-		| 'ucs2'
-		| 'ucs-2'
-		| 'base64'
-		| 'base64url'
-		| 'latin1'
-		| 'binary'
-		| 'hex'
+		'ascii' | 'utf8' | 'utf-8' | 'utf16le' | 'ucs2' | 'ucs-2' | 'base64' | 'base64url' | 'latin1' | 'binary' | 'hex'
 }
 
 export type SomeMappingUdpSend = Record<string, never>

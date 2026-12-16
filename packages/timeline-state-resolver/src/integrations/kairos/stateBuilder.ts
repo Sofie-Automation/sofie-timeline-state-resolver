@@ -75,8 +75,7 @@ export interface KairosDeviceState {
 }
 
 export type KairosDeviceStateScenes =
-	| { ref: SceneRef; state: Partial<UpdateSceneObject>; timelineObjIds: string[] }
-	| undefined
+	{ ref: SceneRef; state: Partial<UpdateSceneObject>; timelineObjIds: string[] } | undefined
 export type KairosDeviceStateSceneSnapshots =
 	| {
 			ref: SceneSnapshotRef
@@ -86,18 +85,15 @@ export type KairosDeviceStateSceneSnapshots =
 	| undefined
 
 export type KairosDeviceStateSceneLayers =
-	| { ref: SceneLayerRef; state: Partial<UpdateSceneLayerObject>; timelineObjIds: string[] }
-	| undefined
+	{ ref: SceneLayerRef; state: Partial<UpdateSceneLayerObject>; timelineObjIds: string[] } | undefined
 export type KairosDeviceStateSceneLayerEffects =
 	| { ref: SceneLayerEffectRef; state: TimelineContentKairosSceneAnySceneLayerEffect; timelineObjIds: string[] }
 	| undefined
 
 export type KairosDeviceStateAux =
-	| { ref: AuxRef; state: Partial<UpdateAuxObject>; timelineObjIds: string[] }
-	| undefined
+	{ ref: AuxRef; state: Partial<UpdateAuxObject>; timelineObjIds: string[] } | undefined
 export type KairosDeviceStateMacros =
-	| { ref: MacroRef; state: { active: KairosMacroActiveState }; timelineObjIds: string[] }
-	| undefined
+	{ ref: MacroRef; state: { active: KairosMacroActiveState }; timelineObjIds: string[] } | undefined
 
 export type KairosDeviceStateClipPlayers =
 	| {

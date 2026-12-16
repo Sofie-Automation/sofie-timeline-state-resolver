@@ -19,17 +19,7 @@ export interface WebsocketClientOptions {
 		reconnectInterval?: number
 	}
 	bufferEncoding?:
-		| 'ascii'
-		| 'utf8'
-		| 'utf-8'
-		| 'utf16le'
-		| 'ucs2'
-		| 'ucs-2'
-		| 'base64'
-		| 'base64url'
-		| 'latin1'
-		| 'binary'
-		| 'hex'
+		'ascii' | 'utf8' | 'utf-8' | 'utf16le' | 'ucs2' | 'ucs-2' | 'base64' | 'base64url' | 'latin1' | 'binary' | 'hex'
 }
 
 export type SomeMappingWebsocketClient = Record<string, never>

@@ -174,8 +174,7 @@ interface VizMSEPlayoutItemContentInternalInstance extends Omit<VIZMSEPlayoutIte
 export type VizMSEPlayoutItemContentExternalInstance = VIZMSEPlayoutItemContentExternal
 
 export type VizMSEPlayoutItemContentInstance =
-	| VizMSEPlayoutItemContentInternalInstance
-	| VizMSEPlayoutItemContentExternalInstance
+	VizMSEPlayoutItemContentInternalInstance | VizMSEPlayoutItemContentExternalInstance
 
 export function isVizMSEPlayoutItemContentExternalInstance(
 	content: VizMSEPlayoutItemContentInstance | undefined

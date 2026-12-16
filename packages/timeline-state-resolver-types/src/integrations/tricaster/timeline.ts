@@ -12,13 +12,7 @@ export type TriCasterMixOutputName = `mix${number}`
 export type TriCasterMatrixOutputName = `out${number}`
 
 export type TriCasterMixOutputSource =
-	| TriCasterSourceName
-	| TriCasterMixEffectName
-	| 'program'
-	| 'preview'
-	| 'program_clean'
-	| 'me_program'
-	| 'me_preview'
+	TriCasterSourceName | TriCasterMixEffectName | 'program' | 'preview' | 'program_clean' | 'me_program' | 'me_preview'
 
 export type TriCasterMatrixOutputSource = TriCasterSourceName | TriCasterMixOutputName
 
@@ -86,9 +80,7 @@ export interface TriCasterMixEffectInEffectMode extends TriCasterMixEffectBase {
 }
 
 export type TriCasterMixEffect =
-	| TriCasterMixEffectInEffectMode
-	| TriCasterMixEffectWithPreview
-	| TriCasterMixEffectInMixMode
+	TriCasterMixEffectInEffectMode | TriCasterMixEffectWithPreview | TriCasterMixEffectInMixMode
 
 export interface TimelineContentTriCasterME extends TimelineContentTriCasterBase {
 	type: TimelineContentTypeTriCaster.ME

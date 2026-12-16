@@ -55,10 +55,7 @@ type CommandGeneratorFunction<T, K extends keyof T> = (args: {
 }) => TriCasterCommandWithContext[] | null
 
 type CommandGeneratorValue<T, K extends keyof T> =
-	| CommandGenerator<T[K]>
-	| CommandGeneratorFunction<T, K>
-	| TriCasterGenericCommandName<T[K]>
-	| null
+	CommandGenerator<T[K]> | CommandGeneratorFunction<T, K> | TriCasterGenericCommandName<T[K]> | null
 
 type CommandGenerator<T> = {
 	[K in keyof T]-?: RequiredDeep<T>[K] extends object
@@ -180,33 +177,30 @@ export class TriCasterStateDiffer {
 	getDefaultState(mappings: MappingsTriCaster): WithContext<CompleteTriCasterState> {
 		const controlledResources = this.getControlledResourcesNames(mappings)
 		return wrapStateInContext<CompleteTriCasterState>({
-			mixEffects: fillRecord(
-				Array.from(controlledResources.mixEffects),
-				(meName): CompleteTriCasterMixEffectState => ({
-					programInput: BLACK_INPUT,
-					previewInput: undefined,
-					isInEffectMode: false,
-					transitionEffect: 'cut',
-					transitionDuration: DEFAULT_TRANSITION_DURATION,
-					layers: meName !== 'main' ? fillRecord(this.layerNames, () => this.getDefaultLayerState()) : {},
-					keyers: fillRecord(this.dskNames, () => this.getDefaultKeyerState()),
-					delegates: ['background'],
-				})
-			),
-			inputs: fillRecord(
-				Array.from(controlledResources.inputs),
-				(): CompleteTriCasterInputState => ({ videoSource: undefined, videoActAsAlpha: false })
-			),
+			mixEffects: fillRecord(Array.from(controlledResources.mixEffects), (meName): CompleteTriCasterMixEffectState => ({
+				programInput: BLACK_INPUT,
+				previewInput: undefined,
+				isInEffectMode: false,
+				transitionEffect: 'cut',
+				transitionDuration: DEFAULT_TRANSITION_DURATION,
+				layers: meName !== 'main' ? fillRecord(this.layerNames, () => this.getDefaultLayerState()) : {},
+				keyers: fillRecord(this.dskNames, () => this.getDefaultKeyerState()),
+				delegates: ['background'],
+			})),
+			inputs: fillRecord(Array.from(controlledResources.inputs), (): CompleteTriCasterInputState => ({
+				videoSource: undefined,
+				videoActAsAlpha: false,
+			})),
 			audioChannels: fillRecord(
 				Array.from(controlledResources.audioChannels),
 				(): RequiredDeep<TriCasterAudioChannelState> => ({ volume: 0, isMuted: true })
 			),
 			isRecording: false,
 			isStreaming: false,
-			mixOutputs: fillRecord(
-				Array.from(controlledResources.mixOutputs),
-				(): RequiredDeep<TriCasterMixOutputState> => ({ source: 'program', meClean: false })
-			),
+			mixOutputs: fillRecord(Array.from(controlledResources.mixOutputs), (): RequiredDeep<TriCasterMixOutputState> => ({
+				source: 'program',
+				meClean: false,
+			})),
 			matrixOutputs: fillRecord(
 				Array.from(controlledResources.matrixOutputs),
 				(): RequiredDeep<TriCasterMatrixOutputState> => ({ source: 'mix1' })

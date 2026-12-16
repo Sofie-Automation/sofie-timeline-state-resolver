@@ -9,8 +9,6 @@
 			"ui:title": "Server URL (JSON)"
 		}
 	},
-	"required": [
-		"url"
-	],
+	"required": ["url"],
 	"additionalProperties": false
 }

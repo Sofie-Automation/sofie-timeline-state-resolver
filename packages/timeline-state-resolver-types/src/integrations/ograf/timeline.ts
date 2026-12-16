@@ -1,9 +1,7 @@
 import { DeviceType } from '../../generated/index.js'
 
 export type TimelineContentOgrafAny =
-	| TimelineContentOGrafGraphic
-	| TimelineContentOGrafGraphicStep
-	| TimelineContentOGrafRendererCustomAction
+	TimelineContentOGrafGraphic | TimelineContentOGrafGraphicStep | TimelineContentOGrafRendererCustomAction
 export interface TimelineContentOGrafBase {
 	deviceType: DeviceType.OGRAF
 	type: TimelineContentTypeOgraf

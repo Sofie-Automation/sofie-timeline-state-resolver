@@ -31,10 +31,7 @@
 					}
 				},
 				"additionalProperties": false,
-				"required": [
-					"rendererId",
-					"renderTarget"
-				]
+				"required": ["rendererId", "renderTarget"]
 			}
 		},
 		{
@@ -69,11 +66,7 @@
 					}
 				},
 				"additionalProperties": false,
-				"required": [
-					"rendererId",
-					"renderTarget",
-					"delta"
-				]
+				"required": ["rendererId", "renderTarget", "delta"]
 			}
 		},
 		{
@@ -108,11 +101,7 @@
 					}
 				},
 				"additionalProperties": false,
-				"required": [
-					"rendererId",
-					"renderTarget",
-					"gotoStep"
-				]
+				"required": ["rendererId", "renderTarget", "gotoStep"]
 			}
 		},
 		{
@@ -150,12 +139,7 @@
 					}
 				},
 				"additionalProperties": false,
-				"required": [
-					"rendererId",
-					"renderTarget",
-					"actionId",
-					"payload"
-				]
+				"required": ["rendererId", "renderTarget", "actionId", "payload"]
 			}
 		},
 		{
@@ -181,11 +165,7 @@
 					}
 				},
 				"additionalProperties": false,
-				"required": [
-					"rendererId",
-					"actionId",
-					"payload"
-				]
+				"required": ["rendererId", "actionId", "payload"]
 			}
 		}
 	]

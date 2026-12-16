@@ -215,11 +215,9 @@ export class PanasonicPtzDevice implements Device<
 		},
 		[PanasonicPTZActions.GetFocusMode]: async () => {
 			return this.safelyExecuteActionCommand(async (device) =>
-				device
-					.executeCommand(new AutoFocusOnOffQuery())
-					.then(
-						(res): GetFocusModeResult => ({ mode: res === PanasonicFocusMode.AUTO ? FocusMode.AUTO : FocusMode.MANUAL })
-					)
+				device.executeCommand(new AutoFocusOnOffQuery()).then((res): GetFocusModeResult => ({
+					mode: res === PanasonicFocusMode.AUTO ? FocusMode.AUTO : FocusMode.MANUAL,
+				}))
 			)
 		},
 	}

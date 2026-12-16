@@ -161,9 +161,7 @@ type TriCasterGenericBooleanCommand = Extract<
 >
 
 export type TriCasterGenericCommand =
-	| TriCasterGenericNumberCommand
-	| TriCasterGenericStringCommand
-	| TriCasterGenericBooleanCommand
+	TriCasterGenericNumberCommand | TriCasterGenericStringCommand | TriCasterGenericBooleanCommand
 
 export type TriCasterGenericCommandName<T> = T extends boolean
 	? TriCasterGenericBooleanCommand['name']

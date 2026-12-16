@@ -58,9 +58,7 @@ export enum TimelineContentTypeSisyfos {
 }
 
 export type TimelineContentSisyfosAny =
-	| TimelineContentSisyfosChannel
-	| TimelineContentSisyfosChannels
-	| TimelineContentSisyfosTriggerValue
+	TimelineContentSisyfosChannel | TimelineContentSisyfosChannels | TimelineContentSisyfosTriggerValue
 
 export interface TimelineContentSisyfos {
 	deviceType: DeviceType.SISYFOS

@@ -524,8 +524,7 @@ export interface Mixer {
 	// grid
 	keyer?: boolean | TransitionObject
 	levels?:
-		| { minInput: number; maxInput: number; gamma: number; minOutput: number; maxOutput: number }
-		| TransitionObject
+		{ minInput: number; maxInput: number; gamma: number; minOutput: number; maxOutput: number } | TransitionObject
 	mastervolume?: number | TransitionObject
 	// mipmap
 	opacity?: number | TransitionObject
