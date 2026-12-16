@@ -26,6 +26,7 @@ import { VindralComposerDevice } from '../integrations/vindral-composer/index.js
 import { SisyfosDeviceEntry } from '../integrations/sisyfos/entry.js'
 import { UdpSendDevice } from '../integrations/udpSend/index.js'
 import { OGrafDevice } from '../integrations/ograf/index.js'
+import { VizMSEDevice } from '../integrations/vizMSE/index.js'
 
 export type ImplementedServiceDeviceTypes =
 	| DeviceType.ABSTRACT
@@ -49,6 +50,7 @@ export type ImplementedServiceDeviceTypes =
 	| DeviceType.TRICASTER
 	| DeviceType.QUANTEL
 	| DeviceType.VISCA_OVER_IP
+	| DeviceType.VIZMSE
 	| DeviceType.WEBSOCKET_CLIENT
 	| DeviceType.VMIX
 	| DeviceType.KAIROS
@@ -187,6 +189,12 @@ export const DevicesDict: Record<ImplementedServiceDeviceTypes, DeviceEntry> = {
 		deviceClass: ViscaOverIpDevice,
 		canConnect: false,
 		deviceName: (deviceId: string) => 'VISCAOverIP ' + deviceId,
+		executionMode: () => 'sequential',
+	},
+	[DeviceType.VIZMSE]: {
+		deviceClass: VizMSEDevice,
+		canConnect: true,
+		deviceName: (deviceId: string) => 'VizMSE ' + deviceId,
 		executionMode: () => 'sequential',
 	},
 	[DeviceType.WEBSOCKET_CLIENT]: {

@@ -5,7 +5,6 @@ import { ThreadedClassConfig } from 'threadedclass'
 import { DeviceContainer } from '..//devices/deviceContainer.js'
 import { assertNever } from 'atem-connection/dist/lib/atemUtil'
 import { CasparCGDevice, DeviceOptionsCasparCGInternal } from '../integrations/casparCG/index.js'
-import { DeviceOptionsVizMSEInternal, VizMSEDevice } from '../integrations/vizMSE/index.js'
 import { ImplementedServiceDeviceTypes } from './devices.js'
 import { EventEmitter } from 'node:events'
 import { DeviceInstanceEvents } from './DeviceInstance.js'
@@ -361,6 +360,7 @@ export class ConnectionManager extends EventEmitter<ConnectionManagerEvents> {
 		passEvent('debugState')
 		passEvent('connectionChanged')
 		passEvent('resetResolver')
+		passEvent('resyncStates')
 		passEvent('slowCommand')
 		passEvent('slowSentCommand')
 		passEvent('slowFulfilledCommand')
@@ -409,14 +409,6 @@ function createContainer(
 				threadedClassOptions
 			)
 		case DeviceType.VIZMSE:
-			return DeviceContainer.create<DeviceOptionsVizMSEInternal, typeof VizMSEDevice>(
-				'../../dist/integrations/vizMSE/index.js',
-				'VizMSEDevice',
-				deviceId,
-				deviceOptions,
-				getCurrentTime,
-				threadedClassOptions
-			)
 		case DeviceType.VMIX:
 		case DeviceType.SINGULAR_LIVE:
 		case DeviceType.TELEMETRICS:

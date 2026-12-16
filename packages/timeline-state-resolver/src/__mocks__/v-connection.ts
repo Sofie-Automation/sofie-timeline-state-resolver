@@ -51,8 +51,36 @@ export const createMSE: typeof orgCreateMSE = function createMSE0(
 	return mse
 }
 
-export function getMockMSEs() {
+export function getMockMSEs(): MSEMock[] {
 	return mockMSEs
+}
+
+export function getLastMockMSE(): MSEMock {
+	const mse = mockMSEs[mockMSEs.length - 1]
+	if (!mse) throw new Error('No MSE has been created')
+	return mse
+}
+
+/** A call which was made to a rundown, in the order that the calls were made */
+export interface MockRundownCall {
+	time: number
+	method: keyof VRundown
+	args: any[]
+}
+
+/**
+ * Hook which is run before each rundown method, to simulate a slow or failing MSE.
+ * Remember to reset this after the test
+ */
+let beforeRundownCall: ((call: MockRundownCall) => Promise<void>) | undefined
+export function setMockBeforeRundownCall(cb: ((call: MockRundownCall) => Promise<void>) | undefined): void {
+	beforeRundownCall = cb
+}
+
+/** Hook which is run before each ping, to simulate an unreachable MSE. */
+let beforePing: (() => Promise<void>) | undefined
+export function setMockBeforePing(cb: (() => Promise<void>) | undefined): void {
+	beforePing = cb
 }
 
 export class MSEMock extends EventEmitter implements MSE {
@@ -150,6 +178,7 @@ export class MSEMock extends EventEmitter implements MSE {
 		return false
 	}
 	async ping(): Promise<CommandResult> {
+		await beforePing?.()
 		return {
 			path: 'mock',
 			// body?: string
@@ -184,10 +213,12 @@ export class MSEMock extends EventEmitter implements MSE {
 type MockClass<T> = {
 	[K in keyof T]: jest.Mock<T[K]>
 }
-export type VRundownMocked = MockClass<VRundown>
+export type VRundownMocked = MockClass<VRundown> & { readonly mockCalls: MockRundownCall[] }
 export class VRundownMock implements VRundown {
 	private elements: { [key: string]: VElement } = {}
 	private _isActive = false
+	/** Every call made to this rundown */
+	public readonly mockCalls: MockRundownCall[] = []
 	constructor(
 		public readonly profile: string,
 		public readonly playlist: string,
@@ -195,9 +226,14 @@ export class VRundownMock implements VRundown {
 	) {
 		// Hack: replace methods with jest-ified ones
 		_.each(Object.getOwnPropertyNames(VRundownMock.prototype), (key) => {
-			if (key !== 'prototype') {
+			if (key !== 'constructor') {
 				if (typeof this[key] === 'function') {
-					this[key] = jest.fn(VRundownMock.prototype[key])
+					this[key] = jest.fn(async (...args: any[]) => {
+						const call: MockRundownCall = { time: Date.now(), method: key as keyof VRundown, args }
+						this.mockCalls.push(call)
+						if (beforeRundownCall) await beforeRundownCall(call)
+						return VRundownMock.prototype[key].apply(this, args)
+					})
 				}
 			}
 		})

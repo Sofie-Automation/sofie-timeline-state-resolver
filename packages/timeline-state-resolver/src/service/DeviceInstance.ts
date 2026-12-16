@@ -13,6 +13,7 @@ import {
 	type DeviceStatus,
 	type DeviceStatusInput,
 	type DeviceType,
+	type ExpectedPlayoutItem,
 	type Mappings,
 	type MediaObject,
 	type TSRTimelineContent,
@@ -20,7 +21,7 @@ import {
 import { StateHandler } from './stateHandler.js'
 import { StateEventHandler } from './stateEventHandler.js'
 import { DevicesDict } from './devices.js'
-import type { DeviceOptionsAny, DeviceTypeExt, ExpectedPlayoutItem, SomeTSRStateEvent } from '../index.js'
+import type { DeviceOptionsAny, DeviceTypeExt, SomeTSRStateEvent } from '../index.js'
 import type { StateChangeReport } from './measure.js'
 import { StateTracker } from './stateTracker.js'
 
@@ -292,13 +293,13 @@ export class DeviceInstanceWrapper extends EventEmitter<DeviceInstanceEvents> {
 			startTime: this._startTime,
 			version: this._version,
 
-			supportsExpectedPlayoutItems: false,
+			supportsExpectedPlayoutItems: !!this._device.handleExpectedPlayoutItems,
 			canConnect: this._deviceSpecs.canConnect,
 		}
 	}
 
-	handleExpectedPlayoutItems(_expectedPlayoutItems: Array<ExpectedPlayoutItem>): void {
-		// do nothing yet, as this isn't implemented.
+	handleExpectedPlayoutItems(expectedPlayoutItems: Array<ExpectedPlayoutItem>): void {
+		this._device.handleExpectedPlayoutItems?.(expectedPlayoutItems)
 	}
 
 	getStatus(): DeviceStatus {
@@ -330,6 +331,7 @@ export class DeviceInstanceWrapper extends EventEmitter<DeviceInstanceEvents> {
 
 	private _getDeviceContextAPI(): DeviceContextAPI<any, DeviceState, AddressState> {
 		return {
+			deviceId: this._deviceId,
 			deviceName: this._deviceName,
 
 			logger: {

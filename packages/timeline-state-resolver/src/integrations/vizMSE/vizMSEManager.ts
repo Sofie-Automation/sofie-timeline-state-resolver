@@ -1,6 +1,7 @@
 import * as _ from 'underscore'
 import { EventEmitter } from 'events'
 import {
+	ExpectedPlayoutItem,
 	MediaObject,
 	TimelineContentTypeVizMSE,
 	VIZMSEPlayoutItemContent,
@@ -9,7 +10,6 @@ import {
 	VIZMSETransitionType,
 } from 'timeline-state-resolver-types'
 import { ExternalElement, InternalElement, MSE, VElement, VRundown } from '@tv2media/v-connection'
-import { ExpectedPlayoutItem } from '../../expectedPlayoutItems.js'
 import got from 'got'
 import { deferAsync, literal } from '../../lib.js'
 import { VizMSEDevice } from './index.js'
@@ -77,6 +77,8 @@ export class VizMSEManager extends EventEmitter {
 	private _expectedPlayoutItems: Array<ExpectedPlayoutItem> = []
 	private _monitorAndLoadElementsTimeout?: NodeJS.Timeout
 	private _monitorMSEConnectionTimeout?: NodeJS.Timeout
+	private _initializeRetryTimeout?: NodeJS.Timeout
+	private _deleteElementsTimeouts = new Set<NodeJS.Timeout>()
 	private _lastTimeCommandSent = 0
 	private _hasActiveRundown = false
 	private _getRundownPromise?: Promise<VRundown>
@@ -84,7 +86,6 @@ export class VizMSEManager extends EventEmitter {
 	private _msePingConnected = false
 	private _loadingAllElements = false
 	private _waitWithLayers = new WaitGroup()
-	public ignoreAllWaits = false // Only to be used in tests
 	private _terminated = false
 	private _activeRundownPlaylistId: string | undefined
 	private _preloadedRundownPlaylistId: string | undefined
@@ -113,6 +114,7 @@ export class VizMSEManager extends EventEmitter {
 	/**
 	 * Initialize the Rundown in MSE.
 	 * Our approach is to create a single rundown on initialization, and then use only that for later control.
+	 * Note: This resolves after the first attempt, the 'initialized' event is emitted once an attempt is successful.
 	 */
 	public async initializeRundown(activeRundownPlaylistId: string | undefined): Promise<void> {
 		this._vizMSE.on('connected', () => this.mseConnectionChanged(true))
@@ -140,7 +142,9 @@ export class VizMSEManager extends EventEmitter {
 				this._showToIdMap = await this._vizMSE.listShowsFromDirectory()
 			} catch (e) {
 				this.emit('debug', `VizMSE: initializeRundownInner ${e}`)
-				setTimeout(() => {
+				if (this._terminated) return
+
+				this._initializeRetryTimeout = setTimeout(() => {
 					deferAsync(
 						async () => initializeRundownInner(),
 						(_e) => {
@@ -151,11 +155,14 @@ export class VizMSEManager extends EventEmitter {
 				return
 			}
 
+			if (this._terminated) return
+
 			// const profile = await this._vizMSE.getProfile('sofie') // TODO: Figure out if this is needed
 			this._setMonitorLoadedElementsTimeout()
 			this._setMonitorConnectionTimeout()
 
 			this.initialized = true
+			this.emit('initialized')
 		}
 
 		await initializeRundownInner()
@@ -171,6 +178,13 @@ export class VizMSEManager extends EventEmitter {
 		if (this._monitorMSEConnectionTimeout) {
 			clearTimeout(this._monitorMSEConnectionTimeout)
 		}
+		if (this._initializeRetryTimeout) {
+			clearTimeout(this._initializeRetryTimeout)
+		}
+		for (const timeout of this._deleteElementsTimeouts) {
+			clearTimeout(timeout)
+		}
+		this._deleteElementsTimeouts.clear()
 		if (this._vizMSE) {
 			await this._vizMSE.close()
 		}
@@ -211,7 +225,10 @@ export class VizMSEManager extends EventEmitter {
 						const uniqueShowIds = Array.from(showIdsToInitialize)
 						await this._initializeShows(uniqueShowIds)
 
-						setTimeout(() => {
+						if (this._terminated) return
+
+						const deleteTimeout = setTimeout(() => {
+							this._deleteElementsTimeouts.delete(deleteTimeout)
 							Promise.all(
 								elementHashesToDelete.map(async (elementHash) => {
 									const element = this._elementCache[elementHash]
@@ -222,6 +239,7 @@ export class VizMSEManager extends EventEmitter {
 								})
 							).catch((error) => this.emit('error', error))
 						}, DELETE_TIME_WAIT)
+						this._deleteElementsTimeouts.add(deleteTimeout)
 					}
 				})
 				.catch((error) => this.emit('error', error))
@@ -1101,7 +1119,6 @@ export class VizMSEManager extends EventEmitter {
 		}
 	}
 	private async _wait(time: number): Promise<void> {
-		if (this.ignoreAllWaits) return Promise.resolve()
 		return new Promise((resolve) => setTimeout(resolve, time))
 	}
 	/** Execute fcn an retry a couple of times until it succeeds */

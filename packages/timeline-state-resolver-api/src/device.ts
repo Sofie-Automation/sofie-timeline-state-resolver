@@ -6,6 +6,7 @@ import type {
 	MediaObject,
 	Mapping,
 	DeviceTimelineState,
+	ExpectedPlayoutItem,
 } from 'timeline-state-resolver-types'
 
 /**
@@ -61,7 +62,11 @@ export interface Device<
 	get connected(): boolean
 	getStatus(): DeviceStatusInput
 
-	// todo - add media objects
+	/**
+	 * Called with the full list of items which are expected to be played at some point, so that they can be preloaded.
+	 * Only implement this if the device makes use of it.
+	 */
+	handleExpectedPlayoutItems?(expectedPlayoutItems: ExpectedPlayoutItem[]): void
 
 	// Override types from BaseDeviceAPI: -----------------------------------------------
 	convertTimelineStateToDeviceState(
@@ -180,6 +185,8 @@ export interface DeviceContextAPI<
 	DeviceState,
 	AddressState = void,
 > {
+	/** Id of this device. This should be used as the `collectionId` for any MediaObjects */
+	deviceId: string
 	/** Human-readable name for this device */
 	deviceName: string
 

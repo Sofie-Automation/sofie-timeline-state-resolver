@@ -7,10 +7,10 @@ import {
 	DeviceStatusInput,
 	TSRTimelineContent,
 	ActionExecutionResult,
+	ExpectedPlayoutItem,
 } from 'timeline-state-resolver-types'
 import { EventEmitter } from 'node:events'
 import { CommandReport, DoOnTime, SlowFulfilledCommandInfo, SlowSentCommandInfo } from './doOnTime.js'
-import { ExpectedPlayoutItem } from '../expectedPlayoutItems.js'
 import { actionNotFoundMessage } from '../lib.js'
 import type { DeviceTimelineState, FinishedTrace, CommandWithContext, DeviceEvents } from 'timeline-state-resolver-api'
 

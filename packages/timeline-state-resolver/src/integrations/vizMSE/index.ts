@@ -1,122 +1,62 @@
-import * as _ from 'underscore'
-import { DeviceWithState } from './../../devices/device.js'
-
 import {
 	ActionExecutionResult,
 	ActionExecutionResultCode,
-	DeviceOptionsVizMSE,
-	DeviceType,
-	Mapping,
+	ActivatePayload,
+	DeviceStatusDetail,
+	DeviceStatusInput,
+	ExpectedPlayoutItem,
 	Mappings,
 	MediaObject,
-	TimelineContentTypeVizMSE,
-	TimelineContentVIZMSEAny,
-	TSRTimelineContent,
-	VizMSEOptions,
-	VIZMSETransitionType,
-	VizMSEActionMethods,
 	SomeMappingVizMSE,
-	TimelineContentVIZMSEElementPilot,
-	TimelineContentVIZMSEElementInternal,
-	VizResetPayload,
-	VizMSEDeviceTypes,
-	VizMSEActions,
-	DeviceStatusInput,
-	DeviceStatusDetail,
 	StatusCode,
-	DeviceTimelineState,
+	TSRTimelineContent,
+	VizMSEActionMethods,
+	VizMSEActions,
+	VizMSEDeviceTypes,
+	VizMSEOptions,
 	VizMSEStatusCode,
+	VizResetPayload,
 } from 'timeline-state-resolver-types'
-
+import type { Device, DeviceContextAPI, DeviceTimelineState } from 'timeline-state-resolver-api'
 import { createMSE, MSE } from '@tv2media/v-connection'
-
-import { DoOnTime, SendMode } from '../../devices/doOnTime.js'
-
-import { ExpectedPlayoutItem } from '../../expectedPlayoutItems.js'
-import { endTrace, startTrace, t, literal } from '../../lib.js'
 import { HTTPClientError, HTTPServerError } from '@tv2media/v-connection/dist/msehttp'
-import { VizMSEManager } from './vizMSEManager.js'
+import { t } from '../../lib.js'
+import { convertStateToVizMSE } from './convertState.js'
+import { diffVizMSEStates } from './diffState.js'
+import { VizMSEElementPreparer } from './elementPreparer.js'
 import { createVizMSEStatusDetail } from './messages.js'
-import {
-	VizMSECommand,
-	VizMSEState,
-	VizMSEStateLayerLoadAllElements,
-	VizMSEStateLayerContinue,
-	VizMSEStateLayerInitializeShows,
-	VizMSEStateLayerCleanupShows,
-	VizMSEStateLayerConcept,
-	VizMSEStateLayer,
-	VizMSEStateLayerInternal,
-	VizMSEStateLayerPilot,
-	VizMSECommandType,
-	VizMSECommandLoadAllElements,
-	VizMSECommandElementBase,
-	VizMSECommandContinue,
-	VizMSECommandContinueReverse,
-	VizMSECommandInitializeShows,
-	VizMSECommandCleanupShows,
-	VizMSECommandSetConcept,
-	VizMSECommandPrepare,
-	VizMSECommandCue,
-	VizMSECommandTake,
-	VizMSECommandTakeOut,
-	VizMSECommandClearAllElements,
-	VizMSECommandClearAllEngines,
-} from './types.js'
-import type { CommandWithContext } from 'timeline-state-resolver-api'
-
-/** The ideal time to prepare elements before going on air */
-const IDEAL_PREPARE_TIME = 1000
-/** Minimum time to wait after preparing elements */
-const PREPARE_TIME_WAIT = 50
-
-export interface DeviceOptionsVizMSEInternal extends DeviceOptionsVizMSE {
-	commandReceiver?: CommandReceiver
-}
-export type CommandReceiver = (time: number, cmd: VizMSECommand, context: string, timelineObjId: string) => Promise<any>
+import { VizMSECommand, VizMSECommandType, VizMSECommandWithContext, VizMSEState } from './types.js'
+import { VizMSEManager } from './vizMSEManager.js'
 
 /**
  * This class is used to interface with a vizRT Media Sequence Editor, through the v-connection library.
  * It features playing both "internal" graphics element and vizPilot elements.
  */
-export class VizMSEDevice extends DeviceWithState<VizMSEState, VizMSEDeviceTypes, DeviceOptionsVizMSEInternal> {
+export class VizMSEDevice implements Device<VizMSEDeviceTypes, VizMSEState, VizMSECommandWithContext> {
 	private _vizMSE?: MSE
 	private _vizmseManager?: VizMSEManager
 
-	private _commandReceiver: CommandReceiver = this._defaultCommandReceiver.bind(this)
-
-	private _doOnTime: DoOnTime
-	private _doOnTimeBurst: DoOnTime
 	private _initOptions?: VizMSEOptions
 	private _vizMSEConnected = false
+	private _terminated = false
 
-	constructor(deviceId: string, deviceOptions: DeviceOptionsVizMSEInternal, getCurrentTime: () => Promise<number>) {
-		super(deviceId, deviceOptions, getCurrentTime)
+	private readonly _elementPreparer: VizMSEElementPreparer
 
-		if (deviceOptions.options) {
-			if (deviceOptions.commandReceiver) this._commandReceiver = deviceOptions.commandReceiver
-		}
+	/** The last command of each layer, for any layers which have commands in progress */
+	private readonly _layerQueues = new Map<string, Promise<void>>()
 
-		this._doOnTime = new DoOnTime(
-			() => {
-				return this.getCurrentTime()
-			},
-			SendMode.IN_ORDER,
-			this._deviceOptions
+	constructor(protected context: DeviceContextAPI<VizMSEDeviceTypes, VizMSEState>) {
+		this._elementPreparer = new VizMSEElementPreparer(
+			() => this.context.getCurrentTime(),
+			(command) => {
+				this.sendCommand(wrapCommand(command)).catch((e) =>
+					this.context.logger.error('VizMSE: Failed to prepare element', e)
+				)
+			}
 		)
-		this.handleDoOnTime(this._doOnTime, 'VizMSE')
-
-		this._doOnTimeBurst = new DoOnTime(
-			() => {
-				return this.getCurrentTime()
-			},
-			SendMode.BURST,
-			this._deviceOptions
-		)
-		this.handleDoOnTime(this._doOnTimeBurst, 'VizMSE.burst')
 	}
 
-	async init(initOptions: VizMSEOptions, activeRundownPlaylistId?: string): Promise<boolean> {
+	async init(initOptions: VizMSEOptions): Promise<boolean> {
 		this._initOptions = initOptions
 		if (!this._initOptions.host) throw new Error('VizMSE bad option: host')
 		if (!this._initOptions.profile) throw new Error('VizMSE bad option: profile')
@@ -138,23 +78,23 @@ export class VizMSEDevice extends DeviceWithState<VizMSEState, VizMSEDeviceTypes
 
 		this._vizmseManager.on('connectionChanged', (connected) => this.connectionChanged(connected))
 		this._vizmseManager.on('updateMediaObject', (docId: string, doc: MediaObject | null) =>
-			this.emit('updateMediaObject', this.deviceId, docId, doc)
+			this.context.updateMediaObject(this.context.deviceId, docId, doc)
 		)
-		this._vizmseManager.on('clearMediaObjects', () => this.emit('clearMediaObjects', this.deviceId))
+		this._vizmseManager.on('clearMediaObjects', () => this.context.clearMediaObjects(this.context.deviceId))
 
-		this._vizmseManager.on('info', (str) => this.emit('info', 'VizMSE: ' + str))
-		this._vizmseManager.on('warning', (str) => this.emit('warning', 'VizMSE: ' + str))
-		this._vizmseManager.on('error', (e) => this.emit('error', 'VizMSE', typeof e === 'string' ? new Error(e) : e))
-		this._vizmseManager.on('debug', (...args) => this.emitDebug(...args))
+		this._vizmseManager.on('info', (str) => this.context.logger.info('VizMSE: ' + str))
+		this._vizmseManager.on('warning', (str) => this.context.logger.warning('VizMSE: ' + str))
+		this._vizmseManager.on('error', (e) =>
+			this.context.logger.error('VizMSE', typeof e === 'string' ? new Error(e) : e)
+		)
+		this._vizmseManager.on('debug', (...args) => this.context.logger.debug(...args))
+
+		// Nothing has been sent until now, so make sure that the current state gets sent
+		this._vizmseManager.on('initialized', () => this._resetState())
 
 		this._vizmseManager
-			.initializeRundown(activeRundownPlaylistId)
-			.then(() => {
-				// reset any states we had to re-enforce them
-				this.clearStates()
-				this.emit('resyncStates')
-			})
-			.catch((e) => this.emit('error', 'Failed to initialise Viz Rundown', e))
+			.initializeRundown(undefined)
+			.catch((e) => this.context.logger.error('Failed to initialise Viz Rundown', e))
 
 		return true
 	}
@@ -163,69 +103,118 @@ export class VizMSEDevice extends DeviceWithState<VizMSEState, VizMSEDeviceTypes
 	 * Terminates the device safely such that things can be garbage collected.
 	 */
 	async terminate(): Promise<void> {
-		if (this._vizmseManager) {
-			await this._vizmseManager.terminate()
-			this._vizmseManager.removeAllListeners()
+		this._terminated = true
+		this._elementPreparer.clear()
+
+		const manager = this._vizmseManager
+		if (manager) {
 			delete this._vizmseManager
+			try {
+				await manager.terminate()
+			} finally {
+				manager.removeAllListeners()
+				// Anything which is still in progress is likely to fail now. An unhandled 'error' event would be thrown
+				manager.on('error', () => null)
+			}
 		}
-		this._doOnTime.dispose()
-	}
-	/** Called by the Conductor a bit before a .handleState is called */
-	prepareForHandleState(newStateTime: number) {
-		// clear any queued commands later than this time:
-		this._doOnTime.clearQueueNowAndAfter(newStateTime)
-		this.cleanUpStates(0, newStateTime)
-	}
-	/**
-	 * Generates an array of VizMSE commands by comparing the newState against the oldState, or the current device state.
-	 */
-	handleState(newState: DeviceTimelineState<TSRTimelineContent>, newMappings: Mappings) {
-		super.onHandleState(newState, newMappings)
-		// check if initialized:
-		if (!this._vizmseManager || !this._vizmseManager.initialized) {
-			this.emit('warning', 'VizMSE.v-connection not initialized yet')
-			return
-		}
-
-		const previousStateTime = Math.max(this.getCurrentTime(), newState.time)
-
-		const oldVizMSEState: VizMSEState = (this.getStateBefore(previousStateTime) || { state: { time: 0, layer: {} } })
-			.state
-
-		const convertTrace = startTrace(`device:convertState`, { deviceId: this.deviceId })
-		const newVizMSEState = this.convertStateToVizMSE(newState, newMappings)
-		this.emit('timeTrace', endTrace(convertTrace))
-
-		const diffTrace = startTrace(`device:diffState`, { deviceId: this.deviceId })
-		const commandsToAchieveState = this._diffStates(oldVizMSEState, newVizMSEState, newState.time)
-		this.emit('timeTrace', endTrace(diffTrace))
-
-		// clear any queued commands later than this time:
-		this._doOnTime.clearQueueNowAndAfter(previousStateTime)
-
-		// add the new commands to the queue
-		this._addToQueue(commandsToAchieveState)
-
-		// store the new state, for later use:
-		this.setState(newVizMSEState, newState.time)
 	}
 
-	/**
-	 * Clear any scheduled commands after this time
-	 * @param clearAfterTime
-	 */
-	clearFuture(clearAfterTime: number) {
-		this._doOnTime.clearQueueAfter(clearAfterTime)
-	}
-	get canConnect(): boolean {
-		return true
-	}
 	get connected(): boolean {
 		return this._vizMSEConnected
 	}
 
-	async activate(payload: Record<string, any> | undefined): Promise<ActionExecutionResult> {
-		if (!payload || !payload.activeRundownPlaylistId) {
+	convertTimelineStateToDeviceState(
+		timelineState: DeviceTimelineState<TSRTimelineContent>,
+		mappings: Mappings<SomeMappingVizMSE>
+	): VizMSEState {
+		const manager = this._vizmseManager
+		if (!manager?.initialized) {
+			// Show names can't be resolved yet. The state will be sent again once this is initialized
+			this.context.logger.warning('VizMSE.v-connection not initialized yet')
+			return { time: timelineState.time, layer: {} }
+		}
+
+		const state = convertStateToVizMSE(
+			timelineState,
+			mappings,
+			(showName) => manager.resolveShowNameToId(showName),
+			this.context.logger
+		)
+
+		this._elementPreparer.handleState(state)
+
+		return state
+	}
+
+	/**
+	 * Compares the new timeline-state with the old one, and generates commands to account for the difference
+	 */
+	diffStates(oldState: VizMSEState | undefined, newState: VizMSEState): Array<VizMSECommandWithContext> {
+		if (!this._initOptions) throw new Error('VizMSE not initialized yet')
+
+		return diffVizMSEStates(oldState, newState, this._initOptions, this.context.logger).map(wrapCommand)
+	}
+
+	/**
+	 * Sends commands to the VizMSE server
+	 */
+	async sendCommand(cwc: VizMSECommandWithContext): Promise<void> {
+		const { command } = cwc
+
+		if (command.type === VizMSECommandType.TAKE_ELEMENT && !command.fromLookahead && command.layerId) {
+			this._vizmseManager?.clearAllWaitWithLayer(command.layerId)
+		}
+
+		// The commands of a layer must be executed in order. The StateHandler only guarantees that within a single state,
+		// but a command can take longer than that (such as a delayed out, or an element which is slow to be created)
+		const queueId = command.layerId ?? ''
+		const previousCommand = this._layerQueues.get(queueId) ?? Promise.resolve()
+		const thisCommand = previousCommand.then(async () => this._executeCommand(cwc))
+		this._layerQueues.set(queueId, thisCommand)
+
+		await thisCommand
+
+		if (this._layerQueues.get(queueId) === thisCommand) this._layerQueues.delete(queueId)
+	}
+
+	/** Execute a command. Any errors are reported, this will never reject */
+	private async _executeCommand(cwc: VizMSECommandWithContext): Promise<void> {
+		if (this._terminated) return
+
+		this.context.logger.debug(cwc)
+
+		try {
+			if (!this._vizmseManager) throw new Error(`Not initialized yet`)
+
+			await sendCommandToManager(this._vizmseManager, cwc.command)
+		} catch (e) {
+			if (this._terminated) return
+
+			const error = e as Error
+			let errorString = error?.message ? error.message : `${error}`
+			if (error?.stack) {
+				errorString += '\n' + error.stack
+			}
+			if (e instanceof HTTPClientError || e instanceof HTTPServerError) {
+				errorString +=
+					`\n\nPath: ${e.path}` +
+					'\n\n' +
+					(e.body ?? '[No request body present]') +
+					`\n\nStatus: ${e.status}` +
+					`\nResponse:\n ${e.response}`
+			}
+			this.context.commandError(new Error(errorString), cwc)
+		}
+	}
+
+	/** Forget about the state of the device, so that everything on the timeline is sent again */
+	private _resetState(): void {
+		this._elementPreparer.clear()
+		this.context.resetState()
+	}
+
+	private async _activate(payload: ActivatePayload | undefined): Promise<ActionExecutionResult> {
+		if (!payload?.activeRundownPlaylistId) {
 			return {
 				result: ActionExecutionResultCode.Error,
 				response: t('Invalid payload'),
@@ -238,289 +227,92 @@ export class VizMSEDevice extends DeviceWithState<VizMSEState, VizMSEDeviceTypes
 			}
 		}
 
-		const activeRundownPlaylistId = payload.activeRundownPlaylist
-		const previousPlaylistId = this._vizmseManager?.activeRundownPlaylistId
+		const activeRundownPlaylistId = payload.activeRundownPlaylistId
+		const previousPlaylistId = this._vizmseManager.activeRundownPlaylistId
+
+		// Note: the engines must be cleared before the state is reset, otherwise this would clear what gets sent again
+		if (
+			payload.clearAll &&
+			activeRundownPlaylistId !== previousPlaylistId &&
+			this._initOptions?.clearAllCommands?.length
+		) {
+			await this._clearEngines('makeReady')
+		}
 
 		await this._vizmseManager.activate(activeRundownPlaylistId)
 
-		if (!payload.clearAll) {
-			return {
-				result: ActionExecutionResultCode.Ok,
-			}
-		}
-
-		this.clearStates()
-
-		if (this._initOptions && activeRundownPlaylistId !== previousPlaylistId) {
-			if (this._initOptions.clearAllCommands && this._initOptions.clearAllCommands.length) {
-				await this._vizmseManager.clearEngines({
-					type: VizMSECommandType.CLEAR_ALL_ENGINES,
-					time: this.getCurrentTime(),
-					timelineObjId: 'makeReady',
-					channels: 'all',
-					commands: this._initOptions.clearAllCommands,
-				})
-			}
-		}
+		if (payload.clearAll) this._resetState()
 
 		return {
 			result: ActionExecutionResultCode.Ok,
 		}
 	}
-	public async purgeRundown(clearAll: boolean): Promise<void> {
+	private async _purgeRundown(clearAll: boolean): Promise<void> {
 		await this._vizmseManager?.purgeRundown(clearAll)
 	}
-	public async clearEngines(): Promise<void> {
+	private async _clearEngines(timelineObjId: string): Promise<void> {
 		await this._vizmseManager?.clearEngines({
 			type: VizMSECommandType.CLEAR_ALL_ENGINES,
-			time: this.getCurrentTime(),
-			timelineObjId: 'clearAllEnginesAction',
+			time: this.context.getCurrentTime(),
+			timelineObjId,
 			channels: 'all',
 			commands: this._initOptions?.clearAllCommands || [],
 		})
 	}
-	public async resetViz(payload: VizResetPayload): Promise<void> {
-		await this.purgeRundown(true) // note - this might not be 100% necessary
-		await this.clearEngines()
+	private async _resetViz(payload: VizResetPayload | undefined): Promise<void> {
+		await this._purgeRundown(true) // note - this might not be 100% necessary
+		await this._clearEngines('clearAllEnginesAction')
 		await this._vizmseManager?.activate(payload?.activeRundownPlaylistId)
 
 		// lastly make sure we reset so timeline state is sent again
-		this.clearStates()
-		this.emit('resetResolver')
+		this._resetState()
+	}
+	private async _standDown(): Promise<void> {
+		if (!this._initOptions?.dontDeactivateOnStandDown) {
+			await this._vizmseManager?.deactivate()
+		} else {
+			this._vizmseManager?.standDownActiveRundown() // because we still want to stop monitoring expectedPlayoutItems
+		}
 	}
 
 	readonly actions: VizMSEActionMethods = {
 		[VizMSEActions.PurgeRundown]: async () => {
-			await this.purgeRundown(true)
+			await this._purgeRundown(true)
 			return { result: ActionExecutionResultCode.Ok }
 		},
 		[VizMSEActions.Activate]: async (payload) => {
-			return this.activate(payload)
+			return this._activate(payload)
 		},
 		[VizMSEActions.StandDown]: async () => {
-			return this.executeStandDown()
+			await this._standDown()
+			return { result: ActionExecutionResultCode.Ok }
 		},
 		[VizMSEActions.ClearAllEngines]: async () => {
-			await this.clearEngines()
+			await this._clearEngines('clearAllEnginesAction')
 			return { result: ActionExecutionResultCode.Ok }
 		},
 		[VizMSEActions.VizReset]: async (payload) => {
-			await this.resetViz(payload)
+			await this._resetViz(payload)
 			return { result: ActionExecutionResultCode.Ok }
 		},
 	}
 
-	get deviceType() {
-		return DeviceType.VIZMSE
-	}
-	get deviceName(): string {
-		return `VizMSE ${this._vizMSE ? this._vizMSE.hostname : 'Uninitialized'}`
-	}
-
-	get queue() {
-		return this._doOnTime.getQueue()
-	}
-
-	get supportsExpectedPlayoutItems(): boolean {
-		return true
-	}
-	public handleExpectedPlayoutItems(expectedPlayoutItems: Array<ExpectedPlayoutItem>): void {
-		this.emitDebug('VIZDEBUG: handleExpectedPlayoutItems called')
+	handleExpectedPlayoutItems(expectedPlayoutItems: ExpectedPlayoutItem[]): void {
+		this.context.logger.debug('VIZDEBUG: handleExpectedPlayoutItems called')
 		if (this._vizmseManager) {
-			this.emitDebug('VIZDEBUG: manager exists')
+			this.context.logger.debug('VIZDEBUG: manager exists')
 			this._vizmseManager.setExpectedPlayoutItems(expectedPlayoutItems)
 		}
 	}
 
-	public getCurrentState(): VizMSEState | undefined {
-		return (this.getState() || { state: undefined }).state
-	}
-	public connectionChanged(connected?: boolean) {
+	connectionChanged(connected?: boolean): void {
 		if (connected === true || connected === false) this._vizMSEConnected = connected
 		if (connected === false) {
-			this.emit('clearMediaObjects', this.deviceId)
+			this.context.clearMediaObjects(this.context.deviceId)
 		}
-		this.emit('connectionChanged', this.getStatus())
-	}
-	/**
-	 * Takes a timeline state and returns a VizMSE State that will work with the state lib.
-	 * @param timelineState The timeline state to generate from.
-	 */
-	convertStateToVizMSE(timelineState: DeviceTimelineState<TSRTimelineContent>, mappings: Mappings): VizMSEState {
-		const state: VizMSEState = {
-			time: timelineState.time,
-			layer: {},
-		}
-
-		timelineState.objects.forEach((tlObj) => {
-			let foundMapping = mappings[tlObj.layer] as Mapping<SomeMappingVizMSE> | undefined
-
-			let isLookahead = false
-			if (!foundMapping && tlObj.isLookahead && tlObj.lookaheadForLayer) {
-				foundMapping = mappings[tlObj.lookaheadForLayer] as Mapping<SomeMappingVizMSE>
-				isLookahead = true
-			}
-			if (foundMapping && foundMapping.device === DeviceType.VIZMSE && foundMapping.deviceId === this.deviceId) {
-				if (tlObj.content) {
-					const content = tlObj.content as TimelineContentVIZMSEAny
-
-					switch (content.type) {
-						case TimelineContentTypeVizMSE.LOAD_ALL_ELEMENTS:
-							state.layer[tlObj.layer] = literal<VizMSEStateLayerLoadAllElements>({
-								timelineObjId: tlObj.id,
-								contentType: TimelineContentTypeVizMSE.LOAD_ALL_ELEMENTS,
-							})
-							break
-						case TimelineContentTypeVizMSE.CLEAR_ALL_ELEMENTS: {
-							// Special case: clear all graphics:
-							const showId = this._vizmseManager?.resolveShowNameToId(content.showName)
-							if (!showId) {
-								this.emit(
-									'warning',
-									`convertStateToVizMSE: Unable to find Show Id for Clear-All template and Show Name "${content.showName}"`
-								)
-								break
-							}
-							state.isClearAll = {
-								timelineObjId: tlObj.id,
-								showId,
-								channelsToSendCommands: content.channelsToSendCommands,
-							}
-							break
-						}
-						case TimelineContentTypeVizMSE.CONTINUE:
-							state.layer[tlObj.layer] = literal<VizMSEStateLayerContinue>({
-								timelineObjId: tlObj.id,
-								contentType: TimelineContentTypeVizMSE.CONTINUE,
-								direction: content.direction,
-								reference: content.reference,
-							})
-							break
-						case TimelineContentTypeVizMSE.INITIALIZE_SHOWS:
-							state.layer[tlObj.layer] = literal<VizMSEStateLayerInitializeShows>({
-								timelineObjId: tlObj.id,
-								contentType: TimelineContentTypeVizMSE.INITIALIZE_SHOWS,
-								showIds: _.compact(
-									content.showNames.map((showName) => this._vizmseManager?.resolveShowNameToId(showName))
-								),
-							})
-							break
-						case TimelineContentTypeVizMSE.CLEANUP_SHOWS:
-							state.layer[tlObj.layer] = literal<VizMSEStateLayerCleanupShows>({
-								timelineObjId: tlObj.id,
-								contentType: TimelineContentTypeVizMSE.CLEANUP_SHOWS,
-								showIds: _.compact(
-									content.showNames.map((showName) => this._vizmseManager?.resolveShowNameToId(showName))
-								),
-							})
-							break
-						case TimelineContentTypeVizMSE.CONCEPT:
-							state.layer[tlObj.layer] = literal<VizMSEStateLayerConcept>({
-								timelineObjId: tlObj.id,
-								contentType: TimelineContentTypeVizMSE.CONCEPT,
-								concept: content.concept,
-							})
-							break
-						default: {
-							const stateLayer = this._contentToStateLayer(tlObj.id, content)
-							if (stateLayer) {
-								if (isLookahead) stateLayer.lookahead = true
-
-								state.layer[tlObj.layer] = stateLayer
-							}
-							break
-						}
-					}
-				}
-			}
-		})
-
-		if (state.isClearAll) {
-			// clear rest of state:
-			state.layer = {}
-		}
-
-		// Fix references:
-		_.each(state.layer, (layer) => {
-			if (layer.contentType === TimelineContentTypeVizMSE.CONTINUE) {
-				const otherLayer = state.layer[layer.reference]
-				if (otherLayer) {
-					if (
-						otherLayer.contentType === TimelineContentTypeVizMSE.ELEMENT_INTERNAL ||
-						otherLayer.contentType === TimelineContentTypeVizMSE.ELEMENT_PILOT
-					) {
-						layer.referenceContent = otherLayer
-					} else {
-						// it's not possible to reference that kind of object
-						this.emit(
-							'warning',
-							`object "${layer.timelineObjId}" of contentType="${layer.contentType}", cannot reference object "${otherLayer.timelineObjId}" on layer "${layer.reference}" of contentType="${otherLayer.contentType}" `
-						)
-					}
-				}
-			}
-		})
-
-		return state
+		this.context.connectionChanged(this.getStatus())
 	}
 
-	private _contentToStateLayer(
-		timelineObjId: string,
-		content: TimelineContentVIZMSEElementInternal | TimelineContentVIZMSEElementPilot
-	): VizMSEStateLayer | undefined {
-		if (content.type === TimelineContentTypeVizMSE.ELEMENT_INTERNAL) {
-			const showId = this._vizmseManager?.resolveShowNameToId(content.showName)
-			if (!showId) {
-				this.emit(
-					'warning',
-					`_contentToStateLayer: Unable to find Show Id for template "${content.templateName}" and Show Name "${content.showName}"`
-				)
-				return undefined
-			}
-			const o: VizMSEStateLayerInternal = {
-				timelineObjId: timelineObjId,
-				contentType: TimelineContentTypeVizMSE.ELEMENT_INTERNAL,
-				continueStep: content.continueStep,
-				cue: content.cue,
-				outTransition: content.outTransition,
-
-				templateName: content.templateName,
-				templateData: content.templateData,
-				channelName: content.channelName,
-				delayTakeAfterOutTransition: content.delayTakeAfterOutTransition,
-				showId,
-			}
-			return o
-		} else if (content.type === TimelineContentTypeVizMSE.ELEMENT_PILOT) {
-			const o: VizMSEStateLayerPilot = {
-				timelineObjId: timelineObjId,
-				contentType: TimelineContentTypeVizMSE.ELEMENT_PILOT,
-				continueStep: content.continueStep,
-				cue: content.cue,
-				outTransition: content.outTransition,
-
-				templateVcpId: content.templateVcpId,
-				channelName: content.channelName,
-				delayTakeAfterOutTransition: content.delayTakeAfterOutTransition,
-			}
-			return o
-		}
-		return undefined
-	}
-
-	async executeStandDown(): Promise<ActionExecutionResult> {
-		if (this._vizmseManager) {
-			if (!this._initOptions || !this._initOptions.dontDeactivateOnStandDown) {
-				await this._vizmseManager.deactivate()
-			} else {
-				this._vizmseManager.standDownActiveRundown() // because we still want to stop monitoring expectedPlayoutItems
-			}
-		}
-
-		return {
-			result: ActionExecutionResultCode.Ok,
-		}
-	}
 	getStatus(): DeviceStatusInput {
 		let statusCode = StatusCode.GOOD
 		const statusDetails: DeviceStatusDetail[] = []
@@ -562,429 +354,45 @@ export class VizMSEDevice extends DeviceWithState<VizMSEState, VizMSEDeviceTypes
 			statusDetails,
 		}
 	}
-	/**
-	 * Compares the new timeline-state with the old one, and generates commands to account for the difference
-	 */
-	private _diffStates(oldState: VizMSEState, newState: VizMSEState, time: number): Array<VizMSECommand> {
-		const highPrioCommands: VizMSECommand[] = []
-		const lowPrioCommands: VizMSECommand[] = []
+}
 
-		const addCommand = (command: VizMSECommand, lowPriority?: boolean) => {
-			;(lowPriority ? lowPrioCommands : highPrioCommands).push(command)
-		}
-
-		/** The time of when to run "preparation" commands */
-		let prepareTime = Math.min(
-			time,
-			Math.max(
-				time - IDEAL_PREPARE_TIME,
-				oldState.time + PREPARE_TIME_WAIT // earliset possible prepareTime
-			)
-		)
-		if (prepareTime < this.getCurrentTime()) {
-			// Only to not emit an unnessesary slowCommand event
-			prepareTime = this.getCurrentTime()
-		}
-		if (time < prepareTime) {
-			prepareTime = time - 10
-		}
-
-		_.each(newState.layer, (newLayer: VizMSEStateLayer, layerId: string) => {
-			const oldLayer: VizMSEStateLayer | undefined = oldState.layer[layerId]
-
-			if (newLayer.contentType === TimelineContentTypeVizMSE.LOAD_ALL_ELEMENTS) {
-				if (!oldLayer || !_.isEqual(newLayer, oldLayer)) {
-					addCommand(
-						literal<VizMSECommandLoadAllElements>({
-							timelineObjId: newLayer.timelineObjId,
-							fromLookahead: newLayer.lookahead,
-							layerId: layerId,
-
-							type: VizMSECommandType.LOAD_ALL_ELEMENTS,
-							time: time,
-						}),
-						newLayer.lookahead
-					)
-				}
-			} else if (newLayer.contentType === TimelineContentTypeVizMSE.CONTINUE) {
-				if ((!oldLayer || !_.isEqual(newLayer, oldLayer)) && newLayer.referenceContent) {
-					const props: Omit<VizMSECommandElementBase, 'time' | 'type'> = {
-						timelineObjId: newLayer.timelineObjId,
-						fromLookahead: newLayer.lookahead,
-						layerId: layerId,
-
-						content: VizMSEManager.getPlayoutItemContentFromLayer(newLayer.referenceContent),
-					}
-					if ((newLayer.direction || 1) === 1) {
-						addCommand(
-							literal<VizMSECommandContinue>({
-								...props,
-								type: VizMSECommandType.CONTINUE_ELEMENT,
-								time: time,
-							}),
-							newLayer.lookahead
-						)
-					} else {
-						addCommand(
-							literal<VizMSECommandContinueReverse>({
-								...props,
-								type: VizMSECommandType.CONTINUE_ELEMENT_REVERSE,
-								time: time,
-							}),
-							newLayer.lookahead
-						)
-					}
-				}
-			} else if (newLayer.contentType === TimelineContentTypeVizMSE.INITIALIZE_SHOWS) {
-				if (!oldLayer || !_.isEqual(newLayer, oldLayer)) {
-					addCommand(
-						literal<VizMSECommandInitializeShows>({
-							type: VizMSECommandType.INITIALIZE_SHOWS,
-							timelineObjId: newLayer.timelineObjId,
-							showIds: newLayer.showIds,
-							time: time,
-						}),
-						newLayer.lookahead
-					)
-				}
-			} else if (newLayer.contentType === TimelineContentTypeVizMSE.CLEANUP_SHOWS) {
-				if (!oldLayer || !_.isEqual(newLayer, oldLayer)) {
-					const command: VizMSECommandCleanupShows = literal<VizMSECommandCleanupShows>({
-						type: VizMSECommandType.CLEANUP_SHOWS,
-						timelineObjId: newLayer.timelineObjId,
-						showIds: newLayer.showIds,
-						time: time,
-					})
-					addCommand(command, newLayer.lookahead)
-				}
-			} else if (newLayer.contentType === TimelineContentTypeVizMSE.CONCEPT) {
-				if (!oldLayer || !_.isEqual(newLayer, oldLayer)) {
-					addCommand(
-						literal<VizMSECommandSetConcept>({
-							concept: newLayer.concept,
-							type: VizMSECommandType.SET_CONCEPT,
-							time: time,
-							timelineObjId: newLayer.timelineObjId,
-						})
-					)
-				}
-			} else {
-				const props: Omit<VizMSECommandElementBase, 'time' | 'type'> = {
-					timelineObjId: newLayer.timelineObjId,
-					fromLookahead: newLayer.lookahead,
-					layerId: layerId,
-
-					content: VizMSEManager.getPlayoutItemContentFromLayer(newLayer),
-				}
-				if (
-					!oldLayer ||
-					!_.isEqual(
-						_.omit(newLayer, ['continueStep', 'timelineObjId', 'outTransition']),
-						_.omit(oldLayer, ['continueStep', 'timelineObjId', 'outTransition'])
-					)
-				) {
-					if (
-						newLayer.contentType === TimelineContentTypeVizMSE.ELEMENT_INTERNAL ||
-						newLayer.contentType === TimelineContentTypeVizMSE.ELEMENT_PILOT
-					) {
-						// Maybe prepare the element first:
-						addCommand(
-							literal<VizMSECommandPrepare>({
-								...props,
-								type: VizMSECommandType.PREPARE_ELEMENT,
-								time: prepareTime,
-							}),
-							newLayer.lookahead
-						)
-
-						if (newLayer.cue) {
-							// Cue the element
-							addCommand(
-								literal<VizMSECommandCue>({
-									...props,
-									type: VizMSECommandType.CUE_ELEMENT,
-									time: time,
-								}),
-								newLayer.lookahead
-							)
-						} else {
-							// Start playing element
-							addCommand(
-								literal<VizMSECommandTake>({
-									...props,
-									type: VizMSECommandType.TAKE_ELEMENT,
-									time: time,
-								}),
-								newLayer.lookahead
-							)
-						}
-					}
-				} else if (
-					(oldLayer.contentType === TimelineContentTypeVizMSE.ELEMENT_INTERNAL ||
-						oldLayer.contentType === TimelineContentTypeVizMSE.ELEMENT_PILOT) &&
-					(newLayer.continueStep || 0) > (oldLayer.continueStep || 0)
-				) {
-					// An increase in continueStep should result in triggering a continue:
-					addCommand(
-						literal<VizMSECommandContinue>({
-							...props,
-							type: VizMSECommandType.CONTINUE_ELEMENT,
-							time: time,
-						}),
-						newLayer.lookahead
-					)
-				} else if (
-					(oldLayer.contentType === TimelineContentTypeVizMSE.ELEMENT_INTERNAL ||
-						oldLayer.contentType === TimelineContentTypeVizMSE.ELEMENT_PILOT) &&
-					(newLayer.continueStep || 0) < (oldLayer.continueStep || 0)
-				) {
-					// A decrease in continueStep should result in triggering a continue:
-					addCommand(
-						literal<VizMSECommandContinueReverse>({
-							...props,
-							type: VizMSECommandType.CONTINUE_ELEMENT_REVERSE,
-							time: time,
-						}),
-						newLayer.lookahead
-					)
-				}
-			}
-		})
-
-		_.each(oldState.layer, (oldLayer: VizMSEStateLayer, layerId: string) => {
-			const newLayer = newState.layer[layerId]
-			if (!newLayer) {
-				if (
-					oldLayer.contentType === TimelineContentTypeVizMSE.ELEMENT_INTERNAL ||
-					oldLayer.contentType === TimelineContentTypeVizMSE.ELEMENT_PILOT
-				) {
-					// Stopped playing
-					addCommand(
-						literal<VizMSECommandTakeOut>({
-							type: VizMSECommandType.TAKEOUT_ELEMENT,
-							time: time,
-							timelineObjId: oldLayer.timelineObjId,
-							fromLookahead: oldLayer.lookahead,
-							layerId: layerId,
-							transition: oldLayer && oldLayer.outTransition,
-							content: VizMSEManager.getPlayoutItemContentFromLayer(oldLayer),
-						}),
-						oldLayer.lookahead
-					)
-				} else if (oldLayer.contentType === TimelineContentTypeVizMSE.INITIALIZE_SHOWS) {
-					addCommand(
-						literal<VizMSECommandInitializeShows>({
-							type: VizMSECommandType.INITIALIZE_SHOWS,
-							timelineObjId: oldLayer.timelineObjId,
-							showIds: [],
-							time: time,
-						}),
-						oldLayer.lookahead
-					)
-				}
-			}
-		})
-
-		if (newState.isClearAll && !oldState.isClearAll) {
-			// Special: clear all graphics
-
-			const clearingCommands: VizMSECommand[] = []
-
-			const templateName = this._initOptions && this._initOptions.clearAllTemplateName
-			if (!templateName) {
-				this.emit('warning', `vizMSE: initOptions.clearAllTemplateName is not set!`)
-			} else {
-				// Start playing special element:
-				clearingCommands.push(
-					literal<VizMSECommandClearAllElements>({
-						timelineObjId: newState.isClearAll.timelineObjId,
-						time: time,
-						type: VizMSECommandType.CLEAR_ALL_ELEMENTS,
-						templateName: templateName,
-						showId: newState.isClearAll.showId,
-					})
-				)
-			}
-			if (
-				newState.isClearAll.channelsToSendCommands &&
-				this._initOptions &&
-				this._initOptions.clearAllCommands &&
-				this._initOptions.clearAllCommands.length
-			) {
-				// Send special commands to the engines:
-				clearingCommands.push(
-					literal<VizMSECommandClearAllEngines>({
-						timelineObjId: newState.isClearAll.timelineObjId,
-						time: time,
-						type: VizMSECommandType.CLEAR_ALL_ENGINES,
-						channels: newState.isClearAll.channelsToSendCommands,
-						commands: this._initOptions.clearAllCommands,
-					})
-				)
-			}
-			return clearingCommands
-		}
-		const sortCommands = (commands: VizMSECommand[]): VizMSECommand[] => {
-			// Sort the commands so that take out:s are run first
-			return commands.sort((a, b) => {
-				if (a.type === VizMSECommandType.TAKEOUT_ELEMENT && b.type !== VizMSECommandType.TAKEOUT_ELEMENT) return -1
-				if (a.type !== VizMSECommandType.TAKEOUT_ELEMENT && b.type === VizMSECommandType.TAKEOUT_ELEMENT) return 1
-				return 0
-			})
-		}
-		sortCommands(highPrioCommands)
-		sortCommands(lowPrioCommands)
-
-		const concatCommands = sortCommands(highPrioCommands.concat(lowPrioCommands))
-
-		let highestDelay = 0
-		concatCommands.forEach((command) => {
-			if (command.type === VizMSECommandType.TAKEOUT_ELEMENT) {
-				if (command.transition && command.transition.delay) {
-					if (command.transition.delay > highestDelay) {
-						highestDelay = command.transition.delay
-					}
-				}
-			}
-		})
-
-		if (highestDelay > 0) {
-			concatCommands.forEach((command, index) => {
-				if (
-					command.type === VizMSECommandType.TAKE_ELEMENT &&
-					command.layerId &&
-					(newState.layer[command.layerId].contentType === TimelineContentTypeVizMSE.ELEMENT_INTERNAL ||
-						!!newState.layer[command.layerId].delayTakeAfterOutTransition)
-				) {
-					;(concatCommands[index] as VizMSECommandTake).transition = {
-						type: VIZMSETransitionType.DELAY,
-						delay: highestDelay + 20,
-					}
-				}
-			})
-		}
-
-		if (concatCommands.length) {
-			this.emitDebug(`VIZMSE: COMMANDS: ${JSON.stringify(sortCommands(concatCommands))}`)
-		}
-
-		return sortCommands(concatCommands)
+function wrapCommand(command: VizMSECommand): VizMSECommandWithContext {
+	return {
+		command,
+		context: `${command.type}_${command.timelineObjId}`,
+		timelineObjId: command.timelineObjId,
+		queueId: command.layerId,
 	}
-	private async _doCommand(command: VizMSECommand, context: string, timlineObjId: string): Promise<void> {
-		const time = this.getCurrentTime()
-		return this._commandReceiver(time, command, context, timlineObjId)
-	}
-	/**
-	 * Add commands to queue, to be executed at the right time
-	 */
-	private _addToQueue(commandsToAchieveState: Array<VizMSECommand>) {
-		_.each(commandsToAchieveState, (cmd: VizMSECommand) => {
-			this._doOnTime.queue(
-				cmd.time,
-				cmd.layerId,
-				async (c: { cmd: VizMSECommand }) => {
-					return this._doCommand(c.cmd, c.cmd.type + '_' + c.cmd.timelineObjId, c.cmd.timelineObjId)
-				},
-				{ cmd: cmd }
-			)
+}
 
-			this._doOnTimeBurst.queue(
-				cmd.time,
-				undefined,
-				async (c: { cmd: VizMSECommand }) => {
-					if (c.cmd.type === VizMSECommandType.TAKE_ELEMENT && !c.cmd.fromLookahead) {
-						if (this._vizmseManager && c.cmd.layerId) {
-							this._vizmseManager.clearAllWaitWithLayer(c.cmd.layerId)
-						}
-					}
-					return Promise.resolve()
-				},
-				{ cmd: cmd }
-			)
-		})
-	}
-	/**
-	 * Sends commands to the VizMSE server
-	 * @param time deprecated
-	 * @param cmd Command to execute
-	 */
-	public async _defaultCommandReceiver(
-		_time: number,
-		cmd: VizMSECommand,
-		context: string,
-		timelineObjId: string
-	): Promise<any> {
-		const cwc: CommandWithContext<any, any> = {
-			context: context,
-			timelineObjId: timelineObjId,
-			command: cmd,
-		}
-		this.emitDebug(cwc)
-
-		try {
-			if (!this._vizmseManager) {
-				throw new Error(`Not initialized yet`)
-			}
-			switch (cmd.type) {
-				case VizMSECommandType.PREPARE_ELEMENT:
-					await this._vizmseManager.prepareElement(cmd)
-					break
-				case VizMSECommandType.CUE_ELEMENT:
-					await this._vizmseManager.cueElement(cmd)
-					break
-				case VizMSECommandType.TAKE_ELEMENT:
-					await this._vizmseManager.takeElement(cmd)
-					break
-				case VizMSECommandType.TAKEOUT_ELEMENT:
-					await this._vizmseManager.takeoutElement(cmd)
-					break
-				case VizMSECommandType.CONTINUE_ELEMENT:
-					await this._vizmseManager.continueElement(cmd)
-					break
-				case VizMSECommandType.CONTINUE_ELEMENT_REVERSE:
-					await this._vizmseManager.continueElementReverse(cmd)
-					break
-				case VizMSECommandType.LOAD_ALL_ELEMENTS:
-					await this._vizmseManager.loadAllElements(cmd)
-					break
-				case VizMSECommandType.CLEAR_ALL_ELEMENTS:
-					await this._vizmseManager.clearAll(cmd)
-					break
-				case VizMSECommandType.CLEAR_ALL_ENGINES:
-					await this._vizmseManager.clearEngines(cmd)
-					break
-				case VizMSECommandType.SET_CONCEPT:
-					await this._vizmseManager.setConcept(cmd)
-					break
-				case VizMSECommandType.INITIALIZE_SHOWS:
-					await this._vizmseManager.initializeShows(cmd)
-					break
-				case VizMSECommandType.CLEANUP_SHOWS:
-					await this._vizmseManager.cleanupShows(cmd)
-					break
-				default:
-					// @ts-ignore never
-					throw new Error(`Unsupported command type "${cmd.type}"`)
-			}
-		} catch (e) {
-			const error = e as Error
-			let errorString = error && error.message ? error.message : error.toString()
-			if (error?.stack) {
-				errorString += '\n' + error.stack
-			}
-			if (e instanceof HTTPClientError || e instanceof HTTPServerError) {
-				errorString +=
-					`\n\nPath: ${e.path}` +
-					'\n\n' +
-					(e.body ?? '[No request body present]') +
-					`\n\nStatus: ${e.status}` +
-					`\nResponse:\n ${e.response}`
-			}
-			this.emit('commandError', new Error(errorString), cwc)
-		}
-	}
-	public ignoreWaitsInTests() {
-		if (!this._vizmseManager) throw new Error('_vizmseManager not set')
-		this._vizmseManager.ignoreAllWaits = true
+async function sendCommandToManager(manager: VizMSEManager, command: VizMSECommand): Promise<void> {
+	switch (command.type) {
+		case VizMSECommandType.PREPARE_ELEMENT:
+			return manager.prepareElement(command)
+		case VizMSECommandType.CUE_ELEMENT:
+			return manager.cueElement(command)
+		case VizMSECommandType.TAKE_ELEMENT:
+			return manager.takeElement(command)
+		case VizMSECommandType.TAKEOUT_ELEMENT:
+			return manager.takeoutElement(command)
+		case VizMSECommandType.CONTINUE_ELEMENT:
+			return manager.continueElement(command)
+		case VizMSECommandType.CONTINUE_ELEMENT_REVERSE:
+			return manager.continueElementReverse(command)
+		case VizMSECommandType.LOAD_ALL_ELEMENTS:
+			return manager.loadAllElements(command)
+		case VizMSECommandType.CLEAR_ALL_ELEMENTS:
+			return manager.clearAll(command)
+		case VizMSECommandType.CLEAR_ALL_ENGINES:
+			return manager.clearEngines(command)
+		case VizMSECommandType.SET_CONCEPT:
+			return manager.setConcept(command)
+		case VizMSECommandType.INITIALIZE_SHOWS:
+			return manager.initializeShows(command)
+		case VizMSECommandType.CLEANUP_SHOWS:
+			return manager.cleanupShows(command)
+		default:
+			// @ts-expect-error never
+			throw new Error(`Unsupported command type "${command.type}"`)
 	}
 }

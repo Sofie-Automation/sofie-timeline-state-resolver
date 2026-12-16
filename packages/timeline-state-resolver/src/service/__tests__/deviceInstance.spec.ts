@@ -182,6 +182,27 @@ describe('DeviceInstance', () => {
 		})
 	})
 
+	describe('expected playout items', () => {
+		const items = [{ vcpid: 1, channel: 'FULL1', rundownId: 'rundown0', playlistId: 'playlist0' }]
+
+		test('are ignored when the device does not support them', () => {
+			const dev = getDeviceInstance()
+			expect(dev.getDetails().supportsExpectedPlayoutItems).toBe(false)
+			expect(() => dev.handleExpectedPlayoutItems(items)).not.toThrow()
+		})
+
+		test('are given to a device which supports them', () => {
+			const dev = getDeviceInstance()
+			const handleExpectedPlayoutItems = jest.fn()
+			// @ts-expect-error private
+			dev._device.handleExpectedPlayoutItems = handleExpectedPlayoutItems
+
+			expect(dev.getDetails().supportsExpectedPlayoutItems).toBe(true)
+			dev.handleExpectedPlayoutItems(items)
+			expect(handleExpectedPlayoutItems).toHaveBeenCalledWith(items)
+		})
+	})
+
 	test('getStatus', () => {
 		const dev = getDeviceInstance()
 		const status = dev.getStatus()
