@@ -250,6 +250,7 @@ export class ConnectionManager extends EventEmitter<ConnectionManagerEvents> {
 			// set up event handlers
 			await this._setupDeviceListeners(id, container)
 
+			container.on('error', (context, e) => this.emit('error', context, e))
 			container.onChildClose = () => {
 				this.emit('error', 'Connection ' + id + ' closed')
 				this._connections.delete(id)
