@@ -42,7 +42,7 @@ export class OgrafApi {
 		const fullUrl = baseUrl + url0
 
 		options = options ?? {}
-		options.timeout = 3000
+		options.timeout = { request: 3000 }
 		options.throwHttpErrors = false
 
 		const headers = options.headers ?? {}
