@@ -1,3 +1,5 @@
+import type { LookupFunction } from 'node:net'
+
 import CacheableLookup from 'cacheable-lookup'
 import got, { OptionsOfTextResponseBody, RequestError } from 'got'
 import { HttpProxyAgent, HttpsProxyAgent } from 'hpagent'
@@ -244,9 +246,10 @@ export class HTTPSendDevice implements Device<HttpSendDeviceTypes, HttpSendDevic
 		const httpReq = got[command.content.type]
 		try {
 			const options: OptionsOfTextResponseBody = {
-				// The types of got 11 are for an older cacheable-lookup, but got only uses the compatible `lookup` method
-				dnsCache: this.cacheable as unknown as OptionsOfTextResponseBody['dnsCache'],
-				retry: 0,
+				// The types of `lookup` are slightly too narrow to match, but are compatible
+				dnsCache: this.cacheable as { lookup: LookupFunction },
+				retry: { limit: 0 },
+				strictContentLength: false, // Otherwise truncated responses are not reported as ECONNRESET, which is retried below
 				headers: command.content.headers,
 			}
 

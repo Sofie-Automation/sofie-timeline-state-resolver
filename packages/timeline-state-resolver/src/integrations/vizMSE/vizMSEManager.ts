@@ -1063,7 +1063,7 @@ export class VizMSEManager extends EventEmitter {
 	private async _pingEngine(engine: Engine): Promise<EngineStatus> {
 		return new Promise((resolve) => {
 			const url = `http://${engine.host}:${this.engineRestPort}/#/status`
-			got.get(url, { timeout: 2000 })
+			got.get(url, { timeout: { request: 2000 } })
 				.then((response) => {
 					const alive = response !== undefined && response?.statusCode < 400
 					if (!alive) {

@@ -1,6 +1,6 @@
 import { EventEmitter } from 'events'
 
-import got, { GotRequestFunction } from 'got'
+import got, { GotRequestFunction, RequestError } from 'got'
 import * as _ from 'underscore'
 import WebSocket from 'ws'
 
@@ -612,7 +612,7 @@ export class Pharos extends EventEmitter<PharosEvents> {
 					}
 				})
 				.catch((error) => {
-					if (error instanceof got.RequestError) {
+					if (error instanceof RequestError) {
 						// There is a weird case where Pharos replies with a body that doesn't match the content-length.
 						// Which causes node.js http.request to throw an error:
 						// RequestError: Parse Error: Expected HTTP/, RTSP/ or ICE/
