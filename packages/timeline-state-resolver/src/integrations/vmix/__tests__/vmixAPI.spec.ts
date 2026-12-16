@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { VMixConnection } from '../connection.js'
 import { setupVmixMock } from './vmixMock.js'
 
-vi.mock('net', () => jest.requireActual('../../../__mocks__/net.js'))
+vi.mock('net')
 
 const orgSetTimeout = setTimeout
 

@@ -24,7 +24,7 @@ const MOCK_CONNECT = vi.fn()
 const MOCK_CLOSE = vi.fn()
 
 vi.mock('../triCasterConnection', () => ({
-	TriCasterConnection: vi.fn().mockImplementation(() => {
+	TriCasterConnection: vi.fn().mockImplementation(function () {
 		return new TriCasterConnectionMock()
 	}),
 }))

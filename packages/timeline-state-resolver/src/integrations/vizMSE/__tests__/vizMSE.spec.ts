@@ -15,9 +15,8 @@ import {
 import _ from 'underscore'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 
-import * as net from '../../../__mocks__/net.js'
-import * as vConnection from '../../../__mocks__/v-connection.js'
-import { MOCK_SHOWS } from '../../../__mocks__/v-connection.js'
+import * as vConnection from '../../../__mocks__/@tv2media/v-connection.js'
+import { MOCK_SHOWS } from '../../../__mocks__/@tv2media/v-connection.js'
 import { addConnections, awaitNextRemoval, getMockCall } from '../../../__tests__/lib.js'
 import { MockTime } from '../../../__tests__/mockTime.js'
 import { Conductor } from '../../../conductor.js'
@@ -31,7 +30,7 @@ type VRundownMocked = vConnection.VRundownMocked
 
 async function setupDevice() {
 	let device: ThreadedClass<VizMSEDevice> = undefined as any
-	const commandReceiver0 = vi.fn<Promise<any>, Parameters<typeof device._defaultCommandReceiver>>(async (...args) => {
+	const commandReceiver0 = vi.fn<VizMSEDevice['_defaultCommandReceiver']>(async (...args) => {
 		return device._defaultCommandReceiver(...args)
 	})
 
@@ -80,10 +79,10 @@ async function setupDevice() {
 
 const mockTime = new MockTime()
 
-describe('vizMSE', () => {
-	vi.mock('@tv2media/v-connection', () => vConnection)
-	vi.mock('net', () => net)
+vi.mock('@tv2media/v-connection')
+vi.mock('net')
 
+describe('vizMSE', () => {
 	// const orgSetTimeout = setTimeout
 
 	beforeEach(() => {

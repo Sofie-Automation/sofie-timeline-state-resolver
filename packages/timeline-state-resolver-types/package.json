@@ -47,10 +47,10 @@
 	"scripts": {
 		"lint": "run -T eslint .",
 		"test": "run unit",
-		"unit": "run -T jest",
-		"unitci": "run -T jest --coverage",
-		"cov": "run -T jest --coverage && run cov-open",
-		"cov-open": "run -T open-cli coverage/lcov-report/index.html",
+		"unit": "run vitest:run --project timeline-state-resolver-types",
+		"watch": "run vitest:watch --project timeline-state-resolver-types",
+		"cov": "run unit --coverage && run cov-open",
+		"cov-open": "run -T open-cli ../coverage/lcov-report/index.html",
 		"validate:dependencies": "yarn npm audit --environment production",
 		"validate:dev-dependencies": "yarn npm audit --environment development"
 	},

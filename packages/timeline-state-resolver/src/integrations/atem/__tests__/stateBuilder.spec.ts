@@ -816,7 +816,7 @@ describe('AtemStateBuilder', () => {
 
 	describe('USK Conflict Detection', () => {
 		test('Detects conflict when both legacy and new USK control are used', async () => {
-			const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation()
+			const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined)
 
 			const myLayerMapping: Mappings = {
 				legacyLayer: {

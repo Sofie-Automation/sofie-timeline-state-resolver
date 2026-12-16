@@ -18,15 +18,17 @@ const SOCKET_EVENTS: Map<string, (...args: any[]) => void> = new Map()
 
 vi.mock('net', () => {
 	return {
-		Socket: vi.fn(() => ({
-			connect: MOCKED_SOCKET_CONNECT,
-			write: MOCKED_SOCKET_WRITE,
-			on: (event: string, listener: (...args: any[]) => void) => {
-				SOCKET_EVENTS.set(event, listener)
-			},
-			close: vi.fn(),
-			destroy: vi.fn(),
-		})),
+		Socket: vi.fn(function () {
+			return {
+				connect: MOCKED_SOCKET_CONNECT,
+				write: MOCKED_SOCKET_WRITE,
+				on: (event: string, listener: (...args: any[]) => void) => {
+					SOCKET_EVENTS.set(event, listener)
+				},
+				close: vi.fn(),
+				destroy: vi.fn(),
+			}
+		}),
 	}
 })
 

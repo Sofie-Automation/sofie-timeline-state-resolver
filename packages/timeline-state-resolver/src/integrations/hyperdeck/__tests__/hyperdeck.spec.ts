@@ -21,8 +21,6 @@ async function waitForConnection(device: HyperdeckDevice) {
 }
 
 describe('Hyperdeck', () => {
-	vi.mock('hyperdeck-connection', () => HyperdeckConnection)
-
 	const mockTime = new MockTime()
 	beforeEach(() => {
 		mockTime.init()

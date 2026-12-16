@@ -13,10 +13,12 @@ const MOCKED_SOCKET_DELETE = vi.fn()
 // The mocks are accessed lazily, as this gets hoisted above the definitions of them
 vi.mock('got', () => {
 	return {
-		get: (...args: any[]) => MOCKED_SOCKET_GET(...args),
-		post: (...args: any[]) => MOCKED_SOCKET_POST(...args),
-		put: (...args: any[]) => MOCKED_SOCKET_PUT(...args),
-		delete: (...args: any[]) => MOCKED_SOCKET_DELETE(...args),
+		default: {
+			get: (...args: any[]) => MOCKED_SOCKET_GET(...args),
+			post: (...args: any[]) => MOCKED_SOCKET_POST(...args),
+			put: (...args: any[]) => MOCKED_SOCKET_PUT(...args),
+			delete: (...args: any[]) => MOCKED_SOCKET_DELETE(...args),
+		},
 	}
 })
 

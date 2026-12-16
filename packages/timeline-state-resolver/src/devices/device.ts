@@ -132,9 +132,9 @@ export abstract class Device<
 
 		this._reportAllCommands = !!deviceOptions.reportAllCommands
 
-		if (process.env.JEST_WORKER_ID !== undefined) {
-			// running in Jest test environment.
-			// Because Jest does a lot of funky stuff with the timing, we have to pull the time directly.
+		if (process.env.VITEST !== undefined) {
+			// running in Vitest test environment.
+			// Because Vitest does a lot of funky stuff with the timing, we have to pull the time directly.
 			this.useDirectTime = true
 
 			// Hack around the function mangling done by threadedClass

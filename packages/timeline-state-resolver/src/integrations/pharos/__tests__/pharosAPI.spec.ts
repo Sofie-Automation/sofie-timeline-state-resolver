@@ -236,9 +236,6 @@ async function wait(time = 1) {
 	})
 }
 describe('PharosAPI', () => {
-	vi.mock('ws', () => WebSocket)
-	vi.mock('got', () => got)
-
 	const requestReturnsOK = true
 	async function handleRequest(url: string, _options?: OptionsOfTextResponseBody) {
 		return new Promise<Pick<Response, 'statusCode' | 'body'>>((resolve) => {

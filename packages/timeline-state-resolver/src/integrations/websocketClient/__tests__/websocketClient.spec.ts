@@ -59,7 +59,7 @@ describe('WebSocketClientDevice', () => {
 		MockWebSocketConnection.prototype.connect.mockResolvedValue()
 		MockWebSocketConnection.prototype.disconnect.mockResolvedValue()
 		MockWebSocketConnection.prototype.connected.mockReturnValue(true)
-		MockWebSocketConnection.prototype.sendWebSocketMessage.mockImplementation()
+		MockWebSocketConnection.prototype.sendWebSocketMessage.mockImplementation(() => undefined)
 
 		// Initialize device
 		await device.init(options)

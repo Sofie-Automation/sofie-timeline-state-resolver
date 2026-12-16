@@ -2,6 +2,9 @@ import { expect, vi } from 'vitest'
 
 import { waitTime } from './lib.js'
 
+/** Not affected by vi.useFakeTimers() */
+const realSetImmediate = setImmediate
+
 export class MockTime {
 	private _now = 10000
 	private _hasBeeninit = false
@@ -24,8 +27,7 @@ export class MockTime {
 	init = () => {
 		this._hasBeeninit = true
 		this._now = 10000
-		// p-queue uses queueMicrotask to start the next task, that must not wait for the mocked time to advance
-		vi.useFakeTimers({ now: this._now, doNotFake: ['queueMicrotask'] })
+		vi.useFakeTimers({ now: this._now })
 	}
 	reset = () => {
 		vi.useRealTimers()
@@ -69,7 +71,7 @@ export class MockTime {
 	}
 	tick = async () => {
 		return new Promise((resolve) => {
-			jest.requireActual('timers').setImmediate(resolve)
+			realSetImmediate(resolve)
 		})
 	}
 }

@@ -53,7 +53,7 @@ describe('CasparCG', () => {
 			multiThreadedResolver: false,
 			getCurrentTime: mockTime.getCurrentTime,
 		})
-		await myConductor.init() // we cannot do an await, because setTimeout will never call without jest moving on.
+		await myConductor.init() // we cannot do an await, because setTimeout will never call without vitest moving on.
 		await addConnections(myConductor.connectionManager, {
 			myCCG: {
 				type: DeviceType.CASPARCG,
@@ -133,7 +133,7 @@ describe('CasparCG', () => {
 			multiThreadedResolver: false,
 			getCurrentTime: mockTime.getCurrentTime,
 		})
-		await myConductor.init() // we cannot do an await, because setTimeout will never call without jest moving on.
+		await myConductor.init() // we cannot do an await, because setTimeout will never call without vitest moving on.
 		await addConnections(myConductor.connectionManager, {
 			myCCG: {
 				type: DeviceType.CASPARCG,
@@ -202,7 +202,7 @@ describe('CasparCG', () => {
 			multiThreadedResolver: false,
 			getCurrentTime: mockTime.getCurrentTime,
 		})
-		await myConductor.init() // we cannot do an await, because setTimeout will never call without jest moving on.
+		await myConductor.init() // we cannot do an await, because setTimeout will never call without vitest moving on.
 		await addConnections(myConductor.connectionManager, {
 			myCCG: {
 				type: DeviceType.CASPARCG,
@@ -1402,7 +1402,7 @@ describe('CasparCG', () => {
 			multiThreadedResolver: false,
 			getCurrentTime: mockTime.getCurrentTime,
 		})
-		await myConductor.init() // we cannot do an await, because setTimeout will never call without jest moving on.
+		await myConductor.init() // we cannot do an await, because setTimeout will never call without vitest moving on.
 		await addConnections(myConductor.connectionManager, {
 			myCCG: {
 				type: DeviceType.CASPARCG,
@@ -1748,7 +1748,7 @@ describe('CasparCG', () => {
 			multiThreadedResolver: false,
 			getCurrentTime: mockTime.getCurrentTime,
 		})
-		await myConductor.init() // we cannot do an await, because setTimeout will never call without jest moving on.
+		await myConductor.init() // we cannot do an await, because setTimeout will never call without vitest moving on.
 		await addConnections(myConductor.connectionManager, {
 			myCCG: {
 				type: DeviceType.CASPARCG,
@@ -1846,7 +1846,7 @@ describe('CasparCG', () => {
 			multiThreadedResolver: false,
 			getCurrentTime: mockTime.getCurrentTime,
 		})
-		await myConductor.init() // we cannot do an await, because setTimeout will never call without jest moving on.
+		await myConductor.init() // we cannot do an await, because setTimeout will never call without vitest moving on.
 		await addConnections(myConductor.connectionManager, {
 			myCCG: {
 				type: DeviceType.CASPARCG,

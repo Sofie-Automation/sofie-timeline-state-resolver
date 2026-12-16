@@ -14,7 +14,6 @@ async function wait(time = 1) {
 }
 
 describe('SisyfosAPI', () => {
-	vi.mock('osc', () => OSC)
 	beforeEach(() => {
 		vi.useFakeTimers()
 	})

@@ -1,4 +1,3 @@
-/* eslint-disable vitest/expect-expect */
 import { DeviceTimelineState, DeviceTimelineStateObject } from 'timeline-state-resolver-api'
 import { DeviceType, StatusCode, TimelineContentAbstractAny, TSRTimelineContent } from 'timeline-state-resolver-types'
 import { beforeEach, describe, expect, test } from 'vitest'

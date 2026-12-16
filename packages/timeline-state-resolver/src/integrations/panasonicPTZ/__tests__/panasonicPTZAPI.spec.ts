@@ -102,8 +102,6 @@ function mockReply(mockDevice: MockDevice, urlString: string) {
 	}
 }
 describe('PanasonicAPI', () => {
-	vi.mock('got', () => got)
-
 	const mockDevice: MockDevice = {
 		powerMode: 'p1',
 		preset: 0,
@@ -219,7 +217,7 @@ describe('PanasonicAPI', () => {
 		// return error:
 		mockDevice.returnError = 'E1'
 
-		await expect(async () => await panasonicPTZ.executeCommand(new PresetPlaybackControl(42))).rejects.toThrow(
+		await expect(panasonicPTZ.executeCommand(new PresetPlaybackControl(42))).rejects.toThrow(
 			'Device returned an error: E1'
 		)
 

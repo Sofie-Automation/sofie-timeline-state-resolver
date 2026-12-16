@@ -6,9 +6,7 @@ import { Socket as SocketMock } from '../../../__mocks__/node_dgram.js'
 import { literal } from '../../../lib.js'
 import { UdpSendDevice, UdpSendDeviceState } from '../index.js'
 
-vi.mock('node:dgram', () => {
-	return jest.requireActual('../../../__mocks__/node_dgram.js')
-})
+vi.mock('node:dgram', async () => import('../../../__mocks__/node_dgram.js'))
 
 async function sleep(duration: number) {
 	return new Promise((resolve) => {

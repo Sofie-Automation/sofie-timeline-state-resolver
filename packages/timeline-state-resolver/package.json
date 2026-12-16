@@ -50,13 +50,11 @@
 	"scripts": {
 		"unlink:all": "yarn unlink atem-connection & yarn unlink atem-state & yarn unlink casparcg-connection & yarn unlink casparcg-state & yarn unlink superfly-timeline",
 		"lint": "run -T eslint .",
-		"unit": "run -T jest --forceExit",
-		"unitci": "run -T jest --forceExit --coverage",
+		"unit": "run vitest:run --project timeline-state-resolver",
+		"watch": "run vitest:watch --project timeline-state-resolver",
 		"test": "run unit",
-		"test:integration": "run -T jest --config=jest-integration.config.js",
-		"watch": "run -T jest --watch",
-		"cov": "run -T jest --coverage && run cov-open",
-		"cov-open": "run -T open-cli coverage/lcov-report/index.html",
+		"cov": "run unit --coverage && run cov-open",
+		"cov-open": "run -T open-cli ../coverage/lcov-report/index.html",
 		"validate:dependencies": "yarn npm audit --environment production",
 		"validate:dev-dependencies": "yarn npm audit --environment development",
 		"generate-schema-types": "run schema:deref && run schema:types",
@@ -124,7 +122,6 @@
 	},
 	"devDependencies": {
 		"@types/simple-oauth2": "^5.0.8",
-		"jest-mock-extended": "^4.0.2",
 		"timeline-state-resolver-tools": "10.0.0"
 	}
 }

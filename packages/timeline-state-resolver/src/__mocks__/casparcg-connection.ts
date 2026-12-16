@@ -37,7 +37,7 @@ export class BasicCasparCGAPI extends EventEmitter {
 	}
 
 	async executeCommand(command: AMCPCommand): Promise<SendResult<any>> {
-		mockDo.apply(this, command)
+		mockDo.call(this, command)
 
 		if (command.command === Commands.Info) {
 			return Promise.resolve({

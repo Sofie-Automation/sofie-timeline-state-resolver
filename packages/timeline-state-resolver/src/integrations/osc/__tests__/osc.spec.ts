@@ -19,7 +19,7 @@ const SOCKET_EVENTS: Map<string, (...args: any[]) => void> = new Map()
 
 vi.mock('osc', () => {
 	return {
-		UDPPort: vi.fn().mockImplementation(() => {
+		UDPPort: vi.fn().mockImplementation(function () {
 			return {
 				open: MOCKED_SOCKET_CONNECT,
 				send: MOCKED_SOCKET_WRITE,
