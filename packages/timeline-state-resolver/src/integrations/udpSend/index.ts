@@ -1,24 +1,25 @@
-import type {
-	Device,
-	CommandWithContext,
-	DeviceContextAPI,
-	DeviceTimelineState,
-	DeviceTimelineStateObject,
-} from 'timeline-state-resolver-api'
 import {
 	ActionExecutionResult,
 	ActionExecutionResultCode,
 	DeviceStatusInput,
 	StatusCode,
 	TSRTimelineContent,
-	UdpSendCommandContent,
-	UdpSendOptions,
 	UdpSendActionMethods,
-	UdpSendDeviceTypes,
 	UdpSendActions,
+	UdpSendCommandContent,
+	UdpSendDeviceTypes,
+	UdpSendOptions,
 } from 'timeline-state-resolver-types'
-import { t } from '../../lib.js'
 import _ from 'underscore'
+import type {
+	CommandWithContext,
+	Device,
+	DeviceContextAPI,
+	DeviceTimelineState,
+	DeviceTimelineStateObject,
+} from 'timeline-state-resolver-api'
+
+import { t } from '../../lib.js'
 import { UdpConnection } from './udpConnection.js'
 
 export type UdpSendDeviceState = Record<string, DeviceTimelineStateObject<TSRTimelineContent>>
@@ -127,7 +128,9 @@ export class UdpSendDevice implements Device<UdpSendDeviceTypes, UdpSendDeviceSt
 			}
 		}
 		// removed
-		for (const [layerKey, oldLayer] of Object.entries<DeviceTimelineStateObject<TSRTimelineContent>>(oldState ?? {})) {
+		for (const [layerKey, oldLayer] of Object.entries<DeviceTimelineStateObject<TSRTimelineContent>>(
+			oldState ?? {}
+		)) {
 			const newLayer = newState[layerKey]
 			if (!newLayer) {
 				// removed!

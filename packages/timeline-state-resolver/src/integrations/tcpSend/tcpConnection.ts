@@ -1,6 +1,7 @@
-import { EventEmitter } from 'node:events'
-import { TcpSendOptions } from 'timeline-state-resolver-types'
 import { Socket } from 'net'
+import { EventEmitter } from 'node:events'
+
+import { TcpSendOptions } from 'timeline-state-resolver-types'
 
 const TIMEOUT = 3000 // ms
 const RETRY_TIMEOUT_FIRST = 500 // ms

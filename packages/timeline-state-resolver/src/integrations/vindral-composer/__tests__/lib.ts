@@ -4,6 +4,7 @@ import {
 	MappingVindralComposerType,
 	SomeMappingVindralComposer,
 } from 'timeline-state-resolver-types'
+
 import { VindralComposerDeviceState } from '../stateBuilder.js'
 
 export const EMPTY_STATE: Omit<VindralComposerDeviceState, 'stateTime'> = {

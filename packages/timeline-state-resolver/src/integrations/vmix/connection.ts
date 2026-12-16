@@ -1,6 +1,8 @@
-import { EventEmitter } from 'node:events'
 import { Socket } from 'net'
+import { EventEmitter } from 'node:events'
+
 import { MappingVmixAudioBus, VMixCommand } from 'timeline-state-resolver-types'
+
 import { VMixStateCommand } from './vMixCommands.js'
 import { Response, VMixResponseStreamReader } from './vMixResponseStreamReader.js'
 
@@ -537,7 +539,11 @@ export class VMixCommandSender {
 	}
 
 	public async setImage(input: string | number, value: string, fieldName: string): Promise<any> {
-		return this.sendCommandFunction(`SetImage`, { input, value: encodeURIComponent(value), selectedName: fieldName })
+		return this.sendCommandFunction(`SetImage`, {
+			input,
+			value: encodeURIComponent(value),
+			selectedName: fieldName,
+		})
 	}
 
 	private async sendCommandFunction(func: string, args: SentCommandArgs) {

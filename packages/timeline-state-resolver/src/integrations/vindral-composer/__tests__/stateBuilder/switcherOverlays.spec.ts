@@ -5,8 +5,9 @@ import {
 	SomeMappingVindralComposer,
 	TimelineContentTypeVindralComposer,
 } from 'timeline-state-resolver-types'
-import { buildVindralState } from '../../stateBuilder.js'
+
 import { makeDeviceTimelineStateObject } from '../../../../__mocks__/objects.js'
+import { buildVindralState } from '../../stateBuilder.js'
 import { MAPPINGS } from '../lib.js'
 
 describe('stateBuilder — switcher overlays', () => {
@@ -72,7 +73,11 @@ describe('stateBuilder — switcher overlays', () => {
 			ovLayer: {
 				device: DeviceType.VINDRAL_COMPOSER,
 				deviceId: 'vc0',
-				options: { mappingType: MappingVindralComposerType.SwitcherOverlay, switcherName: 'MySwitcher', overlay: 3 },
+				options: {
+					mappingType: MappingVindralComposerType.SwitcherOverlay,
+					switcherName: 'MySwitcher',
+					overlay: 3,
+				},
 			},
 		}
 		const result = buildVindralState(

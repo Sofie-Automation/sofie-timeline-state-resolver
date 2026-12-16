@@ -1,8 +1,9 @@
-import { startTrace, endTrace, cloneDeep } from '../lib.js'
-import type { FinishedTrace, BaseDeviceAPI, CommandWithContext, DeviceTimelineState } from 'timeline-state-resolver-api'
 import { Mappings, TSRTimelineContent } from 'timeline-state-resolver-types'
-import { Measurement, StateChangeReport } from './measure.js'
+import type { BaseDeviceAPI, CommandWithContext, DeviceTimelineState, FinishedTrace } from 'timeline-state-resolver-api'
+
+import { cloneDeep, endTrace, startTrace } from '../lib.js'
 import { CommandExecutor } from './commandExecutor.js'
+import { Measurement, StateChangeReport } from './measure.js'
 import { StateTracker } from './stateTracker.js'
 
 interface StateChange<DeviceState, Command extends CommandWithContext<any, any>, AddressState> {
@@ -220,7 +221,12 @@ export class StateHandler<
 
 		try {
 			const trace = startTrace('device:diffDeviceStates', { deviceId: this.context.deviceId })
-			nextState.commands = this.device.diffStates(oldState, newState, nextState.mappings, this.context.getCurrentTime())
+			nextState.commands = this.device.diffStates(
+				oldState,
+				newState,
+				nextState.mappings,
+				this.context.getCurrentTime()
+			)
 			nextState.preliminary = Math.max(0, ...nextState.commands.map((c) => c.preliminary ?? 0))
 			this.context.emitTimeTrace(endTrace(trace))
 		} catch (e) {

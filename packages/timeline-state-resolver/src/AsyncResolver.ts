@@ -1,15 +1,17 @@
+import { EventEmitter } from 'node:events'
+
 import {
-	TimelineObject,
 	ResolvedTimeline,
 	ResolvedTimelineObject,
-	ResolverCache,
-	resolveTimeline,
 	ResolveError,
 	ResolveOptions,
+	ResolverCache,
+	resolveTimeline,
+	TimelineObject,
 } from 'superfly-timeline'
-import { TimelineTriggerTimeResult } from './conductor.js'
 import { TSRTimeline, TSRTimelineContent, TSRTimelineObj } from 'timeline-state-resolver-types'
-import { EventEmitter } from 'node:events'
+
+import { TimelineTriggerTimeResult } from './conductor.js'
 
 export type AsyncResolverEvents = {
 	error: [string]
@@ -112,8 +114,8 @@ export class AsyncResolver extends EventEmitter<AsyncResolverEvents> {
 		}
 
 		// Then, resolve the timeline to be able to set "now" inside groups, relative to parents:
-		let dontIterateAgain = false
-		let wouldLikeToIterateAgain = false
+		let dontIterateAgain: boolean
+		let wouldLikeToIterateAgain: boolean
 
 		let resolvedTimeline: ResolvedTimeline
 		const fixObjects = (objs: TSRTimelineObj<TSRTimelineContent>[], parentObject?: TimelineObject) => {
@@ -152,7 +154,9 @@ export class AsyncResolver extends EventEmitter<AsyncResolverEvents> {
 			})
 
 			fixObjects(
-				Object.values<ResolvedTimelineObject>(resolvedTimeline.objects) as any[] as TSRTimelineObj<TSRTimelineContent>[]
+				Object.values<ResolvedTimelineObject>(
+					resolvedTimeline.objects
+				) as any[] as TSRTimelineObj<TSRTimelineContent>[]
 			)
 			if (!wouldLikeToIterateAgain && dontIterateAgain) break
 		}

@@ -1,6 +1,7 @@
 import type { Mappings } from 'timeline-state-resolver-types'
-import type { SofieChefState, SofieChefCommandWithContext } from './index.js'
+
 import { ReceiveWSMessageType } from './api.js'
+import type { SofieChefCommandWithContext, SofieChefState } from './index.js'
 
 export function diffStates(
 	oldSofieChefState: SofieChefState | undefined,

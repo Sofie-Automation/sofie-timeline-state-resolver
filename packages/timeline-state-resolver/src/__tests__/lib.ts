@@ -1,8 +1,9 @@
 import type { DeviceOptionsAny } from 'timeline-state-resolver-types'
+
 import { ConnectionManager } from '../service/ConnectionManager.js'
 import { MockTime } from './mockTime.js'
-import type { DeviceOptionsVizMSEInternal } from '../integrations/vizMSE/index.js'
 import type { DeviceOptionsCasparCGInternal } from '../integrations/casparCG/index.js'
+import type { DeviceOptionsVizMSEInternal } from '../integrations/vizMSE/index.js'
 
 export type DeviceOptionsAnyInternal = DeviceOptionsAny | DeviceOptionsVizMSEInternal | DeviceOptionsCasparCGInternal
 

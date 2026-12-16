@@ -1,10 +1,11 @@
 /* eslint-disable jest/expect-expect */
-import { TSRTimelineContent, TimelineContentAbstractAny, DeviceType, StatusCode } from 'timeline-state-resolver-types'
-import { AbstractCommandWithContext, AbstractDevice, AbstractDeviceState } from '../index.js'
-import { MockTime } from '../../../__tests__/mockTime.js'
-import { makeDeviceTimelineStateObject } from '../../../__mocks__/objects.js'
-import { getDeviceContext } from '../../__tests__/testlib.js'
 import { DeviceTimelineState, DeviceTimelineStateObject } from 'timeline-state-resolver-api'
+import { DeviceType, StatusCode, TimelineContentAbstractAny, TSRTimelineContent } from 'timeline-state-resolver-types'
+
+import { getDeviceContext } from '../../__tests__/testlib.js'
+import { makeDeviceTimelineStateObject } from '../../../__mocks__/objects.js'
+import { MockTime } from '../../../__tests__/mockTime.js'
+import { AbstractCommandWithContext, AbstractDevice, AbstractDeviceState } from '../index.js'
 
 async function getInitialisedDevice() {
 	const dev = new AbstractDevice(getDeviceContext())
@@ -35,7 +36,7 @@ describe('Abstract device', () => {
 		}
 		const resultState = device.convertTimelineStateToDeviceState(testState)
 		expect(resultState).toBeTruthy()
-		expect(resultState).toEqual({} as AbstractDeviceState)
+		expect(resultState).toEqual({})
 	})
 
 	describe('diffState', () => {

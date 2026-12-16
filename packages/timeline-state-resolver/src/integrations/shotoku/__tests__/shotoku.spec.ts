@@ -1,14 +1,15 @@
 /* eslint-disable jest/expect-expect */
+import { DeviceTimelineState } from 'timeline-state-resolver-api'
 import {
 	DeviceType,
 	TimelineContentShotoku,
 	TimelineContentTypeShotoku,
 	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
-import { ShotokuCommandWithContext, ShotokuDevice, ShotokuDeviceState } from '../index.js'
+
 import { getDeviceContext } from '../../__tests__/testlib.js'
 import { ShotokuCommandType } from '../connection.js'
-import { DeviceTimelineState } from 'timeline-state-resolver-api'
+import { ShotokuCommandWithContext, ShotokuDevice, ShotokuDeviceState } from '../index.js'
 
 const MOCKED_SOCKET_CONNECT = jest.fn((_: any, _2: any, cb: any) => cb())
 const MOCKED_SOCKET_WRITE = jest.fn()
@@ -250,18 +251,16 @@ describe('Shotoku Device', () => {
 		test('send a command', async () => {
 			const dev = await getInitialisedDevice()
 
-			dev
-				.sendCommand({
-					command: {
-						type: ShotokuCommandType.Cut,
-						shot: 1,
-					},
-					context: '',
-					timelineObjId: '',
-				})
-				.catch((e) => {
-					throw e
-				})
+			dev.sendCommand({
+				command: {
+					type: ShotokuCommandType.Cut,
+					shot: 1,
+				},
+				context: '',
+				timelineObjId: '',
+			}).catch((e) => {
+				throw e
+			})
 
 			expect(MOCKED_SOCKET_WRITE).toHaveBeenCalledTimes(1)
 			expect(MOCKED_SOCKET_WRITE).toHaveBeenCalledWith(
@@ -273,28 +272,26 @@ describe('Shotoku Device', () => {
 			jest.useFakeTimers({ now: 10000 })
 			const dev = await getInitialisedDevice()
 
-			dev
-				.sendCommand({
-					command: {
-						shots: [
-							{
-								type: ShotokuCommandType.Cut,
-								offset: 0,
-								shot: 1,
-							},
-							{
-								type: ShotokuCommandType.Cut,
-								offset: 100,
-								shot: 2,
-							},
-						],
-					},
-					context: '',
-					timelineObjId: '',
-				})
-				.catch((e) => {
-					throw e
-				})
+			dev.sendCommand({
+				command: {
+					shots: [
+						{
+							type: ShotokuCommandType.Cut,
+							offset: 0,
+							shot: 1,
+						},
+						{
+							type: ShotokuCommandType.Cut,
+							offset: 100,
+							shot: 2,
+						},
+					],
+				},
+				context: '',
+				timelineObjId: '',
+			}).catch((e) => {
+				throw e
+			})
 
 			jest.advanceTimersByTime(1)
 

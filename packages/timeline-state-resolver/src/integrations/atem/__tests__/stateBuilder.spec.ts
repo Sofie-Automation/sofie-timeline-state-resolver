@@ -1,4 +1,7 @@
 import * as AtemConnection from 'atem-connection'
+import { SuperSourceArtOption } from 'atem-connection/dist/enums'
+import { Defaults } from 'atem-state'
+import { DeviceTimelineStateObject } from 'timeline-state-resolver-api'
 import {
 	AtemTransitionStyle,
 	DeviceType,
@@ -16,23 +19,21 @@ import {
 	MappingAtemType,
 	Mappings,
 	MediaSourceType,
-	TSRTimelineContent,
-	TimelineContentAtemAUX,
 	TimelineContentAtemAudioChannel,
 	TimelineContentAtemAudioRouting,
+	TimelineContentAtemAUX,
 	TimelineContentAtemColorGenerator,
 	TimelineContentAtemDSK,
 	TimelineContentAtemMediaPlayer,
 	TimelineContentAtemSsrc,
 	TimelineContentAtemSsrcProps,
 	TimelineContentTypeAtem,
+	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
+
 import { makeDeviceTimelineStateObject } from '../../../__mocks__/objects.js'
-import { AtemStateBuilder, InternalAtemConnectionState } from '../stateBuilder.js'
-import { SuperSourceArtOption } from 'atem-connection/dist/enums'
 import { cloneDeep } from '../../../lib.js'
-import { Defaults } from 'atem-state'
-import { DeviceTimelineStateObject } from 'timeline-state-resolver-api'
+import { AtemStateBuilder, InternalAtemConnectionState } from '../stateBuilder.js'
 
 describe('AtemStateBuilder', () => {
 	describe('MixEffect', () => {

@@ -1,5 +1,5 @@
 import * as AtemConnection from 'atem-connection'
-import { compareAtemCommands, createDevice, expectIncludesAtemCommandName, extractAllCommands } from './util.js'
+import { AtemState } from 'atem-state'
 import {
 	AtemTransitionStyle,
 	DeviceType,
@@ -9,8 +9,9 @@ import {
 	MappingAtemType,
 	Mappings,
 } from 'timeline-state-resolver-types'
-import { AtemState } from 'atem-state'
+
 import { createDiffOptions } from '../diffState.js'
+import { compareAtemCommands, createDevice, expectIncludesAtemCommandName, extractAllCommands } from './util.js'
 
 const diffStatesSpy = jest.spyOn(AtemState, 'diffStates')
 

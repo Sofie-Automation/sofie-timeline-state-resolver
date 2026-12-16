@@ -1,6 +1,6 @@
 import { EventEmitter } from 'events'
 
-import { TransportStatus, Commands, VideoFormat, SlotStatus } from 'hyperdeck-connection'
+import { Commands, SlotStatus, TransportStatus, VideoFormat } from 'hyperdeck-connection'
 
 const setTimeoutOrg = setTimeout
 
@@ -56,13 +56,7 @@ export class Hyperdeck extends EventEmitter {
 
 		if (!this._connected) return Promise.resolve()
 
-		return new Promise((resolve, reject) => {
-			try {
-				return resolve()
-			} catch (e) {
-				return reject(e as Error)
-			}
-		})
+		return Promise.resolve()
 	}
 
 	async sendCommand(command: Commands.AbstractCommand<any>): Promise<any> {

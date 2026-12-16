@@ -1,12 +1,13 @@
 // mock CasparCG
-import {
-	Commands as orgCommands,
-	AMCPCommand as orgAMCPCommand,
-	SendResult,
-	Enum as orgEnum,
-} from 'casparcg-connection'
-import { ResponseTypes } from 'casparcg-connection'
 import { EventEmitter } from 'events'
+
+import {
+	AMCPCommand as orgAMCPCommand,
+	Commands as orgCommands,
+	Enum as orgEnum,
+	ResponseTypes,
+	SendResult,
+} from 'casparcg-connection'
 
 const mockDo = jest.fn()
 

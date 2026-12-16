@@ -1,4 +1,5 @@
 import { FocusDirection, FocusMode, PanTiltDirection, PresetOperation, ZoomDirection } from '../../enums.js'
+import { FocusDirectCommand } from '../visca/focusDirectCommand.js'
 import {
 	FocusCommand,
 	FocusModeCommand,
@@ -9,7 +10,6 @@ import {
 	ZoomCommand,
 	ZoomDirectCommand,
 } from '../visca/index.js'
-import { FocusDirectCommand } from '../visca/focusDirectCommand.js'
 import { PanTiltDriveAbsoluteCommand } from '../visca/panTiltDriveAbsoluteCommand.js'
 
 describe('Visca Commands', () => {

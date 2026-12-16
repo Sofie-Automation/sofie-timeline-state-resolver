@@ -23,9 +23,8 @@
 	"scripts": {
 		"start": "tsx src/index.ts",
 		"inspect": "node --inspect dist/index.js",
-		"validate:dependencies": "yarn npm audit --environment production && run license-validate",
+		"validate:dependencies": "yarn npm audit --environment production",
 		"validate:dev-dependencies": "yarn npm audit --environment development",
-		"license-validate": "run -T sofie-licensecheck",
 		"test": "echo \"Note: no test specified for quick-tsr\" && exit 0"
 	},
 	"engines": {

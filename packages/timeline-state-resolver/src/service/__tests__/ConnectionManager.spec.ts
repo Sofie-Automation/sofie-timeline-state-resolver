@@ -1,4 +1,5 @@
 import { DeviceType, OSCDeviceType } from 'timeline-state-resolver-types'
+
 import { ConstructedMockDevices, MockDeviceInstanceWrapper } from '../../__tests__/mockDeviceInstanceWrapper.js'
 import { ConnectionManager } from '../ConnectionManager.js'
 import { DevicesRegistry } from '../devicesRegistry.js'

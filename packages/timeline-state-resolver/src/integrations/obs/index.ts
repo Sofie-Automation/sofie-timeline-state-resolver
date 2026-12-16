@@ -1,19 +1,20 @@
+import { OBSRequestTypes } from 'obs-websocket-js'
 import {
-	DeviceStatusInput,
 	DeviceStatusDetail,
+	DeviceStatusInput,
 	Mappings,
-	ObsOptions,
 	ObsDeviceTypes,
+	ObsOptions,
+	OBSStatusCode,
 	StatusCode,
 	TSRTimelineContent,
-	OBSStatusCode,
 } from 'timeline-state-resolver-types'
-import type { Device, CommandWithContext, DeviceContextAPI, DeviceTimelineState } from 'timeline-state-resolver-api'
-import { OBSDeviceState, convertStateToOBS, getDefaultState } from './state.js'
-import { OBSRequestTypes } from 'obs-websocket-js'
-import { diffStates } from './diff.js'
+import type { CommandWithContext, Device, DeviceContextAPI, DeviceTimelineState } from 'timeline-state-resolver-api'
+
 import { OBSConnection, OBSConnectionEvents } from './connection.js'
+import { diffStates } from './diff.js'
 import { createOBSStatusDetail } from './messages.js'
+import { convertStateToOBS, getDefaultState, OBSDeviceState } from './state.js'
 
 export type OBSCommandWithContext = OBSCommandWithContextTyped<keyof OBSRequestTypes>
 export type OBSCommandWithContextTyped<Type extends keyof OBSRequestTypes> = CommandWithContext<

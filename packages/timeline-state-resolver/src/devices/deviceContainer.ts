@@ -1,7 +1,8 @@
 import { ThreadedClass, threadedClass, ThreadedClassConfig, ThreadedClassManager } from 'threadedclass'
-import { Device } from './device.js'
 import { DeviceOptionsBase, DeviceType } from 'timeline-state-resolver-types'
+
 import { BaseRemoteDeviceIntegration, DeviceContainerEvents } from '../service/remoteDeviceInstance.js'
+import { Device } from './device.js'
 
 export { DeviceContainerEvents }
 

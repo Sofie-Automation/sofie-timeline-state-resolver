@@ -1,4 +1,5 @@
 import { EventEmitter } from 'node:events'
+
 import { OgrafApi } from './ografApi.js'
 
 /** A helper that pings an ograf server to checks connectivity */

@@ -1,5 +1,6 @@
-import * as osc from 'osc'
 import { EventEmitter } from 'events'
+
+import * as osc from 'osc'
 import { MultiOSCDeviceType, MultiOscOptions } from 'timeline-state-resolver-types'
 
 export type OSCConnectionOptions = MultiOscOptions['connections'][any] & {

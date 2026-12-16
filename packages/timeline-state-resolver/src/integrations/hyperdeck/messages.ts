@@ -1,7 +1,7 @@
 import {
-	HyperdeckStatusDetail,
 	HyperdeckStatusCode,
 	HyperdeckStatusContextMap,
+	HyperdeckStatusDetail,
 	HyperdeckStatusMessages,
 	interpolateTemplateString,
 } from 'timeline-state-resolver-types'

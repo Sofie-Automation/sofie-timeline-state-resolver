@@ -49,7 +49,7 @@ Check the main [timeline-state-resolver](/packages/timeline-state-resolver) pack
 If you are using a TSR plugin in your own project, you can easily extend the TSR types to include your own device by adding a file into your project like `tsr-extend.d.ts`:
 
 ```ts
-import type { FakeDeviceType, TimelineContentFakeAny, DeviceOptionsFake } from './test-types.js'
+import type { DeviceOptionsFake, FakeDeviceType, TimelineContentFakeAny } from './test-types.js'
 
 declare module 'timeline-state-resolver-types' {
 	interface TimelineContentMap {
@@ -66,14 +66,14 @@ Augmenting `DeviceOptionsMap` ensures that `DeviceOptionsAny` (the union of all 
 
 ## Development
 
-When creating features that span the timeline-state-resolver and timeline-state-resolver-types packages - such as when creating a PR for supporting a new device - you will need to link the two packages together. To do that, after checking out a branch run:
+When creating features that span the timeline-state-resolver and timeline-state-resolver-types packages - such as when creating a PR for supporting a new device - the packages are linked together by yarn workspaces. After checking out a branch run:
 
 ```
 yarn
-yarn lerna link
+yarn build
 ```
 
-This will link the types package to the main library so that you can use your new type definitions during development.
+The main library will then use the types package from this repository, so that you can use your new type definitions during development.
 
 Note, that your IDE may not pick up your new type definitions until you build the types package.
 

@@ -1,6 +1,7 @@
 import { DeviceType, TimelineContentTypeVindralComposer } from 'timeline-state-resolver-types'
-import { buildVindralState } from '../../stateBuilder.js'
+
 import { makeDeviceTimelineStateObject } from '../../../../__mocks__/objects.js'
+import { buildVindralState } from '../../stateBuilder.js'
 import { MAPPINGS } from '../lib.js'
 
 describe('stateBuilder — switchers', () => {

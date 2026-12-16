@@ -1,9 +1,9 @@
 import {
-	PharosStatusDetail,
+	interpolateTemplateString,
 	PharosStatusCode,
 	PharosStatusContextMap,
+	PharosStatusDetail,
 	PharosStatusMessages,
-	interpolateTemplateString,
 } from 'timeline-state-resolver-types'
 
 /**

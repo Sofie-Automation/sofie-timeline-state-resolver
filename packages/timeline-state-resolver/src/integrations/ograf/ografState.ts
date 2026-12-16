@@ -1,21 +1,22 @@
+import { DeviceTimelineState } from 'timeline-state-resolver-api'
 import {
 	DeviceType,
 	Mapping,
 	MappingOgrafType,
-	TimelineContentTypeOgraf,
-	TimelineContentOGrafGraphic,
-	TimelineContentOGrafRendererCustomAction,
-	TSRTimelineContent,
-	TimelineContentOGrafGraphicStep,
-	TimelineContentOGrafRendererCustomActionCustomAction,
-	TimelineContentOGrafGraphicCustomAction,
 	Mappings,
 	SomeMappingOgraf,
+	TimelineContentOGrafGraphic,
+	TimelineContentOGrafGraphicCustomAction,
+	TimelineContentOGrafGraphicStep,
+	TimelineContentOGrafRendererCustomAction,
+	TimelineContentOGrafRendererCustomActionCustomAction,
+	TimelineContentTypeOgraf,
+	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
+import * as _ from 'underscore'
+
 import { assertNever } from '../../lib.js'
 import { OGrafDeviceCommand } from './types.js'
-import * as _ from 'underscore'
-import { DeviceTimelineState } from 'timeline-state-resolver-api'
 
 export interface OGrafDeviceStateGraphic {
 	timelineObjId: string
@@ -225,11 +226,15 @@ export function diffStates(oldState: OGrafDeviceState | undefined, newState: OGr
 				// Start playing:
 				(!oldGraphic.content.playing ||
 					// Goto step:
-					(newGraphic.content.goToStep !== undefined && newGraphic.content.goToStep !== oldGraphic.content.goToStep))
+					(newGraphic.content.goToStep !== undefined &&
+						newGraphic.content.goToStep !== oldGraphic.content.goToStep))
 			) {
 				let reason = 'N/A'
 				if (!oldGraphic.content.playing) reason = 'Start playing'
-				if (newGraphic.content.goToStep !== undefined && newGraphic.content.goToStep !== oldGraphic.content.goToStep)
+				if (
+					newGraphic.content.goToStep !== undefined &&
+					newGraphic.content.goToStep !== oldGraphic.content.goToStep
+				)
 					reason = `goToStep changed from ${oldGraphic.content.goToStep} to ${newGraphic.content.goToStep}`
 
 				// Play:
@@ -345,7 +350,9 @@ export function diffStates(oldState: OGrafDeviceState | undefined, newState: OGr
 		}
 	}
 
-	for (const [layerId, newGraphicsStepDelta] of Object.entries<OGrafDeviceStateStepDelta>(newState.graphicsStepDelta)) {
+	for (const [layerId, newGraphicsStepDelta] of Object.entries<OGrafDeviceStateStepDelta>(
+		newState.graphicsStepDelta
+	)) {
 		const oldGraphicsStepDelta = oldState?.graphicsStepDelta?.[layerId]
 
 		if (

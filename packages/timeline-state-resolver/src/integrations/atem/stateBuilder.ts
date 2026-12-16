@@ -1,41 +1,42 @@
-import { AtemState, AtemStateUtil, Enums, MacroState, VideoState } from 'atem-connection'
+import { AtemState, AtemStateUtil, MacroState, VideoState } from 'atem-connection'
+import { Defaults, State as DeviceState, Defaults as StateDefault } from 'atem-state'
+import { DeviceTimelineStateObject } from 'timeline-state-resolver-api'
 import {
-	Mapping,
-	SomeMappingAtem,
-	DeviceType,
-	MappingAtemType,
-	TimelineContentTypeAtem,
-	Mappings,
-	TSRTimelineContent,
 	AtemTransitionStyle,
-	TimelineContentAtemME,
-	MappingAtemMixEffect,
-	TimelineContentAtemDSK,
-	TimelineContentAtemSsrcProps,
-	TimelineContentAtemAUX,
-	TimelineContentAtemMediaPlayer,
-	TimelineContentAtemAudioChannel,
-	TimelineContentAtemSsrc,
-	TimelineContentAtemMacroPlayer,
-	MappingAtemMacroPlayer,
+	DeviceType,
+	Mapping,
 	MappingAtemAudioChannel,
-	MappingAtemMediaPlayer,
+	MappingAtemAudioRouting,
 	MappingAtemAuxilliary,
+	MappingAtemColorGenerator,
+	MappingAtemDownStreamKeyer,
+	MappingAtemMacroPlayer,
+	MappingAtemMediaPlayer,
+	MappingAtemMixEffect,
 	MappingAtemSuperSourceBox,
 	MappingAtemSuperSourceProperties,
-	MappingAtemDownStreamKeyer,
-	MappingAtemAudioRouting,
-	TimelineContentAtemAudioRouting,
-	MappingAtemColorGenerator,
-	TimelineContentAtemColorGenerator,
+	MappingAtemType,
 	MappingAtemUpStreamKeyer,
+	Mappings,
+	SomeMappingAtem,
+	TimelineContentAtemAudioChannel,
+	TimelineContentAtemAudioRouting,
+	TimelineContentAtemAUX,
+	TimelineContentAtemColorGenerator,
+	TimelineContentAtemDSK,
+	TimelineContentAtemMacroPlayer,
+	TimelineContentAtemME,
+	TimelineContentAtemMediaPlayer,
+	TimelineContentAtemSsrc,
+	TimelineContentAtemSsrcProps,
 	TimelineContentAtemUSK,
+	TimelineContentTypeAtem,
+	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
-import _ from 'underscore'
-import { Defaults, State as DeviceState, Defaults as StateDefault } from 'atem-state'
-import { assertNever, cloneDeep, deepMerge, literal } from '../../lib.js'
 import { PartialDeep } from 'type-fest'
-import { DeviceTimelineStateObject } from 'timeline-state-resolver-api'
+import _ from 'underscore'
+
+import { assertNever, cloneDeep, deepMerge, literal } from '../../lib.js'
 
 let _legacyUSKWarningIssued = false
 
@@ -67,7 +68,10 @@ export class AtemStateBuilder {
 					case MappingAtemType.MixEffect:
 						if (content.type === TimelineContentTypeAtem.ME) {
 							builder._applyMixEffect(mapping.options, content)
-							builder._setControlValue(builder._getMixEffectAddressesFromTlObject(mapping.options, content), tlObject)
+							builder._setControlValue(
+								builder._getMixEffectAddressesFromTlObject(mapping.options, content),
+								tlObject
+							)
 						}
 						break
 					case MappingAtemType.UpStreamKeyer:
@@ -141,7 +145,9 @@ export class AtemStateBuilder {
 
 	private _isAssignableToNextStyle(transition: AtemTransitionStyle | undefined): boolean {
 		return (
-			transition !== undefined && transition !== AtemTransitionStyle.DUMMY && transition !== AtemTransitionStyle.CUT
+			transition !== undefined &&
+			transition !== AtemTransitionStyle.DUMMY &&
+			transition !== AtemTransitionStyle.CUT
 		)
 	}
 
@@ -165,11 +171,10 @@ export class AtemStateBuilder {
 
 		const objectTransition = content.me.transition
 		if (this._isAssignableToNextStyle(objectTransition)) {
-			stateMixEffect.transitionProperties.nextStyle = objectTransition as number as Enums.TransitionStyle
+			stateMixEffect.transitionProperties.nextStyle = objectTransition as number
 		}
 		if (content.me.transitionSelection && content.me.transitionSelection.length) {
-			stateMixEffect.transitionProperties.nextSelection = content.me
-				.transitionSelection as number[] as Enums.TransitionSelection[]
+			stateMixEffect.transitionProperties.nextSelection = content.me.transitionSelection as number[]
 		}
 
 		const objectKeyers = content.me.upstreamKeyers
@@ -474,7 +479,10 @@ export class AtemStateBuilder {
 		}
 	}
 
-	private _getMixEffectAddressesFromTlObject(mapping: MappingAtemMixEffect, content: TimelineContentAtemME): string[] {
+	private _getMixEffectAddressesFromTlObject(
+		mapping: MappingAtemMixEffect,
+		content: TimelineContentAtemME
+	): string[] {
 		const addresses: string[] = []
 
 		if ('input' in content.me || 'programInput' in content.me) {

@@ -1,7 +1,8 @@
 import _ from 'underscore'
-import { OBSCommandWithContext, OBSCommandWithContextTyped } from './index.js'
-import { OBSDeviceState, OBSScene, OBSSceneItem, OBSInputState } from './state.js'
+
 import { literal } from '../../lib.js'
+import { OBSCommandWithContext, OBSCommandWithContextTyped } from './index.js'
+import { OBSDeviceState, OBSInputState, OBSScene, OBSSceneItem } from './state.js'
 
 export function diffStates(
 	oldState: OBSDeviceState,
@@ -310,7 +311,10 @@ function resolveInputSettings(oldState: OBSDeviceState, newState: OBSDeviceState
 			}
 
 			// changed timing
-			if (source.mediaSettings?.playTime !== oldMedia?.playTime || source.mediaSettings?.seek !== oldMedia?.seek) {
+			if (
+				source.mediaSettings?.playTime !== oldMedia?.playTime ||
+				source.mediaSettings?.seek !== oldMedia?.seek
+			) {
 				if (
 					!source.mediaSettings?.playTime &&
 					source.mediaSettings?.seek &&

@@ -1,7 +1,8 @@
-import { ViscaValueConverter } from '../ViscaValueConverter.js'
 import { FocusMode } from 'timeline-state-resolver-types'
-import * as ConnectionEnums from '../../enums.js'
+
 import { PanTiltPosition } from '../../commands/inquiry/index.js'
+import * as ConnectionEnums from '../../enums.js'
+import { ViscaValueConverter } from '../ViscaValueConverter.js'
 
 describe('ViscaValueConverter', () => {
 	let converter: ViscaValueConverter

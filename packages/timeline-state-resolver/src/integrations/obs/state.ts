@@ -6,8 +6,8 @@ import {
 	Mappings,
 	OBSSceneItemTransform,
 	SomeMappingObs,
-	TSRTimelineContent,
 	TimelineContentTypeOBS,
+	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
 import { JsonObject } from 'type-fest'
 import _ from 'underscore'

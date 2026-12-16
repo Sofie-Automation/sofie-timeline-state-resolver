@@ -1,29 +1,30 @@
 import {
-	HyperdeckOptions,
-	Mappings,
-	TSRTimelineContent,
-	HyperdeckActionMethods,
-	ActionExecutionResult,
-	ActionExecutionResultCode,
-	HyperdeckDeviceTypes,
-	HyperdeckActions,
-	DeviceStatusInput,
-	DeviceStatusDetail,
-	StatusCode,
-	HyperdeckStatusCode,
-} from 'timeline-state-resolver-types'
-import {
+	FilesystemFormat,
 	Hyperdeck,
 	Commands as HyperdeckCommands,
-	TransportStatus,
-	FilesystemFormat,
 	SlotStatus,
+	TransportStatus,
 } from 'hyperdeck-connection'
-import { deferAsync } from '../../lib.js'
-import { HyperdeckCommandWithContext, diffHyperdeckStates } from './diffState.js'
-import { HyperdeckDeviceState, convertTimelineStateToHyperdeckState, getDefaultHyperdeckState } from './stateBuilder.js'
-import { createHyperdeckStatusDetail } from './messages.js'
+import {
+	ActionExecutionResult,
+	ActionExecutionResultCode,
+	DeviceStatusDetail,
+	DeviceStatusInput,
+	HyperdeckActionMethods,
+	HyperdeckActions,
+	HyperdeckDeviceTypes,
+	HyperdeckOptions,
+	HyperdeckStatusCode,
+	Mappings,
+	StatusCode,
+	TSRTimelineContent,
+} from 'timeline-state-resolver-types'
 import type { Device, DeviceContextAPI, DeviceTimelineState } from 'timeline-state-resolver-api'
+
+import { deferAsync } from '../../lib.js'
+import { diffHyperdeckStates, HyperdeckCommandWithContext } from './diffState.js'
+import { createHyperdeckStatusDetail } from './messages.js'
+import { convertTimelineStateToHyperdeckState, getDefaultHyperdeckState, HyperdeckDeviceState } from './stateBuilder.js'
 
 /**
  * This is a wrapper for the Hyperdeck Device. Commands to any and all hyperdeck devices will be sent through here.
@@ -85,14 +86,18 @@ export class HyperdeckDevice implements Device<
 						this._minRecordingTime = initOptions.minRecordingTime
 						if (this._recTimePollTimer) clearTimeout(this._recTimePollTimer)
 					}
-					this._queryRecordingTime().catch((e) => this.context.logger.error('HyperDeck.queryRecordingTime', e))
+					this._queryRecordingTime().catch((e) =>
+						this.context.logger.error('HyperDeck.queryRecordingTime', e)
+					)
 
 					this._suppressEmptySlotWarnings = !!initOptions.suppressEmptySlotWarnings
 
 					const notifyCmd = new HyperdeckCommands.NotifySetCommand()
 					notifyCmd.slot = true
 					notifyCmd.transport = true
-					this._hyperdeck.sendCommand(notifyCmd).catch((e) => this.context.logger.error('HyperDeck.on("connected")', e))
+					this._hyperdeck
+						.sendCommand(notifyCmd)
+						.catch((e) => this.context.logger.error('HyperDeck.on("connected")', e))
 
 					const tsCmd = new HyperdeckCommands.TransportInfoCommand()
 					this._hyperdeck
@@ -114,7 +119,9 @@ export class HyperdeckDevice implements Device<
 		this._hyperdeck.on('notify.slot', (res) => {
 			deferAsync(
 				async () => {
-					await this._queryRecordingTime().catch((e) => this.context.logger.error('HyperDeck.queryRecordingTime', e))
+					await this._queryRecordingTime().catch((e) =>
+						this.context.logger.error('HyperDeck.queryRecordingTime', e)
+					)
 					if (res.status) this._connectionChanged()
 				},
 				(e) => {

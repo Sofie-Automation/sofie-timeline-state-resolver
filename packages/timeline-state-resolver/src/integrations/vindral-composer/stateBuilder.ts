@@ -2,20 +2,23 @@ import {
 	DeviceType,
 	MappingVindralComposerType,
 	TimelineContentTypeVindralComposer,
-	type Mappings,
-	type TSRTimelineContent,
-	type SomeMappingVindralComposer,
-	type MappingVindralComposerSceneLayer,
-	type MappingVindralComposerScriptEngine,
-	type MappingVindralComposerSwitcher,
-	type MappingVindralComposerSwitcherOverlay,
-	type MappingVindralComposerMediaPlayer,
-	type MappingVindralComposerAudioSource,
-	type MappingVindralComposerHtml,
 	VindralComposerPlaybackEndBehaviour,
 } from 'timeline-state-resolver-types'
-import { assertNever, Complete } from '../../lib.js'
 import type { DeviceTimelineState } from 'timeline-state-resolver-api'
+import type {
+	Mappings,
+	MappingVindralComposerAudioSource,
+	MappingVindralComposerHtml,
+	MappingVindralComposerMediaPlayer,
+	MappingVindralComposerSceneLayer,
+	MappingVindralComposerScriptEngine,
+	MappingVindralComposerSwitcher,
+	MappingVindralComposerSwitcherOverlay,
+	SomeMappingVindralComposer,
+	TSRTimelineContent,
+} from 'timeline-state-resolver-types'
+
+import { assertNever, Complete } from '../../lib.js'
 
 type VindralTimelineObject = DeviceTimelineState<TSRTimelineContent>['objects'][number]
 type VindralComposerTimelineContent = Extract<TSRTimelineContent, { deviceType: DeviceType.VINDRAL_COMPOSER }>
@@ -216,7 +219,8 @@ function applySwitcher(
 		selector: options.switcherId ? { target: options.switcherId } : { targetName: options.switcherName },
 		foregroundInputName: content.switcher.foregroundInputName ?? existing?.foregroundInputName,
 		backgroundInputName: content.switcher.backgroundInputName ?? existing?.backgroundInputName,
-		crossfadeTransitionDuration: content.switcher.crossfadeTransitionDuration ?? existing?.crossfadeTransitionDuration,
+		crossfadeTransitionDuration:
+			content.switcher.crossfadeTransitionDuration ?? existing?.crossfadeTransitionDuration,
 		// null explicitly clears the transition (stage without taking); only fall back to
 		// existing when this object doesn't specify a transition at all.
 		transition: content.switcher.transition !== undefined ? content.switcher.transition : existing?.transition,

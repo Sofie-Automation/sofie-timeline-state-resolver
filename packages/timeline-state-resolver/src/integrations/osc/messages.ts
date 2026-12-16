@@ -1,9 +1,9 @@
 import {
-	OSCStatusDetail,
+	interpolateTemplateString,
 	OSCStatusCode,
 	OSCStatusContextMap,
+	OSCStatusDetail,
 	OSCStatusMessages,
-	interpolateTemplateString,
 } from 'timeline-state-resolver-types'
 
 /**

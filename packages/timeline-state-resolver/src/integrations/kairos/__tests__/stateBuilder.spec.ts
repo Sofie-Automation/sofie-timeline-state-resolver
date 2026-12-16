@@ -1,3 +1,4 @@
+import { refIpInput } from 'kairos-connection'
 import {
 	DeviceType,
 	MappingKairosType,
@@ -5,10 +6,10 @@ import {
 	SomeMappingKairos,
 	TimelineContentTypeKairos,
 } from 'timeline-state-resolver-types'
+
+import { makeDeviceTimelineStateObject } from '../../../__mocks__/objects.js'
 import { KairosStateBuilder } from '../stateBuilder.js'
 import { EMPTY_STATE } from './lib.js'
-import { makeDeviceTimelineStateObject } from '../../../__mocks__/objects.js'
-import { refIpInput } from 'kairos-connection'
 
 describe('stateBuilder', () => {
 	const DEFAULT_MAPPINGS: Mappings<SomeMappingKairos> = {

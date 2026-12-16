@@ -1,4 +1,5 @@
 import { EventEmitter } from 'events'
+
 import { AbstractCommand } from './commands/index.js'
 import { ViscaUdpSocket } from './lib/socket.js'
 

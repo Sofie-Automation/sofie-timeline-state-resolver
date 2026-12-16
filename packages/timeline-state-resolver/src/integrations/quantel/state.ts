@@ -1,14 +1,15 @@
+import { DeviceTimelineState, DeviceTimelineStateObject } from 'timeline-state-resolver-api'
 import {
 	Mapping,
 	MappingQuantelPort,
 	Mappings,
 	QuantelControlMode,
 	SomeMappingQuantel,
-	TSRTimelineContent,
 	TimelineContentQuantelClip,
+	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
+
 import { MappedPorts, QuantelState, QuantelStatePort } from './types.js'
-import { DeviceTimelineState, DeviceTimelineStateObject } from 'timeline-state-resolver-api'
 
 export function getMappedPorts(mappings: Mappings<SomeMappingQuantel>): MappedPorts {
 	const ports: MappedPorts = {}

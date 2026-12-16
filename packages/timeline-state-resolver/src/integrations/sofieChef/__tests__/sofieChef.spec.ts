@@ -1,10 +1,11 @@
-import { SofieChefDevice } from '../index.js'
 import { StatusCode } from 'timeline-state-resolver-types'
-import { MockTime } from '../../../__tests__/mockTime.js'
-import WebSocket from '../../../__mocks__/ws.js'
-import { literal } from '../../../lib.js'
-import { SendWSMessageAny, SendWSMessageType, StatusCode as ChefStatusCode } from '../api.js'
+
 import { getDeviceContext } from '../../__tests__/testlib.js'
+import WebSocket from '../../../__mocks__/ws.js'
+import { MockTime } from '../../../__tests__/mockTime.js'
+import { literal } from '../../../lib.js'
+import { StatusCode as ChefStatusCode, SendWSMessageAny, SendWSMessageType } from '../api.js'
+import { SofieChefDevice } from '../index.js'
 
 describe('SofieChef', () => {
 	jest.mock('ws', () => WebSocket)

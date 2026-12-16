@@ -1,25 +1,25 @@
+import { ThreadedClass } from 'threadedclass'
 import {
+	CasparCGDevice,
 	Conductor,
 	ConductorOptions,
-	TimelineTriggerTimeResult,
-	SlowSentCommandInfo,
-	SlowFulfilledCommandInfo,
-	CasparCGDevice,
 	DevicesRegistry,
-	type SomeTSRStateEvent,
+	SlowFulfilledCommandInfo,
+	SlowSentCommandInfo,
+	TimelineTriggerTimeResult,
 } from 'timeline-state-resolver'
 import {
-	DeviceOptionsAny,
-	Mappings,
-	TSRTimeline,
+	ActionExecutionResult,
+	ActionExecutionResultCode,
 	Datastore,
+	DeviceOptionsAny,
 	DeviceStatus,
 	DeviceType,
-	ActionExecutionResultCode,
 	ListMediaResult,
-	ActionExecutionResult,
+	Mappings,
+	TSRTimeline,
 } from 'timeline-state-resolver-types'
-import { ThreadedClass } from 'threadedclass'
+import type { SomeTSRStateEvent } from 'timeline-state-resolver'
 
 import { TSRSettings } from './index.js'
 
@@ -149,12 +149,15 @@ export class TSRHandler {
 				}
 			})
 
-			this.tsr.connectionManager.on('connectionEvent:stateEvent', (deviceId: string, events: SomeTSRStateEvent[]) => {
-				for (const e of events) {
-					const payloadStr = e.payload === null ? 'null' : JSON.stringify(e.payload)
-					console.log(`State event [${deviceId}] ${e.event}: ${payloadStr}`)
+			this.tsr.connectionManager.on(
+				'connectionEvent:stateEvent',
+				(deviceId: string, events: SomeTSRStateEvent[]) => {
+					for (const e of events) {
+						const payloadStr = e.payload === null ? 'null' : JSON.stringify(e.payload)
+						console.log(`State event [${deviceId}] ${e.event}: ${payloadStr}`)
+					}
 				}
-			})
+			)
 		}
 
 		await this.tsr.init()

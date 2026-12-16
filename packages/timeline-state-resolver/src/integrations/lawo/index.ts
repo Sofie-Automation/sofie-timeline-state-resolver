@@ -1,9 +1,10 @@
+import Debug from 'debug'
 import {
 	DeviceStatusInput,
 	LawoDeviceTypes,
-	LawoStatusDetail,
-	LawoStatusCode,
 	LawoOptions,
+	LawoStatusCode,
+	LawoStatusDetail,
 	Mappings,
 	SomeMappingLawo,
 	StatusCode,
@@ -11,11 +12,11 @@ import {
 } from 'timeline-state-resolver-types'
 import type { Device, DeviceContextAPI, DeviceTimelineState } from 'timeline-state-resolver-api'
 
-import Debug from 'debug'
-import { convertTimelineStateToLawoState, LawoState } from './state.js'
-import { LawoCommandWithContext, diffLawoStates, LawoCommandType } from './diff.js'
 import { LawoConnection } from './connection.js'
+import { diffLawoStates, LawoCommandType, LawoCommandWithContext } from './diff.js'
 import { createLawoStatusDetail } from './messages.js'
+import { convertTimelineStateToLawoState, LawoState } from './state.js'
+
 const debug = Debug('timeline-state-resolver:lawo')
 
 export class LawoDevice implements Device<LawoDeviceTypes, LawoState, LawoCommandWithContext> {

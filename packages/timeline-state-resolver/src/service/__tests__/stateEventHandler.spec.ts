@@ -1,4 +1,5 @@
 import { DeviceType } from 'timeline-state-resolver-types'
+
 import { StateEventHandler } from '../stateEventHandler.js'
 import type { SomeTSRStateEvent } from '../../index.js'
 

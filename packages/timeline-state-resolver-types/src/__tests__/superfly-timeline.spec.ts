@@ -1,5 +1,6 @@
-import * as _ from 'underscore'
 import * as Original from 'superfly-timeline'
+import * as _ from 'underscore'
+
 import * as Local from '../superfly-timeline/index.js'
 
 const LocalEnums = {
@@ -36,8 +37,7 @@ describe('superfly-timeline', () => {
 	test('Types', () => {
 		function returnType<A>(): A {
 			// nothing
-			let a: any
-			return a
+			return undefined as any
 		}
 		// Note: these checks are not caught by the test, but by the type-check
 
@@ -60,7 +60,8 @@ describe('superfly-timeline', () => {
 			(): Original.ResolvedTimeline => returnType<Local.ResolvedTimeline>(),
 			(): Original.ResolvedTimelineObject => returnType<Local.ResolvedTimelineObject>(),
 			(): Original.ResolvedTimelineObjectInstance => returnType<Local.ResolvedTimelineObjectInstance>(),
-			(): Original.ResolvedTimelineObjectInstanceKeyframe => returnType<Local.ResolvedTimelineObjectInstanceKeyframe>(),
+			(): Original.ResolvedTimelineObjectInstanceKeyframe =>
+				returnType<Local.ResolvedTimelineObjectInstanceKeyframe>(),
 			(): Original.ResolvedTimelineObjects => returnType<Local.ResolvedTimelineObjects>(),
 			(): Original.ResolverCache => returnType<Local.ResolverCache>(),
 			(): Original.StateInTime => returnType<Local.StateInTime>(),
@@ -88,7 +89,8 @@ describe('superfly-timeline', () => {
 			(): Local.ResolvedTimeline => returnType<Original.ResolvedTimeline>(),
 			(): Local.ResolvedTimelineObject => returnType<Original.ResolvedTimelineObject>(),
 			(): Local.ResolvedTimelineObjectInstance => returnType<Original.ResolvedTimelineObjectInstance>(),
-			(): Local.ResolvedTimelineObjectInstanceKeyframe => returnType<Original.ResolvedTimelineObjectInstanceKeyframe>(),
+			(): Local.ResolvedTimelineObjectInstanceKeyframe =>
+				returnType<Original.ResolvedTimelineObjectInstanceKeyframe>(),
 			(): Local.ResolvedTimelineObjects => returnType<Original.ResolvedTimelineObjects>(),
 			(): Local.ResolverCache => returnType<Original.ResolverCache>(),
 			(): Local.StateInTime => returnType<Original.StateInTime>(),

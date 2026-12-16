@@ -1,13 +1,14 @@
 import { MediaClipRef, MediaRamRecRef, MediaSoundRef } from 'kairos-connection'
 import { TimelineObjectInstance } from 'superfly-timeline'
 import { TimelineContentKairosPlayerState } from 'timeline-state-resolver-types'
+
 import {
-	KairosClipPlayerCommand,
-	KairosRamRecPlayerCommand,
 	KairosAudioPlayerCommand,
-	KairosPlayerCommandMethod,
-	KairosImageStoreCommand,
+	KairosClipPlayerCommand,
 	KairosCommandWithContext,
+	KairosImageStoreCommand,
+	KairosPlayerCommandMethod,
+	KairosRamRecPlayerCommand,
 } from '../commands.js'
 import { KairosDeviceState, MappingOptions } from '../stateBuilder.js'
 import { diffObjectBoolean, getAllKeysString } from './lib.js'
@@ -45,7 +46,9 @@ export function diffMediaPlayers(
 			const contextTimelineObjId = oldClipPlayer?.timelineObjIds.join(' & ') ?? ''
 
 			const clearPlayerOnStop =
-				oldClipPlayer.state.content.clearPlayerOnStop ?? oldClipPlayer.state.mappingOptions.clearPlayerOnStop ?? false
+				oldClipPlayer.state.content.clearPlayerOnStop ??
+				oldClipPlayer.state.mappingOptions.clearPlayerOnStop ??
+				false
 
 			if (clearPlayerOnStop) {
 				commands.push({

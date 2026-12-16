@@ -1,8 +1,9 @@
 import { Mappings, SomeMappingVindralComposer } from 'timeline-state-resolver-types'
-import { buildVindralState, VindralComposerDeviceState } from '../../stateBuilder.js'
-import { diffVindralStates as diffVindralStatesImpl } from '../../diffState.js'
+
 import { makeDeviceTimelineStateObject } from '../../../../__mocks__/objects.js'
 import { VindralCommandWithContext } from '../../commands.js'
+import { diffVindralStates as diffVindralStatesImpl } from '../../diffState.js'
+import { buildVindralState, VindralComposerDeviceState } from '../../stateBuilder.js'
 import { MAPPINGS } from '../lib.js'
 
 // The production diffVindralStates requires useScriptEngine. Default it here so the many call sites

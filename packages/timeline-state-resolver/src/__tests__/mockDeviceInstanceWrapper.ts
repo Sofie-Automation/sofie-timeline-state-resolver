@@ -1,14 +1,16 @@
 import { EventEmitter } from 'node:events'
+
 import {
 	ActionExecutionResult,
-	TSRTimelineContent,
-	Mappings,
-	DeviceStatus,
 	DeviceOptionsAny,
+	DeviceStatus,
+	Mappings,
+	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
 import type { DeviceEvents, DeviceTimelineState } from 'timeline-state-resolver-api'
-import type { DeviceInstanceWrapper, DeviceDetails } from '../service/DeviceInstance.js'
+
 import type { ExpectedPlayoutItem } from '../expectedPlayoutItems.js'
+import type { DeviceDetails, DeviceInstanceWrapper } from '../service/DeviceInstance.js'
 
 export const ConstructedMockDevices: Record<string, MockDeviceInstanceWrapper> = {}
 export class MockDeviceInstanceWrapper
@@ -66,7 +68,8 @@ export class MockDeviceInstanceWrapper
 		return true
 	})
 	terminate = jest.fn(async (): Promise<void> => {
-		if (!ConstructedMockDevices[this.deviceId]) throw new Error(`Device "${this.deviceId}" has already been terminated`)
+		if (!ConstructedMockDevices[this.deviceId])
+			throw new Error(`Device "${this.deviceId}" has already been terminated`)
 		delete ConstructedMockDevices[this.deviceId]
 	})
 	executeAction = jest.fn(async (_id: string, _payload?: Record<string, any>): Promise<ActionExecutionResult> => {
@@ -78,9 +81,11 @@ export class MockDeviceInstanceWrapper
 		//
 	}
 
-	handleState = jest.fn((_newState: DeviceTimelineState<TSRTimelineContent>, _newMappings: Mappings<unknown>): void => {
-		// throw new Error('Method not implemented.')
-	})
+	handleState = jest.fn(
+		(_newState: DeviceTimelineState<TSRTimelineContent>, _newMappings: Mappings<unknown>): void => {
+			// throw new Error('Method not implemented.')
+		}
+	)
 	clearFuture = jest.fn((_t: number): void => {
 		// throw new Error('Method not implemented.')
 	})

@@ -6,10 +6,11 @@
  * Translations in already existing .po files will be preserved.
  */
 
-import { parse, join } from 'node:path'
-import { writeFile, readFile, readdir } from 'node:fs/promises'
+import { readdir, readFile, writeFile } from 'node:fs/promises'
+import { join, parse } from 'node:path'
+
 import { runExtractor } from 'i18next-cli'
-import { i18nextToPo, gettextToI18next } from 'i18next-conv'
+import { gettextToI18next, i18nextToPo } from 'i18next-conv'
 
 import { conversionOptions } from './config.mjs'
 import { extractKeysFromJson } from './jsonLexer.mjs'

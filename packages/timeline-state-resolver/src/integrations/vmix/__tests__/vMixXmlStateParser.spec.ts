@@ -1,8 +1,9 @@
 import { VMixTransitionType } from 'timeline-state-resolver-types'
+
 import { VMixAudioBusesState, VMixState } from '../vMixStateDiffer.js'
 import { VMixXmlStateParser } from '../vMixXmlStateParser.js'
-import { makeMockVMixXmlState } from './vmixMock.js'
 import { prefixAddedInput } from './mockState.js'
+import { makeMockVMixXmlState } from './vmixMock.js'
 
 describe('VMixXmlStateParser', () => {
 	it('parses incoming state', () => {

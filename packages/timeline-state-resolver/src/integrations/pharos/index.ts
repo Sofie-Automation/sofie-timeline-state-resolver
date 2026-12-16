@@ -1,21 +1,22 @@
 import {
-	PharosOptions,
-	Mappings,
-	TSRTimelineContent,
 	DeviceStatusInput,
-	StatusCode,
+	Mappings,
 	PharosDeviceTypes,
-	PharosStatusDetail,
+	PharosOptions,
 	PharosStatusCode,
+	PharosStatusDetail,
+	StatusCode,
+	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
-import { Pharos } from './connection.js'
 import type {
-	Device,
 	CommandWithContext,
+	Device,
 	DeviceContextAPI,
 	DeviceTimelineState,
 	DeviceTimelineStateObject,
 } from 'timeline-state-resolver-api'
+
+import { Pharos } from './connection.js'
 import { diffStates } from './diffStates.js'
 import { createPharosStatusDetail } from './messages.js'
 

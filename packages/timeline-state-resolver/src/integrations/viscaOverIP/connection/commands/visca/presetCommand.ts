@@ -1,5 +1,5 @@
-import { ViscaCommand } from '../abstractCommand.js'
 import { PresetOperation } from '../../enums.js'
+import { ViscaCommand } from '../abstractCommand.js'
 
 export class PresetCommand extends ViscaCommand {
 	constructor(

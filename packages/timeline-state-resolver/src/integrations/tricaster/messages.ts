@@ -1,9 +1,9 @@
 import {
-	TriCasterStatusDetail,
+	interpolateTemplateString,
 	TriCasterStatusCode,
 	TriCasterStatusContextMap,
+	TriCasterStatusDetail,
 	TriCasterStatusMessages,
-	interpolateTemplateString,
 } from 'timeline-state-resolver-types'
 
 /**

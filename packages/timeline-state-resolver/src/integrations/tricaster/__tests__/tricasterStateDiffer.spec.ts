@@ -1,4 +1,5 @@
 import { DeviceType, MappingTricasterType as MappingType } from 'timeline-state-resolver-types'
+
 import { TriCasterInfo } from '../triCasterConnection.js'
 import { MappingsTriCaster, TriCasterStateDiffer } from '../triCasterStateDiffer.js'
 
@@ -252,7 +253,11 @@ describe('TriCasterStateDiffer.getCommandsToAchieveState', () => {
 			const commands = stateDiffer.getCommandsToAchieveState(newState, oldState)
 
 			expect(commands.length).toEqual(3)
-			expect(commands[0].command).toEqual({ target: 'main', name: '_delegate', value: 'main_background|main_dsk3' })
+			expect(commands[0].command).toEqual({
+				target: 'main',
+				name: '_delegate',
+				value: 'main_background|main_dsk3',
+			})
 			expect(commands[1].command).toEqual({ target: 'main_b', name: '_row_named_input', value: 'input2' })
 			expect(commands[2].command).toEqual({ target: 'main', name: '_take' })
 		})
@@ -578,7 +583,8 @@ describe('TriCasterStateDiffer.getCommandsToAchieveState', () => {
 
 			expect(commands.length).toEqual(56)
 			const layerCommands = commands.filter(
-				(command) => 'target' in command.command && ['v1_a', 'v1_b', 'v1_c', 'v1_d'].includes(command.command.target)
+				(command) =>
+					'target' in command.command && ['v1_a', 'v1_b', 'v1_c', 'v1_d'].includes(command.command.target)
 			)
 			expect(commands.length).toEqual(layerCommands.length)
 		})
@@ -656,7 +662,11 @@ describe('TriCasterStateDiffer.getCommandsToAchieveState', () => {
 			const commands = stateDiffer.getCommandsToAchieveState(newState, oldState)
 
 			expect(commands.length).toEqual(1)
-			expect(commands[0].command).toEqual({ name: 'set_output_config_video_source', output_index: 1, me_clean: true })
+			expect(commands[0].command).toEqual({
+				name: 'set_output_config_video_source',
+				output_index: 1,
+				me_clean: true,
+			})
 		})
 	})
 
@@ -693,7 +703,11 @@ describe('TriCasterStateDiffer.getCommandsToAchieveState', () => {
 
 			expect(commands.length).toEqual(2)
 			expect(commands[0].command).toEqual({ target: 'mix1', name: '_output_source', value: 'program' })
-			expect(commands[1].command).toEqual({ name: 'set_output_config_video_source', output_index: 0, me_clean: false })
+			expect(commands[1].command).toEqual({
+				name: 'set_output_config_video_source',
+				output_index: 0,
+				me_clean: false,
+			})
 		})
 
 		test('removed mapings do not generate commands', () => {

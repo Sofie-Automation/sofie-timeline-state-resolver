@@ -1,23 +1,24 @@
-import {
-	createMSE as orgCreateMSE,
-	MSE,
-	VRundown,
-	VizEngine,
-	VProfile,
-	VShow,
-	VPlaylist,
-	VTemplate,
-	InternalElement,
-	ExternalElement,
-	VElement,
-	ExternalElementId,
-	InternalElementId,
-	ElementId,
-	isInternalElement,
-	isExternalElement,
-	VExecutionGroup,
-} from '@tv2media/v-connection'
 import { EventEmitter } from 'events'
+
+import {
+	ElementId,
+	ExternalElement,
+	ExternalElementId,
+	InternalElement,
+	InternalElementId,
+	isExternalElement,
+	isInternalElement,
+	MSE,
+	createMSE as orgCreateMSE,
+	VElement,
+	VExecutionGroup,
+	VizEngine,
+	VPlaylist,
+	VProfile,
+	VRundown,
+	VShow,
+	VTemplate,
+} from '@tv2media/v-connection'
 import { CommandResult } from '@tv2media/v-connection/dist/msehttp'
 import { PepResponse } from '@tv2media/v-connection/dist/peptalk'
 import _ from 'underscore'

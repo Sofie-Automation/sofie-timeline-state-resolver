@@ -1,5 +1,6 @@
-import { TSRInput } from '../src/index.js'
 import { DeviceType } from 'timeline-state-resolver'
+
+import { TSRInput } from '../src/index.js'
 
 export const input: TSRInput = {
 	devices: {

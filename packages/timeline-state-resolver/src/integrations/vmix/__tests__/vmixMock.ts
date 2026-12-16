@@ -1,11 +1,10 @@
 import * as net from '../../../__mocks__/net.js'
 
-jest.mock('net', () => net)
-
 const orgSetImmediate = setImmediate
 
 /*
 	This file mocks the server-side part of VMIX
+	Note: the test file needs to mock 'net' itself, so that it is hoisted above the imports
 */
 
 const COMMAND_REGEX = /^(?<command>\w+)(?:\s+(?<function>\w+)?(?:\s+(?<args>.+))?)?$/

@@ -1,5 +1,5 @@
-import { OSCEasingType } from '../index.js'
 import { Easing } from '../../../timeline-state-resolver/src/devices/transitions/easings.js'
+import { OSCEasingType } from '../index.js'
 
 describe('OSC', () => {
 	test('OSC Easing type', () => {

@@ -1,12 +1,13 @@
+import { AtemStateUtil } from 'atem-connection'
 import { TransitionSelection, TransitionStyle } from 'atem-connection/dist/enums'
 import { SuperSource, TransitionSettings } from 'atem-connection/dist/state/video'
 import { DownstreamKeyer } from 'atem-connection/dist/state/video/downstreamKeyers'
 import { UpstreamKeyer } from 'atem-connection/dist/state/video/upstreamKeyers'
 import { State as DeviceState } from 'atem-state'
 import { resolveUpstreamKeyerState } from 'atem-state/dist/resolvers/upstreamKeyers'
-import { assertNever, deepMerge } from '../../lib.js'
-import { AtemStateUtil } from 'atem-connection'
 import * as _ from 'underscore'
+
+import { assertNever, deepMerge } from '../../lib.js'
 import { UpstreamKeyerDiffOptions } from './diffState.js'
 
 /**
@@ -57,7 +58,8 @@ export function atemStateToAddressStates(state: AtemDeviceState): Record<string,
 
 			addressStates['video.mixEffects.' + me.index + '.keyer.' + usk.upstreamKeyerId] = {
 				type: AddressType.UpStreamKey,
-				controlValue: state.controlValues?.['video.mixEffects.' + me.index + '.keyer.' + usk.upstreamKeyerId] ?? '',
+				controlValue:
+					state.controlValues?.['video.mixEffects.' + me.index + '.keyer.' + usk.upstreamKeyerId] ?? '',
 				index: [me.index, usk.upstreamKeyerId],
 				state: usk,
 			}
@@ -171,7 +173,7 @@ export type AtemDeviceState = DeviceState & { controlValues?: Record<string, str
  */
 export function applyAddressStateToAtemState(deviceState: DeviceState, addrState: AnyAddressState) {
 	const getMe = (index: number) => {
-		return AtemStateUtil.getMixEffect(deviceState as any, index)
+		return AtemStateUtil.getMixEffect(deviceState, index)
 	}
 
 	switch (addrState.type) {

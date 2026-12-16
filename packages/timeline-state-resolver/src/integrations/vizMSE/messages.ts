@@ -1,9 +1,9 @@
 import {
-	VizMSEStatusDetail,
+	interpolateTemplateString,
 	VizMSEStatusCode,
 	VizMSEStatusContextMap,
+	VizMSEStatusDetail,
 	VizMSEStatusMessages,
-	interpolateTemplateString,
 } from 'timeline-state-resolver-types'
 
 /**

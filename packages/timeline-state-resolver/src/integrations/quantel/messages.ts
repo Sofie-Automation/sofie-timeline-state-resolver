@@ -1,9 +1,9 @@
 import {
-	QuantelStatusDetail,
+	interpolateTemplateString,
 	QuantelStatusCode,
 	QuantelStatusContextMap,
+	QuantelStatusDetail,
 	QuantelStatusMessages,
-	interpolateTemplateString,
 } from 'timeline-state-resolver-types'
 
 /**

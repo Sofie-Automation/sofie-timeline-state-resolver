@@ -1,7 +1,8 @@
 import { VMixCommand, VMixInputType, VMixTransitionType } from 'timeline-state-resolver-types'
+
+import { VMixStateCommand } from '../vMixCommands.js'
 import { VMixStateDiffer } from '../vMixStateDiffer.js'
 import { makeMockFullState, prefixAddedInput } from './mockState.js'
-import { VMixStateCommand } from '../vMixCommands.js'
 
 function createTestee(): VMixStateDiffer {
 	return new VMixStateDiffer(() => Date.now(), jest.fn())

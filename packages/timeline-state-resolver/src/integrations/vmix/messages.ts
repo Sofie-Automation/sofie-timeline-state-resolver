@@ -1,4 +1,4 @@
-import { VMixStatusMessages, interpolateTemplateString } from 'timeline-state-resolver-types'
+import { interpolateTemplateString, VMixStatusMessages } from 'timeline-state-resolver-types'
 import type { VMixStatusCode, VMixStatusContextMap, VMixStatusDetail } from 'timeline-state-resolver-types'
 
 /**

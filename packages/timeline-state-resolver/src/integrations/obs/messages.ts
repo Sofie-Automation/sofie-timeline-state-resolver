@@ -1,9 +1,9 @@
 import {
-	OBSStatusDetail,
+	interpolateTemplateString,
 	OBSStatusCode,
 	OBSStatusContextMap,
+	OBSStatusDetail,
 	OBSStatusMessages,
-	interpolateTemplateString,
 } from 'timeline-state-resolver-types'
 
 /**

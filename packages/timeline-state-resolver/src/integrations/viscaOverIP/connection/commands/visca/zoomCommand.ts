@@ -1,5 +1,5 @@
-import { ViscaCommand } from '../abstractCommand.js'
 import { ZoomDirection } from '../../enums.js'
+import { ViscaCommand } from '../abstractCommand.js'
 
 export class ZoomCommand extends ViscaCommand {
 	constructor(

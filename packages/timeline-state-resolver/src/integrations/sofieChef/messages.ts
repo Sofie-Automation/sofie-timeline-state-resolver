@@ -1,9 +1,9 @@
 import {
-	SofieChefStatusDetail,
+	interpolateTemplateString,
 	SofieChefStatusCode,
 	SofieChefStatusContextMap,
+	SofieChefStatusDetail,
 	SofieChefStatusMessages,
-	interpolateTemplateString,
 } from 'timeline-state-resolver-types'
 
 /**

@@ -1,16 +1,18 @@
-import { DeviceOptionsAny, DeviceOptionsBase, DeviceType } from 'timeline-state-resolver-types'
-import { BaseRemoteDeviceIntegration, RemoteDeviceInstance } from './remoteDeviceInstance.js'
-import _ from 'underscore'
-import { ThreadedClassConfig } from 'threadedclass'
-import { DeviceContainer } from '..//devices/deviceContainer.js'
+import { EventEmitter } from 'node:events'
+
 import { assertNever } from 'atem-connection/dist/lib/atemUtil'
+import { ThreadedClassConfig } from 'threadedclass'
+import { DeviceOptionsAny, DeviceOptionsBase, DeviceType } from 'timeline-state-resolver-types'
+import _ from 'underscore'
+
+import { DeviceContainer } from '..//devices/deviceContainer.js'
 import { CasparCGDevice, DeviceOptionsCasparCGInternal } from '../integrations/casparCG/index.js'
 import { DeviceOptionsVizMSEInternal, VizMSEDevice } from '../integrations/vizMSE/index.js'
-import { ImplementedServiceDeviceTypes } from './devices.js'
-import { EventEmitter } from 'node:events'
-import { DeviceInstanceEvents } from './DeviceInstance.js'
 import { deferAsync } from '../lib.js'
+import { DeviceInstanceEvents } from './DeviceInstance.js'
+import { ImplementedServiceDeviceTypes } from './devices.js'
 import { DevicesRegistry } from './devicesRegistry.js'
+import { BaseRemoteDeviceIntegration, RemoteDeviceInstance } from './remoteDeviceInstance.js'
 
 interface Operation {
 	operation: 'create' | 'update' | 'delete' | 'setDebug'
@@ -67,7 +69,9 @@ export class ConnectionManager extends EventEmitter<ConnectionManagerEvents> {
 		this._updateConnections()
 	}
 
-	public getConnections(includeUninitialized = false): Array<BaseRemoteDeviceIntegration<DeviceOptionsBase<any, any>>> {
+	public getConnections(
+		includeUninitialized = false
+	): Array<BaseRemoteDeviceIntegration<DeviceOptionsBase<any, any>>> {
 		if (includeUninitialized) {
 			return Array.from(this._connections.values())
 		} else {
@@ -229,7 +233,13 @@ export class ConnectionManager extends EventEmitter<ConnectionManagerEvents> {
 		try {
 			const pluginPath = this._devicesRegistry.getPluginPathForDeviceIntergration(deviceOptions.type)
 
-			const container = await createContainer(pluginPath, deviceOptions, id, () => Date.now(), threadedClassOptions) // we rely on threadedclass to timeout if this fails
+			const container = await createContainer(
+				pluginPath,
+				deviceOptions,
+				id,
+				() => Date.now(),
+				threadedClassOptions
+			) // we rely on threadedclass to timeout if this fails
 
 			if (!container) {
 				this.emit('warning', 'Failed to create container for ' + id)
@@ -294,7 +304,9 @@ export class ConnectionManager extends EventEmitter<ConnectionManagerEvents> {
 							resolve()
 							this.emit('warning', 'Failed to delete connection in time')
 
-							connection.terminate().catch((e) => this.emit('error', 'Failed to terminate connection: ' + e))
+							connection
+								.terminate()
+								.catch((e) => this.emit('error', 'Failed to terminate connection: ' + e))
 						}
 					}, 30000)
 
@@ -329,7 +341,10 @@ export class ConnectionManager extends EventEmitter<ConnectionManagerEvents> {
 		}
 	}
 
-	private async _handleConnectionInitialisation(id: string, container: BaseRemoteDeviceIntegration<DeviceOptionsAny>) {
+	private async _handleConnectionInitialisation(
+		id: string,
+		container: BaseRemoteDeviceIntegration<DeviceOptionsAny>
+	) {
 		const deviceOptions = this._config.get(id)
 		if (!deviceOptions) return // if the config has been removed, the connection should be removed as well so no need to init
 
@@ -446,13 +461,25 @@ function createContainer(
 			ensureIsImplementedAsService(deviceOptions.type)
 
 			// presumably this device is implemented in the new service handler
-			return RemoteDeviceInstance.create(pluginPath, deviceId, deviceOptions, getCurrentTime, threadedClassOptions)
+			return RemoteDeviceInstance.create(
+				pluginPath,
+				deviceId,
+				deviceOptions,
+				getCurrentTime,
+				threadedClassOptions
+			)
 		}
 		default:
 			assertNever(deviceOptions)
 
 			// this is a custom device
-			return RemoteDeviceInstance.create(pluginPath, deviceId, deviceOptions, getCurrentTime, threadedClassOptions)
+			return RemoteDeviceInstance.create(
+				pluginPath,
+				deviceId,
+				deviceOptions,
+				getCurrentTime,
+				threadedClassOptions
+			)
 	}
 }
 

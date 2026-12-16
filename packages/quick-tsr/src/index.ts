@@ -1,9 +1,10 @@
-import * as chokidar from 'chokidar'
-
 import * as fs from 'fs'
-import * as _ from 'underscore'
 import * as path from 'path'
-import { Mappings, TSRTimeline, DeviceOptionsAny, Datastore, TSREventTypesMap } from 'timeline-state-resolver-types'
+
+import * as chokidar from 'chokidar'
+import { Datastore, DeviceOptionsAny, Mappings, TSREventTypesMap, TSRTimeline } from 'timeline-state-resolver-types'
+import * as _ from 'underscore'
+
 import { TSRHandler } from './tsrHandler.js'
 
 // import { TSRHandler } from './tsrHandler'

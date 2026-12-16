@@ -1,14 +1,15 @@
-import { SingularLiveControlNodeCommandContent, SingularLiveDevice } from '../index.js'
 import {
-	SomeMappingSingularLive,
+	DeviceType,
 	Mapping,
 	Mappings,
-	DeviceType,
-	TimelineContentTypeSingularLive,
 	MappingSingularLiveType,
+	SomeMappingSingularLive,
+	TimelineContentTypeSingularLive,
 } from 'timeline-state-resolver-types'
+
 import { getDeviceContext } from '../../__tests__/testlib.js'
 import { makeDeviceTimelineStateObject } from '../../../__mocks__/objects.js'
+import { SingularLiveControlNodeCommandContent, SingularLiveDevice } from '../index.js'
 
 describe('Singular.Live', () => {
 	test('POST message', async () => {

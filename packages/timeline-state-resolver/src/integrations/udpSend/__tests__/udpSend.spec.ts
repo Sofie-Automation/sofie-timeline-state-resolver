@@ -1,8 +1,9 @@
 import { DeviceType, TimelineContentUDPSendAny } from 'timeline-state-resolver-types'
-import { Socket as SocketMock } from '../../../__mocks__/node_dgram.js'
-import { UdpSendDevice, UdpSendDeviceState } from '../index.js'
+
 import { getDeviceContext } from '../../__tests__/testlib.js'
+import { Socket as SocketMock } from '../../../__mocks__/node_dgram.js'
 import { literal } from '../../../lib.js'
+import { UdpSendDevice, UdpSendDeviceState } from '../index.js'
 
 jest.mock('node:dgram', () => {
 	return jest.requireActual('../../../__mocks__/node_dgram.js')

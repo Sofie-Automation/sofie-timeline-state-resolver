@@ -1,5 +1,5 @@
-import { EventEmitter } from 'node:events'
 import { Socket } from 'net'
+import { EventEmitter } from 'node:events'
 
 const TIMEOUT = 3000 // ms
 const RETRY_TIMEOUT = 5000 // ms

@@ -1,23 +1,23 @@
-import {
-	DeviceStatus,
-	StatusCode,
-	type VindralComposerOptions,
-	type Mappings,
-	type TSRTimelineContent,
-	type SomeMappingVindralComposer,
-	type VindralComposerDeviceTypes,
-	type VindralComposerActionMethods,
-} from 'timeline-state-resolver-types'
-import {
-	VindralComposer,
-	type VindralComposerOptions as VindralComposerConnectionOptions,
-} from 'vindral-composer-connection'
-import type { Device, DeviceContextAPI, DeviceTimelineState } from 'timeline-state-resolver-api'
+import { DeviceStatus, StatusCode } from 'timeline-state-resolver-types'
 import { isEqual } from 'underscore'
-import { buildVindralState, type VindralComposerDeviceState } from './stateBuilder.js'
-import { diffVindralStates, getDisabledScriptEngineWarnings } from './diffState.js'
-import { type VindralCommandWithContext, sendCommand } from './commands.js'
+import { VindralComposer } from 'vindral-composer-connection'
+import type { Device, DeviceContextAPI, DeviceTimelineState } from 'timeline-state-resolver-api'
+import type {
+	Mappings,
+	SomeMappingVindralComposer,
+	TSRTimelineContent,
+	VindralComposerActionMethods,
+	VindralComposerDeviceTypes,
+	VindralComposerOptions,
+} from 'timeline-state-resolver-types'
+import type { VindralComposerOptions as VindralComposerConnectionOptions } from 'vindral-composer-connection'
+
 import { getActions } from './actions.js'
+import { sendCommand } from './commands.js'
+import { diffVindralStates, getDisabledScriptEngineWarnings } from './diffState.js'
+import { buildVindralState } from './stateBuilder.js'
+import type { VindralCommandWithContext } from './commands.js'
+import type { VindralComposerDeviceState } from './stateBuilder.js'
 
 /**
  * This is a wrapper for the VindralComposer Device.

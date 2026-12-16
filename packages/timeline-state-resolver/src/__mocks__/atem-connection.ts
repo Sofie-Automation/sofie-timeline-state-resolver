@@ -1,6 +1,8 @@
-export * from 'atem-connection'
-import * as OrigAtemConnection from 'atem-connection'
 import { EventEmitter } from 'events'
+
+import * as OrigAtemConnection from 'atem-connection'
+
+export * from 'atem-connection'
 
 const setTimeoutOrg = setTimeout
 

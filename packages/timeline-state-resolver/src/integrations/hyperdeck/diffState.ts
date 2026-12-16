@@ -1,7 +1,8 @@
 import { Commands as HyperdeckCommands } from 'hyperdeck-connection'
-import type { CommandWithContext } from 'timeline-state-resolver-api'
-import type { HyperdeckDeviceState } from './stateBuilder.js'
 import { TransportStatus } from 'timeline-state-resolver-types'
+import type { CommandWithContext } from 'timeline-state-resolver-api'
+
+import type { HyperdeckDeviceState } from './stateBuilder.js'
 
 export interface HyperdeckCommandContext {
 	oldState: HyperdeckDeviceState['transport'] | HyperdeckDeviceState['notify'] | undefined

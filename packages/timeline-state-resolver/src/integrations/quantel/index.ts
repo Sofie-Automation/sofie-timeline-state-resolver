@@ -1,3 +1,4 @@
+import Debug from 'debug'
 import {
 	ActionExecutionResultCode,
 	DeviceStatusInput,
@@ -6,22 +7,22 @@ import {
 	QuantelActionMethods,
 	QuantelActions,
 	QuantelDeviceTypes,
-	QuantelStatusDetail,
-	QuantelStatusCode,
 	QuantelOptions,
+	QuantelStatusCode,
+	QuantelStatusDetail,
 	SomeMappingQuantel,
 	StatusCode,
 	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
-import type { Device, CommandWithContext, DeviceContextAPI, DeviceTimelineState } from 'timeline-state-resolver-api'
-
-import Debug from 'debug'
-import { QuantelCommand, QuantelCommandType, QuantelState } from './types.js'
 import { QuantelGateway } from 'tv-automation-quantel-gateway-client'
+import type { CommandWithContext, Device, DeviceContextAPI, DeviceTimelineState } from 'timeline-state-resolver-api'
+
 import { QuantelManager } from './connection.js'
-import { convertTimelineStateToQuantelState, getMappedPorts } from './state.js'
 import { diffStates } from './diff.js'
 import { createQuantelStatusDetail } from './messages.js'
+import { convertTimelineStateToQuantelState, getMappedPorts } from './state.js'
+import { QuantelCommand, QuantelCommandType, QuantelState } from './types.js'
+
 const debug = Debug('timeline-state-resolver:quantel')
 
 export interface OscDeviceState {
@@ -173,7 +174,9 @@ export class QuantelDevice implements Device<QuantelDeviceTypes, QuantelState, Q
 		if (this._quantel.statusMessage && !suppressServerDownWarning) {
 			statusCode = StatusCode.BAD
 			statusDetails.push(
-				createQuantelStatusDetail(QuantelStatusCode.STATUS_MESSAGE, { statusMessage: this._quantel.statusMessage })
+				createQuantelStatusDetail(QuantelStatusCode.STATUS_MESSAGE, {
+					statusMessage: this._quantel.statusMessage,
+				})
 			)
 		}
 

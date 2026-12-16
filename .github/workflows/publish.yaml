@@ -85,9 +85,6 @@ jobs:
   prepare-publish:
     name: Prepare for publish
     runs-on: ubuntu-latest
-    outputs:
-      tag: ${{ steps.do-publish.outputs.tag }}
-      prerelease: ${{ steps.do-publish.outputs.prerelease }}
     timeout-minutes: 15
 
     steps:
@@ -106,60 +103,22 @@ jobs:
           corepack enable
           yarn install
 
-      - name: Determine publish info
-        id: do-publish
-        run: |
-          # If this run was started manually, choose nightly for main and experimental otherwise.
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            if [[ "${{ github.ref }}" == "refs/heads/main" ]]; then
-              echo "Publishing nightly"
-              echo "tag=nightly" >> $GITHUB_OUTPUT
-            else
-              echo "Publishing experimental"
-              echo "tag=experimental" >> $GITHUB_OUTPUT
-            fi
-
-            HASH=$(git rev-parse --short HEAD)
-            TIMESTAMP=$(date +"%Y%m%d-%H%M%S")
-            PRERELEASE_TAG=nightly-$(echo "${{ github.ref_name }}" | sed -r 's/[^a-z0-9]+/-/gi')
-            echo "prerelease=${PRERELEASE_TAG}-${TIMESTAMP}-${HASH}" >> $GITHUB_OUTPUT
-
-          else
-            # Otherwise (push by tag), keep the previous logic: compare published vs package.json
-            PUBLISHED_VERSION=$(yarn npm info --json . | jq -c '.version' -r)
-            THIS_VERSION=$(node -p "require('./package.json').version")
-            # Simple bash helper to compare version numbers
-            verlte() {
-              [  "$1" = "`echo -e "$1\n$2" | sort -V | head -n1`" ]
-            }
-            verlt() {
-              [ "$1" = "$2" ] && return 1 || verlte $1 $2
-            }
-            if verlt $PUBLISHED_VERSION $THIS_VERSION
-            then
-              echo "Publishing latest"
-              echo "tag=latest" >> $GITHUB_OUTPUT
-            else
-              echo "Publishing hotfix"
-              echo "tag=hotfix" >> $GITHUB_OUTPUT
-            fi
-          fi
-
-      - name: Build
-        run: |
-          cd packages
-          yarn build
-        env:
-          CI: true
-
-      - name: Bump version and build
+      - name: Bump version
+        if: ${{ github.event_name == 'workflow_dispatch' }}
         run: |
           git config --global user.email "info@superfly.tv"
           git config --global user.name "superflytvab"
 
-          if [ "${{ steps.do-publish.outputs.prerelease }}" != "" ]; then
-            yarn release:bump-prerelease --no-changelog --no-commit-hooks --preid "${{ steps.do-publish.outputs.prerelease }}" prerelease --yes
-          fi
+          # This appends the commit date and hash to the prerelease name.
+          # Always a patch bump, instead of determining it from the commits
+          yarn release --prerelease "nightly-$REF_NAME" --release-as patch
+        env:
+          CI: true
+          REF_NAME: ${{ github.ref_name }}
+
+      - name: Build
+        run: |
+          yarn build
         env:
           CI: true
 
@@ -180,7 +139,6 @@ jobs:
             packages/*/CHANGELOG.md
             yarn.lock
             package.json
-            lerna.json
             CHANGELOG.md
           retention-days: 1
           if-no-files-found: error
@@ -215,16 +173,10 @@ jobs:
       - name: Publish to NPM
         id: publish-npm
         run: |
-          # Commit any changes, to make lerna happy that the tree isn't dirty
-          git config --global user.email "info@superfly.tv"
-          git config --global user.name "superflytvab"
-          git add .
-          git commit -m "chore: temp commit" --no-verify --allow-empty
-
           # If an npm token is provided, use it (for simpler setup in forks)
           if [ "${{ secrets.NPM_TOKEN }}" != "" ]; then
             echo "Using provided NPM token"
-            echo "//registry.npmjs.org/:_authToken=${{ secrets.NPM_TOKEN }}" >> ~/.npmrc
+            export YARN_NPM_AUTH_TOKEN="${{ secrets.NPM_TOKEN }}"
           else
             echo "No NPM token provided, using trusted publishing"
           fi
@@ -232,19 +184,29 @@ jobs:
           corepack enable
           yarn install
 
+          NEW_VERSION=$(node -p "require('./packages/timeline-state-resolver/package.json').version")
+
           NPM_TAG=nightly
           if [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
             PACKAGE_NAME=$(node -p "require('./packages/timeline-state-resolver/package.json').name")
             PUBLISHED_VERSION=$(yarn npm info --json $PACKAGE_NAME | jq -c '.version' -r)
-            THIS_VERSION=$(node -p "require('./lerna.json').version")
-            NPM_TAG=$(node ./scripts/determine-npm-tag.js "$PUBLISHED_VERSION" "$THIS_VERSION")
+            NPM_TAG=$(node ./scripts/determine-npm-tag.js "$PUBLISHED_VERSION" "$NEW_VERSION")
           fi
 
-          yarn lerna publish from-package --tag-version-prefix='' --dist-tag $NPM_TAG --yes
+          # Publish every public workspace, dependencies first. Versions already on npm are skipped
+          yarn workspaces foreach --all --topological --no-private --verbose \
+            npm publish --access public --tag $NPM_TAG --provenance --tolerate-republish
 
-          NEW_VERSION=$(node -p "require('./lerna.json').version")
           echo "version=$NEW_VERSION" >> $GITHUB_OUTPUT
           echo "**Published:** $NEW_VERSION as $NPM_TAG" >> $GITHUB_STEP_SUMMARY
+
+          # List every public package, so the summary shows what went to npm without digging through the logs.
+          # Versions that were already on npm (--tolerate-republish) are listed too.
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Package | Version |" >> $GITHUB_STEP_SUMMARY
+          echo "| --- | --- |" >> $GITHUB_STEP_SUMMARY
+          yarn workspaces foreach --all --no-private exec \
+            node -p '"| [" + require("./package.json").name + "](https://www.npmjs.com/package/" + require("./package.json").name + "/v/" + require("./package.json").version + ") | `" + require("./package.json").version + "` |"' \
+            | grep '^|' >> $GITHUB_STEP_SUMMARY
         env:
-          NPM_CONFIG_PROVENANCE: true
           CI: true

@@ -1,16 +1,18 @@
+import { Socket } from 'net'
+
 import {
-	DeviceStatusInput,
 	DeviceStatusDetail,
+	DeviceStatusInput,
 	Mappings,
 	StatusCode,
 	TelemetricsDeviceTypes,
 	TelemetricsOptions,
+	TelemetricsStatusCode,
 	TimelineContentTelemetrics,
 	TSRTimelineContent,
-	TelemetricsStatusCode,
 } from 'timeline-state-resolver-types'
-import { Socket } from 'net'
-import type { Device, CommandWithContext, DeviceContextAPI, DeviceTimelineState } from 'timeline-state-resolver-api'
+import type { CommandWithContext, Device, DeviceContextAPI, DeviceTimelineState } from 'timeline-state-resolver-api'
+
 import { createTelemetricsStatusDetail } from './messages.js'
 
 const TELEMETRICS_COMMAND_PREFIX = 'P0C'

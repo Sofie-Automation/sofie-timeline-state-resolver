@@ -1,25 +1,26 @@
+import Debug from 'debug'
+import * as osc from 'osc'
 import {
-	DeviceStatusInput,
 	DeviceStatusDetail,
+	DeviceStatusInput,
 	DeviceType,
 	OSCDeviceType,
 	OscDeviceTypes,
 	OSCMessageCommandContent,
 	OscOptions,
+	OSCStatusCode,
 	OSCValueType,
 	SomeOSCValue,
 	StatusCode,
 	TSRTimelineContent,
-	OSCStatusCode,
 } from 'timeline-state-resolver-types'
-import type { Device, CommandWithContext, DeviceContextAPI, DeviceTimelineState } from 'timeline-state-resolver-api'
-import * as osc from 'osc'
-
-import Debug from 'debug'
 import _ from 'underscore'
+import type { CommandWithContext, Device, DeviceContextAPI, DeviceTimelineState } from 'timeline-state-resolver-api'
+
 import { Easing } from '../../devices/transitions/easings.js'
 import { assertNever } from '../../lib.js'
 import { createOSCStatusDetail } from './messages.js'
+
 const debug = Debug('timeline-state-resolver:osc')
 
 export interface OscDeviceState {
@@ -156,11 +157,20 @@ export class OscDevice implements Device<OscDeviceTypes, OscDeviceState, OscComm
 				const easingType = Easing[command.transition.type]
 				const easing = (easingType || {})[command.transition.direction]
 
-				if (!easing) throw new Error(`Easing "${command.transition.type}.${command.transition.direction}" not found`)
+				if (!easing)
+					throw new Error(`Easing "${command.transition.type}.${command.transition.direction}" not found`)
 
 				for (let i = 0; i < Math.max(command.from.length, command.values.length); i++) {
-					if (command.from[i] && command.values[i] && 'value' in command.from[i] && 'value' in command.values[i]) {
-						if (command.from[i].value !== command.values[i].value && command.from[i].type !== command.values[i].type) {
+					if (
+						command.from[i] &&
+						command.values[i] &&
+						'value' in command.from[i] &&
+						'value' in command.values[i]
+					) {
+						if (
+							command.from[i].value !== command.values[i].value &&
+							command.from[i].type !== command.values[i].type
+						) {
 							throw new Error('Cannot interpolate between values of different types')
 						}
 					}
@@ -260,7 +270,10 @@ export class OscDevice implements Device<OscDeviceTypes, OscDeviceState, OscComm
 								type: OSCValueType.FLOAT,
 								value: oldVal + (newVal - oldVal) * fraction,
 							}
-						} else if (tween.from![i].type === OSCValueType.INT && tween.values[i].type === OSCValueType.INT) {
+						} else if (
+							tween.from![i].type === OSCValueType.INT &&
+							tween.values[i].type === OSCValueType.INT
+						) {
 							const oldVal = tween.from![i].value as number
 							const newVal = tween.values[i].value as number
 							values[i] = {

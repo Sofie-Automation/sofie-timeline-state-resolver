@@ -18,7 +18,7 @@ export namespace Easing {
 		 * @param {number} k - The value to be tweened.
 		 * @returns {number} k^2.
 		 */
-		static None(k: number): number {
+		static None(this: void, k: number): number {
 			return k
 		}
 	}
@@ -36,7 +36,7 @@ export namespace Easing {
 		 * @param {number} k - The value to be tweened.
 		 * @returns {number} k^2.
 		 */
-		static In(k: number): number {
+		static In(this: void, k: number): number {
 			return k * k
 		}
 
@@ -47,7 +47,7 @@ export namespace Easing {
 		 * @param {number} k - The value to be tweened.
 		 * @returns {number} k* (2-k).
 		 */
-		static Out(k: number): number {
+		static Out(this: void, k: number): number {
 			return k * (2 - k)
 		}
 
@@ -58,7 +58,7 @@ export namespace Easing {
 		 * @param {number} k - The value to be tweened.
 		 * @returns {number} The tweened value.
 		 */
-		static InOut(k: number): number {
+		static InOut(this: void, k: number): number {
 			k *= 2
 			if (k < 1) return 0.5 * k * k
 			return -0.5 * (--k * (k - 2) - 1)
@@ -78,7 +78,7 @@ export namespace Easing {
 		 * @param {number} k - The value to be tweened.
 		 * @returns {number} The tweened value.
 		 */
-		static In(k: number): number {
+		static In(this: void, k: number): number {
 			return k * k * k
 		}
 
@@ -89,7 +89,7 @@ export namespace Easing {
 		 * @param {number} k - The value to be tweened.
 		 * @returns {number} The tweened value.
 		 */
-		static Out(k: number): number {
+		static Out(this: void, k: number): number {
 			return --k * k * k + 1
 		}
 
@@ -100,7 +100,7 @@ export namespace Easing {
 		 * @param {number} k - The value to be tweened.
 		 * @returns {number} The tweened value.
 		 */
-		static InOut(k: number): number {
+		static InOut(this: void, k: number): number {
 			k *= 2
 			if (k < 1) return 0.5 * k * k * k
 			return 0.5 * ((k -= 2) * k * k + 2)
@@ -120,7 +120,7 @@ export namespace Easing {
 		 * @param {number} k - The value to be tweened.
 		 * @returns {number} The tweened value.
 		 */
-		static In(k: number): number {
+		static In(this: void, k: number): number {
 			return k * k * k * k
 		}
 
@@ -131,7 +131,7 @@ export namespace Easing {
 		 * @param {number} k - The value to be tweened.
 		 * @returns {number} The tweened value.
 		 */
-		static Out(k: number): number {
+		static Out(this: void, k: number): number {
 			return 1 - --k * k * k * k
 		}
 
@@ -142,7 +142,7 @@ export namespace Easing {
 		 * @param {number} k - The value to be tweened.
 		 * @returns {number} The tweened value.
 		 */
-		static InOut(k: number): number {
+		static InOut(this: void, k: number): number {
 			k *= 2
 			if (k < 1) return 0.5 * k * k * k * k
 			return -0.5 * ((k -= 2) * k * k * k - 2)
@@ -162,7 +162,7 @@ export namespace Easing {
 		 * @param {number} k - The value to be tweened.
 		 * @returns {number} The tweened value.
 		 */
-		static In(k: number): number {
+		static In(this: void, k: number): number {
 			return k * k * k * k * k
 		}
 
@@ -173,7 +173,7 @@ export namespace Easing {
 		 * @param {number} k - The value to be tweened.
 		 * @returns {number} The tweened value.
 		 */
-		static Out(k: number): number {
+		static Out(this: void, k: number): number {
 			return --k * k * k * k * k + 1
 		}
 
@@ -184,7 +184,7 @@ export namespace Easing {
 		 * @param {number} k - The value to be tweened.
 		 * @returns {number} The tweened value.
 		 */
-		static InOut(k: number): number {
+		static InOut(this: void, k: number): number {
 			k *= 2
 			if (k < 1) return 0.5 * k * k * k * k * k
 			return 0.5 * ((k -= 2) * k * k * k * k + 2)
@@ -204,7 +204,7 @@ export namespace Easing {
 		 * @param {number} k - The value to be tweened.
 		 * @returns {number} The tweened value.
 		 */
-		static In(k: number): number {
+		static In(this: void, k: number): number {
 			return 1 - Math.cos((k * Math.PI) / 2)
 		}
 
@@ -215,7 +215,7 @@ export namespace Easing {
 		 * @param {number} k - The value to be tweened.
 		 * @returns {number} The tweened value.
 		 */
-		static Out(k: number): number {
+		static Out(this: void, k: number): number {
 			return Math.sin((k * Math.PI) / 2)
 		}
 
@@ -226,7 +226,7 @@ export namespace Easing {
 		 * @param {number} k - The value to be tweened.
 		 * @returns {number} The tweened value.
 		 */
-		static InOut(k: number): number {
+		static InOut(this: void, k: number): number {
 			return 0.5 * (1 - Math.cos(Math.PI * k))
 		}
 	}
@@ -244,7 +244,7 @@ export namespace Easing {
 		 * @param {number} k - The value to be tweened.
 		 * @returns {number} The tweened value.
 		 */
-		static In(k: number): number {
+		static In(this: void, k: number): number {
 			return k === 0 ? 0 : Math.pow(1024, k - 1)
 		}
 
@@ -255,7 +255,7 @@ export namespace Easing {
 		 * @param {number} k - The value to be tweened.
 		 * @returns {number} The tweened value.
 		 */
-		static Out(k: number): number {
+		static Out(this: void, k: number): number {
 			return k === 1 ? 1 : 1 - Math.pow(2, -10 * k)
 		}
 
@@ -266,7 +266,7 @@ export namespace Easing {
 		 * @param {number} k - The value to be tweened.
 		 * @returns {number} The tweened value.
 		 */
-		static InOut(k: number): number {
+		static InOut(this: void, k: number): number {
 			if (k === 0) return 0
 			if (k === 1) return 1
 			k *= 2
@@ -288,7 +288,7 @@ export namespace Easing {
 		 * @param {number} k - The value to be tweened.
 		 * @returns {number} The tweened value.
 		 */
-		static In(k: number): number {
+		static In(this: void, k: number): number {
 			return 1 - Math.sqrt(1 - k * k)
 		}
 
@@ -299,7 +299,7 @@ export namespace Easing {
 		 * @param {number} k - The value to be tweened.
 		 * @returns {number} The tweened value.
 		 */
-		static Out(k: number): number {
+		static Out(this: void, k: number): number {
 			return Math.sqrt(1 - --k * k)
 		}
 
@@ -310,7 +310,7 @@ export namespace Easing {
 		 * @param {number} k - The value to be tweened.
 		 * @returns {number} The tweened value.
 		 */
-		static InOut(k: number): number {
+		static InOut(this: void, k: number): number {
 			k *= 2
 			if (k < 1) return -0.5 * (Math.sqrt(1 - k * k) - 1)
 			return 0.5 * (Math.sqrt(1 - (k -= 2) * k) + 1)
@@ -330,7 +330,7 @@ export namespace Easing {
 		 * @param {number} k - The value to be tweened.
 		 * @returns {number} The tweened value.
 		 */
-		static In(k: number): number {
+		static In(this: void, k: number): number {
 			let s
 			let a = 0.1
 			const p = 0.4
@@ -350,7 +350,7 @@ export namespace Easing {
 		 * @param {number} k - The value to be tweened.
 		 * @returns {number} The tweened value.
 		 */
-		static Out(k: number): number {
+		static Out(this: void, k: number): number {
 			let s
 			let a = 0.1
 			const p = 0.4
@@ -370,7 +370,7 @@ export namespace Easing {
 		 * @param {number} k - The value to be tweened.
 		 * @returns {number} The tweened value.
 		 */
-		static InOut(k: number): number {
+		static InOut(this: void, k: number): number {
 			let s
 			let a = 0.1
 			const p = 0.4
@@ -399,7 +399,7 @@ export namespace Easing {
 		 * @param {number} k - The value to be tweened.
 		 * @returns {number} The tweened value.
 		 */
-		static In(k: number): number {
+		static In(this: void, k: number): number {
 			const s = 1.70158
 			return k * k * ((s + 1) * k - s)
 		}
@@ -411,7 +411,7 @@ export namespace Easing {
 		 * @param {number} k - The value to be tweened.
 		 * @returns {number} The tweened value.
 		 */
-		static Out(k: number): number {
+		static Out(this: void, k: number): number {
 			const s = 1.70158
 			return --k * k * ((s + 1) * k + s) + 1
 		}
@@ -423,7 +423,7 @@ export namespace Easing {
 		 * @param {number} k - The value to be tweened.
 		 * @returns {number} The tweened value.
 		 */
-		static InOut(k: number): number {
+		static InOut(this: void, k: number): number {
 			const s = 1.70158 * 1.525
 			k *= 2
 			if (k < 1) return 0.5 * (k * k * ((s + 1) * k - s))
@@ -444,7 +444,7 @@ export namespace Easing {
 		 * @param {number} k - The value to be tweened.
 		 * @returns {number} The tweened value.
 		 */
-		static In(k: number): number {
+		static In(this: void, k: number): number {
 			return 1 - Bounce.Out(1 - k)
 		}
 
@@ -455,7 +455,7 @@ export namespace Easing {
 		 * @param {number} k - The value to be tweened.
 		 * @returns {number} The tweened value.
 		 */
-		static Out(k: number): number {
+		static Out(this: void, k: number): number {
 			if (k < 1 / 2.75) {
 				return 7.5625 * k * k
 			} else if (k < 2 / 2.75) {
@@ -474,7 +474,7 @@ export namespace Easing {
 		 * @param {number} k - The value to be tweened.
 		 * @returns {number} The tweened value.
 		 */
-		static InOut(k: number): number {
+		static InOut(this: void, k: number): number {
 			if (k < 0.5) return Bounce.In(k * 2) * 0.5
 			return Bounce.Out(k * 2 - 1) * 0.5 + 0.5
 		}

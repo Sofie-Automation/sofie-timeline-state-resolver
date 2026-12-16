@@ -1,4 +1,7 @@
-import * as _ from 'underscore'
+import { EventEmitter } from 'node:events'
+
+import PAll from 'p-all'
+import PQueue from 'p-queue'
 import {
 	getResolvedState,
 	ResolvedTimeline,
@@ -6,43 +9,38 @@ import {
 	TimelineObject,
 	TimelineState,
 } from 'superfly-timeline'
-import { EventEmitter } from 'node:events'
 import { MemUsageReport, threadedClass, ThreadedClass, ThreadedClassManager } from 'threadedclass'
-import PQueue from 'p-queue'
-import PAll from 'p-all'
-
 import {
-	Mappings,
-	Mapping,
-	DeviceType,
-	DeviceOptionsBase,
 	Datastore,
-	TSRTimelineObj,
-	TSRTimeline,
-	Timeline,
-	TSRTimelineContent,
-	TimelineDatastoreReferencesContent,
-	TimelineDatastoreReferences,
+	DeviceOptionsBase,
+	DeviceType,
 	fillStateFromDatastore,
 	fillStateFromEnvironment,
+	Mapping,
+	Mappings,
+	Timeline,
+	TimelineDatastoreReferences,
+	TimelineDatastoreReferencesContent,
+	TSRTimeline,
+	TSRTimelineContent,
+	TSRTimelineObj,
 	TSRTimelineObjProps,
 } from 'timeline-state-resolver-types'
-
-import { DoOnTime } from './devices/doOnTime.js'
-import { AsyncResolver } from './AsyncResolver.js'
-import { convertResolvedTimelineObjectToDeviceTimelineStateObject, endTrace, startTrace } from './lib.js'
+import * as _ from 'underscore'
 import type {
-	FinishedTrace,
 	CommandWithContext,
 	DeviceTimelineState,
 	DeviceTimelineStateObject,
+	FinishedTrace,
 } from 'timeline-state-resolver-api'
 
+import { AsyncResolver } from './AsyncResolver.js'
 import { DeviceContainer } from './devices/deviceContainer.js'
-
-import { BaseRemoteDeviceIntegration } from './service/remoteDeviceInstance.js'
+import { DoOnTime } from './devices/doOnTime.js'
+import { convertResolvedTimelineObjectToDeviceTimelineStateObject, endTrace, startTrace } from './lib.js'
 import { ConnectionManager } from './service/ConnectionManager.js'
 import { DevicesRegistry } from './service/devicesRegistry.js'
+import { BaseRemoteDeviceIntegration } from './service/remoteDeviceInstance.js'
 
 export { DeviceContainer }
 export { CommandWithContext }
@@ -231,7 +229,9 @@ export class Conductor extends EventEmitter<ConductorEvents> {
 		}
 
 		this.connectionManager.on('error', (e) => this.emit('error', e))
-		this.connectionManager.on('connectionEvent:resyncStates', (deviceId: string) => this.resyncDeviceStates(deviceId))
+		this.connectionManager.on('connectionEvent:resyncStates', (deviceId: string) =>
+			this.resyncDeviceStates(deviceId)
+		)
 	}
 	/**
 	 * Initializates the resolver, with optional multithreading
@@ -496,7 +496,10 @@ export class Conductor extends EventEmitter<ConductorEvents> {
 				this.emit('error', error)
 			})
 
-			const applyRecursively = (o: Timeline.TimelineObject<any>, func: (o: Timeline.TimelineObject<any>) => void) => {
+			const applyRecursively = (
+				o: Timeline.TimelineObject<any>,
+				func: (o: Timeline.TimelineObject<any>) => void
+			) => {
 				func(o)
 
 				if (o.isGroup) {
@@ -578,7 +581,10 @@ export class Conductor extends EventEmitter<ConductorEvents> {
 				)
 			}
 
-			const layersPerDevice = this.filterLayersPerDevice(tlState.layers, this.connectionManager.getConnections(false))
+			const layersPerDevice = this.filterLayersPerDevice(
+				tlState.layers,
+				this.connectionManager.getConnections(false)
+			)
 
 			// Push state to the right device:
 			await this._mapAllConnections(
@@ -622,7 +628,12 @@ export class Conductor extends EventEmitter<ConductorEvents> {
 						} catch (e) {
 							this.emit(
 								'error',
-								'Error in device "' + device.deviceId + '", clearFuture: ' + e + ' ' + (e as Error).stack
+								'Error in device "' +
+									device.deviceId +
+									'", clearFuture: ' +
+									e +
+									' ' +
+									(e as Error).stack
 							)
 						}
 					}
@@ -701,7 +712,13 @@ export class Conductor extends EventEmitter<ConductorEvents> {
 
 			this.emitWhenActive(
 				'debug',
-				'resolveTimeline at time ' + resolveTime + ' done in ' + resolveDuration + 'ms (size: ' + timeline.length + ')'
+				'resolveTimeline at time ' +
+					resolveTime +
+					' done in ' +
+					resolveDuration +
+					'ms (size: ' +
+					timeline.length +
+					')'
 			)
 		} catch (e) {
 			this.emit('error', 'resolveTimeline' + e + '\nStack: ' + (e as Error).stack)
@@ -799,12 +816,16 @@ export class Conductor extends EventEmitter<ConductorEvents> {
 
 					for (const s of toBeFilled) {
 						try {
-							const filledState = fillStateFromEnvironment(fillStateFromDatastore(s.state, this._datastore))
+							const filledState = fillStateFromEnvironment(
+								fillStateFromDatastore(s.state, this._datastore)
+							)
 
 							this.connectionManager
 								.getConnection(deviceId)
 								?.device.handleState(filledState, s.mappings)
-								.catch((e) => this.emit('error', 'resolveTimeline' + e + '\nStack: ' + (e as Error).stack))
+								.catch((e) =>
+									this.emit('error', 'resolveTimeline' + e + '\nStack: ' + (e as Error).stack)
+								)
 						} catch (e) {
 							// handle environment-resolution errors
 							this.emit('error', 'resolveTimeline' + e + '\nStack: ' + (e as Error).stack)

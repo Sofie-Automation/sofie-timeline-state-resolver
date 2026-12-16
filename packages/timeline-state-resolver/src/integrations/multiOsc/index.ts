@@ -1,19 +1,20 @@
-import * as _ from 'underscore'
-import {
-	DeviceType,
-	OSCMessageCommandContent,
-	Mappings,
-	TSRTimelineContent,
-	MultiOscOptions,
-	SomeMappingMultiOsc,
-	Mapping,
-	DeviceStatusInput,
-	StatusCode,
-	MultiOscDeviceTypes,
-} from 'timeline-state-resolver-types'
-import type { Device, CommandWithContext, DeviceContextAPI, DeviceTimelineState } from 'timeline-state-resolver-api'
-import { OSCConnection } from './deviceConnection.js'
 import * as osc from 'osc'
+import {
+	DeviceStatusInput,
+	DeviceType,
+	Mapping,
+	Mappings,
+	MultiOscDeviceTypes,
+	MultiOscOptions,
+	OSCMessageCommandContent,
+	SomeMappingMultiOsc,
+	StatusCode,
+	TSRTimelineContent,
+} from 'timeline-state-resolver-types'
+import * as _ from 'underscore'
+import type { CommandWithContext, Device, DeviceContextAPI, DeviceTimelineState } from 'timeline-state-resolver-api'
+
+import { OSCConnection } from './deviceConnection.js'
 
 export interface MultiOscInitTestOptions {
 	oscSenders?: Record<string, (msg: osc.OscMessage, address?: string, port?: number) => void>
@@ -60,7 +61,9 @@ export class MultiOSCMessageDevice implements Device<
 			const connectionId = connOptions.connectionId
 
 			const connection = new OSCConnection()
-			connection.on('error', (err) => this.context.logger.error('Error in MultiOSC connection ' + connectionId, err))
+			connection.on('error', (err) =>
+				this.context.logger.error('Error in MultiOSC connection ' + connectionId, err)
+			)
 			connection.on('debug', (...args) => this.context.logger.debug('from connection ' + connectionId, ...args))
 			this._connections[connectionId] = connection
 
