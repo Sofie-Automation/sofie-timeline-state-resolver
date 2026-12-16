@@ -34,7 +34,7 @@ jobs:
         uses: Sofie-Automation/sofie-github-workflows/.github/actions/tag-pruner@tag-pruner-v1
         with:
           older-than: 30
-          ignore: '[0-9]+\.[0-9]+\.[0-9]+.*'
+          ignore: 'v?[0-9]+\.[0-9]+\.[0-9]+.*'
           simulation: false
 
       - name: Prune tags (manual)
