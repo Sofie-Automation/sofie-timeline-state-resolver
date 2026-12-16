@@ -231,7 +231,7 @@ export class Conductor extends EventEmitter<ConductorEvents> {
 			})
 		}
 
-		this.connectionManager.on('error', (e) => this.emit('error', e))
+		this.connectionManager.on('error', (...args) => this.emit('error', ...args))
 		this.connectionManager.on('connectionEvent:resyncStates', (deviceId: string) =>
 			this.resyncDeviceStates(deviceId)
 		)
