@@ -97,7 +97,7 @@
 		"emberplus-connection": "^0.3.1",
 		"got": "^11.8.6",
 		"hpagent": "^1.2.0",
-		"hyperdeck-connection": "2.0.1",
+		"hyperdeck-connection": "3.1.0",
 		"kairos-connection": "^1.0.0",
 		"klona": "^2.0.6",
 		"obs-websocket-js": "^5.0.8",

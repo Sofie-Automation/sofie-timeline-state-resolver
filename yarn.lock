@@ -4692,13 +4692,10 @@ asn1@evs-broadcast/node-asn1:
   languageName: node
   linkType: hard
 
-"hyperdeck-connection@npm:2.0.1":
-  version: 2.0.1
-  resolution: "hyperdeck-connection@npm:2.0.1"
-  dependencies:
-    eventemitter3: "npm:^4.0.7"
-    tslib: "npm:^2.6.2"
-  checksum: 10c0/1046ae30504978737c5efd36476b035edb294f0ab64507acd0b4760463673f0f71848bf66cfbaf72ded937d119a1cbf6f8d51661d3228adb4a7a0a9b364f0e3f
+"hyperdeck-connection@npm:3.1.0":
+  version: 3.1.0
+  resolution: "hyperdeck-connection@npm:3.1.0"
+  checksum: 10c0/d961a92ac74e11e30e1e092aa488917af52ce38178c5ae5dc71c8be522c2a1633db94c9801d29640d2def14df31e62327bd939c6ce2bbe40d9c316a92d4b5ee3
   languageName: node
   linkType: hard
 
@@ -7605,7 +7602,7 @@ asn1@evs-broadcast/node-asn1:
     emberplus-connection: "npm:^0.3.1"
     got: "npm:^11.8.6"
     hpagent: "npm:^1.2.0"
-    hyperdeck-connection: "npm:2.0.1"
+    hyperdeck-connection: "npm:3.1.0"
     jest-mock-extended: "npm:^4.0.2"
     kairos-connection: "npm:^1.0.0"
     klona: "npm:^2.0.6"
