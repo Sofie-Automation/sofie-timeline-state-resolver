@@ -30,6 +30,7 @@ import { endTrace, startTrace, t } from '../../lib.js'
 import { HTTPClientError, HTTPServerError } from '@tv2media/v-connection/dist/msehttp'
 import { convertStateToVizMSE } from './convertState.js'
 import { diffVizMSEStates } from './diffState.js'
+import { getPrepareCommands, getPrepareTime } from './elementPreparer.js'
 import { VizMSEManager } from './vizMSEManager.js'
 import { createVizMSEStatusDetail } from './messages.js'
 import { VizMSECommand, VizMSEState, VizMSECommandType } from './types.js'
@@ -175,19 +176,22 @@ export class VizMSEDevice extends DeviceWithState<VizMSEState, VizMSEDeviceTypes
 		this.emit('timeTrace', endTrace(convertTrace))
 
 		const diffTrace = startTrace(`device:diffState`, { deviceId: this.deviceId })
-		const commandsToAchieveState = diffVizMSEStates(
+		const commandsToAchieveState = diffVizMSEStates(oldVizMSEState, newVizMSEState, this._initOptions, {
+			warning: (message) => this.emit('warning', message),
+			debug: (...args) => this.emitDebug(...args),
+		})
+		const prepareCommands = getPrepareCommands(
 			oldVizMSEState,
 			newVizMSEState,
-			this._initOptions,
-			{ warning: (message) => this.emit('warning', message), debug: (...args) => this.emitDebug(...args) },
-			this.getCurrentTime()
+			getPrepareTime(oldVizMSEState, newVizMSEState, this.getCurrentTime())
 		)
 		this.emit('timeTrace', endTrace(diffTrace))
 
 		// clear any queued commands later than this time:
 		this._doOnTime.clearQueueNowAndAfter(previousStateTime)
 
-		// add the new commands to the queue
+		// add the new commands to the queue. Elements must be prepared before any commands which use them
+		this._addToQueue(prepareCommands)
 		this._addToQueue(commandsToAchieveState)
 
 		// store the new state, for later use:

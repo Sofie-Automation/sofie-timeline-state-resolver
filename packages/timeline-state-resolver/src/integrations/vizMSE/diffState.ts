@@ -13,7 +13,6 @@ import {
 	VizMSECommandElementBase,
 	VizMSECommandInitializeShows,
 	VizMSECommandLoadAllElements,
-	VizMSECommandPrepare,
 	VizMSECommandSetConcept,
 	VizMSECommandTake,
 	VizMSECommandTakeOut,
@@ -24,11 +23,6 @@ import {
 import { VizMSEManager } from './vizMSEManager.js'
 
 type Logger = Pick<DeviceContextAPI<any, any>['logger'], 'warning' | 'debug'>
-
-/** The ideal time to prepare elements before going on air */
-const IDEAL_PREPARE_TIME = 1000
-/** Minimum time to wait after preparing elements */
-const PREPARE_TIME_WAIT = 50
 
 /** Whether a different element should be on air, as opposed to only changing how the same element is being used */
 export function isDifferentElement(oldLayer: VizMSEStateLayer, newLayer: VizMSEStateLayer): boolean {
@@ -45,8 +39,7 @@ export function diffVizMSEStates(
 	oldState: VizMSEState | undefined,
 	newState: VizMSEState,
 	options: VizMSEOptions,
-	logger: Logger,
-	currentTime: number
+	logger: Logger
 ): Array<VizMSECommand> {
 	const time = newState.time
 
@@ -55,22 +48,6 @@ export function diffVizMSEStates(
 
 	const addCommand = (command: VizMSECommand, lowPriority?: boolean) => {
 		;(lowPriority ? lowPrioCommands : highPrioCommands).push(command)
-	}
-
-	/** The time of when to run "preparation" commands */
-	let prepareTime = Math.min(
-		time,
-		Math.max(
-			time - IDEAL_PREPARE_TIME,
-			(oldState?.time ?? 0) + PREPARE_TIME_WAIT // earliset possible prepareTime
-		)
-	)
-	if (prepareTime < currentTime) {
-		// Only to not emit an unnessesary slowCommand event
-		prepareTime = currentTime
-	}
-	if (time < prepareTime) {
-		prepareTime = time - 10
 	}
 
 	_.each(newState.layer, (newLayer: VizMSEStateLayer, layerId: string) => {
@@ -165,15 +142,7 @@ export function diffVizMSEStates(
 					newLayer.contentType === TimelineContentTypeVizMSE.ELEMENT_INTERNAL ||
 					newLayer.contentType === TimelineContentTypeVizMSE.ELEMENT_PILOT
 				) {
-					// Maybe prepare the element first:
-					addCommand(
-						literal<VizMSECommandPrepare>({
-							...props,
-							type: VizMSECommandType.PREPARE_ELEMENT,
-							time: prepareTime,
-						}),
-						newLayer.lookahead
-					)
+					// Note: creating the element ahead of time is handled separately, see elementPreparer.ts
 
 					if (newLayer.cue) {
 						// Cue the element
