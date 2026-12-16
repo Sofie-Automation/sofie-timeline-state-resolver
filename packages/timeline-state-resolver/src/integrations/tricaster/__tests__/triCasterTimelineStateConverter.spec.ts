@@ -10,6 +10,7 @@ import {
 	TimelineContentTypeTriCaster,
 	TriCasterMixEffect,
 } from 'timeline-state-resolver-types'
+import { describe, expect, test } from 'vitest'
 
 import { literal } from '../../../lib.js'
 import {

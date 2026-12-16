@@ -1,3 +1,5 @@
+import { expect, vi } from 'vitest'
+
 import { waitTime } from './lib.js'
 
 export class MockTime {
@@ -23,14 +25,14 @@ export class MockTime {
 		this._hasBeeninit = true
 		this._now = 10000
 		// p-queue uses queueMicrotask to start the next task, that must not wait for the mocked time to advance
-		jest.useFakeTimers({ now: this._now, doNotFake: ['queueMicrotask'] })
+		vi.useFakeTimers({ now: this._now, doNotFake: ['queueMicrotask'] })
 	}
 	reset = () => {
-		jest.useRealTimers()
+		vi.useRealTimers()
 	}
 	advanceTime = (advanceTime: number) => {
 		this._now += advanceTime
-		jest.advanceTimersByTime(advanceTime)
+		vi.advanceTimersByTime(advanceTime)
 	}
 	advanceTimeTo = (time: number) => {
 		const advance = time - this._now
@@ -53,7 +55,7 @@ export class MockTime {
 			this._now += advanceChunk
 
 			await this.tick()
-			jest.advanceTimersByTime(advanceChunk)
+			vi.advanceTimersByTime(advanceChunk)
 		}
 		await this.tick()
 

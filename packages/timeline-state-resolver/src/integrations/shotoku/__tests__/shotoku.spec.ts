@@ -1,4 +1,4 @@
-/* eslint-disable jest/expect-expect */
+/* eslint-disable vitest/expect-expect */
 import { DeviceTimelineState } from 'timeline-state-resolver-api'
 import {
 	DeviceType,
@@ -6,25 +6,26 @@ import {
 	TimelineContentTypeShotoku,
 	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { getDeviceContext } from '../../__tests__/testlib.js'
 import { ShotokuCommandType } from '../connection.js'
 import { ShotokuCommandWithContext, ShotokuDevice, ShotokuDeviceState } from '../index.js'
 
-const MOCKED_SOCKET_CONNECT = jest.fn((_: any, _2: any, cb: any) => cb())
-const MOCKED_SOCKET_WRITE = jest.fn()
+const MOCKED_SOCKET_CONNECT = vi.fn((_: any, _2: any, cb: any) => cb())
+const MOCKED_SOCKET_WRITE = vi.fn()
 const SOCKET_EVENTS: Map<string, (...args: any[]) => void> = new Map()
 
-jest.mock('net', () => {
+vi.mock('net', () => {
 	return {
-		Socket: jest.fn(() => ({
+		Socket: vi.fn(() => ({
 			connect: MOCKED_SOCKET_CONNECT,
 			write: MOCKED_SOCKET_WRITE,
 			on: (event: string, listener: (...args: any[]) => void) => {
 				SOCKET_EVENTS.set(event, listener)
 			},
-			close: jest.fn(),
-			destroy: jest.fn(),
+			close: vi.fn(),
+			destroy: vi.fn(),
 		})),
 	}
 })
@@ -269,7 +270,7 @@ describe('Shotoku Device', () => {
 		})
 
 		test('send a sequence', async () => {
-			jest.useFakeTimers({ now: 10000 })
+			vi.useFakeTimers({ now: 10000 })
 			const dev = await getInitialisedDevice()
 
 			dev.sendCommand({
@@ -293,14 +294,14 @@ describe('Shotoku Device', () => {
 				throw e
 			})
 
-			jest.advanceTimersByTime(1)
+			vi.advanceTimersByTime(1)
 
 			expect(MOCKED_SOCKET_WRITE).toHaveBeenCalledTimes(1)
 			expect(MOCKED_SOCKET_WRITE).toHaveBeenCalledWith(
 				Buffer.from([0xf9, 0x01, 0x02, 0x00, 0x01, 0x01, 0x00, 0x00, 0x42])
 			)
 
-			jest.advanceTimersByTime(1000)
+			vi.advanceTimersByTime(1000)
 
 			expect(MOCKED_SOCKET_WRITE).toHaveBeenCalledTimes(2)
 			expect(MOCKED_SOCKET_WRITE).toHaveBeenCalledWith(

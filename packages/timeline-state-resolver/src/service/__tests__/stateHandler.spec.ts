@@ -1,4 +1,5 @@
 import { DeviceTimelineState, TSRTimelineContent } from 'timeline-state-resolver-types'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { MockTime } from '../../__tests__/mockTime.js'
 import { StateHandler } from '../stateHandler.js'
@@ -19,7 +20,7 @@ interface CommandWithContext {
 	timelineObjId: string
 }
 
-const MOCK_COMMAND_RECEIVER = jest.fn()
+const MOCK_COMMAND_RECEIVER = vi.fn()
 
 const CONTEXT = {
 	deviceId: 'unitTests0',
@@ -34,41 +35,41 @@ const CONTEXT = {
 	getCurrentTime: () => Date.now(),
 }
 
-const diff = jest.fn()
+const diff = vi.fn()
 const StateTrackerMock = {
 	addresses: ['entry1'],
 	deviceAhead: true,
 	expState: { value: true },
 
-	isDeviceAhead: jest.fn(() => StateTrackerMock.deviceAhead),
-	updateExpectedState: jest.fn(),
-	getExpectedState: jest.fn(() => StateTrackerMock.expState),
-	unsetExpectedState: jest.fn(),
-	updateState: jest.fn(),
-	getCurrentState: jest.fn(() => ({})),
-	getAllAddresses: jest.fn(() => {
+	isDeviceAhead: vi.fn(() => StateTrackerMock.deviceAhead),
+	updateExpectedState: vi.fn(),
+	getExpectedState: vi.fn(() => StateTrackerMock.expState),
+	unsetExpectedState: vi.fn(),
+	updateState: vi.fn(),
+	getCurrentState: vi.fn(() => ({})),
+	getAllAddresses: vi.fn(() => {
 		return StateTrackerMock.addresses
 	}),
-	clearState: jest.fn(),
+	clearState: vi.fn(),
 
 	reset() {
 		this.addresses = ['entry1']
 		this.deviceAhead = true
 		this.expState = { value: true }
 
-		this.isDeviceAhead = jest.fn(() => StateTrackerMock.deviceAhead)
-		this.updateExpectedState = jest.fn()
-		this.getExpectedState = jest.fn(() => StateTrackerMock.expState)
-		this.unsetExpectedState = jest.fn()
-		this.updateState = jest.fn()
-		this.getCurrentState = jest.fn(() => ({}))
-		this.getAllAddresses = jest.fn(() => {
+		this.isDeviceAhead = vi.fn(() => StateTrackerMock.deviceAhead)
+		this.updateExpectedState = vi.fn()
+		this.getExpectedState = vi.fn(() => StateTrackerMock.expState)
+		this.unsetExpectedState = vi.fn()
+		this.updateState = vi.fn()
+		this.getCurrentState = vi.fn(() => ({}))
+		this.getAllAddresses = vi.fn(() => {
 			return StateTrackerMock.addresses
 		})
-		this.clearState = jest.fn()
+		this.clearState = vi.fn()
 	},
 }
-jest.mock('../stateTracker', () => ({
+vi.mock('../stateTracker', () => ({
 	StateTracker: class StateTracker {
 		isDeviceAhead = StateTrackerMock.isDeviceAhead
 		updateExpectedState = StateTrackerMock.updateExpectedState
@@ -83,20 +84,20 @@ jest.mock('../stateTracker', () => ({
 const deviceTrackerMethodsImpl = {
 	reassertsControl: true,
 
-	applyAddressState: jest.fn((state, addr, addrState) => {
+	applyAddressState: vi.fn((state, addr, addrState) => {
 		state[addr] = addrState
 	}),
-	diffAddressStates: jest.fn((a, b) => {
+	diffAddressStates: vi.fn((a, b) => {
 		return a?.value !== b?.value
 	}),
-	addressStateReassertsControl: jest.fn(() => deviceTrackerMethodsImpl.reassertsControl),
+	addressStateReassertsControl: vi.fn(() => deviceTrackerMethodsImpl.reassertsControl),
 }
 
 describe('stateHandler', () => {
 	const mockTime = new MockTime()
 	beforeEach(() => {
 		mockTime.init()
-		// jest.useFakeTimers({ now: 10000 })
+		// vi.useFakeTimers({ now: 10000 })
 		MOCK_COMMAND_RECEIVER.mockReset()
 
 		StateTrackerMock.reset()

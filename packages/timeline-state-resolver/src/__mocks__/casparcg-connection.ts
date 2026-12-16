@@ -8,8 +8,9 @@ import {
 	ResponseTypes,
 	SendResult,
 } from 'casparcg-connection'
+import { vi } from 'vitest'
 
-const mockDo = jest.fn()
+const mockDo = vi.fn()
 
 const instances: Array<BasicCasparCGAPI> = []
 

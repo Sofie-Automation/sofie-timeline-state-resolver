@@ -7,6 +7,7 @@ import {
 	SomeMappingPharos,
 	TimelineContentTypePharos,
 } from 'timeline-state-resolver-types'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { getDeviceContext } from '../../__tests__/testlib.js'
 import { makeDeviceTimelineStateObject } from '../../../__mocks__/objects.js'
@@ -39,18 +40,18 @@ class MockPharosApi
 
 	connected = false
 
-	connect = jest.fn(async () => {
+	connect = vi.fn(async () => {
 		this.connected = true
 
 		setImmediate(() => this.emit('connected'))
 	})
-	dispose = jest.fn(async () => {
+	dispose = vi.fn(async () => {
 		this.connected = false
 
 		setImmediate(() => this.emit('disconnected'))
 	})
 
-	getProjectInfo = jest.fn(async () => {
+	getProjectInfo = vi.fn(async () => {
 		return {
 			author: 'Jest',
 			filename: 'filename',
@@ -61,43 +62,43 @@ class MockPharosApi
 	})
 
 	commandCalls: any[] = []
-	releaseScene = jest.fn(async (scene: number, fade?: number) => {
+	releaseScene = vi.fn(async (scene: number, fade?: number) => {
 		this.commandCalls.push({ type: 'releaseScene', scene, fade })
 	})
-	releaseTimeline = jest.fn(async (timeline: number, fade?: number) => {
+	releaseTimeline = vi.fn(async (timeline: number, fade?: number) => {
 		this.commandCalls.push({ type: 'releaseTimeline', timeline, fade })
 	})
-	pauseTimeline = jest.fn(async (timeline: number) => {
+	pauseTimeline = vi.fn(async (timeline: number) => {
 		this.commandCalls.push({ type: 'pauseTimeline', timeline })
 	})
-	resumeTimeline = jest.fn(async (timeline: number) => {
+	resumeTimeline = vi.fn(async (timeline: number) => {
 		this.commandCalls.push({ type: 'resumeTimeline', timeline })
 	})
-	setTimelineRate = jest.fn(async (timeline: number, rate: number) => {
+	setTimelineRate = vi.fn(async (timeline: number, rate: number) => {
 		this.commandCalls.push({ type: 'setTimelineRate', timeline, rate })
 	})
-	startScene = jest.fn(async (scene: number, fade?: number) => {
+	startScene = vi.fn(async (scene: number, fade?: number) => {
 		this.commandCalls.push({ type: 'startScene', scene, fade })
 	})
-	startTimeline = jest.fn(async (timeline: number, rate?: number) => {
+	startTimeline = vi.fn(async (timeline: number, rate?: number) => {
 		this.commandCalls.push({ type: 'startTimeline', timeline, rate })
 	})
 }
 // The mock is accessed lazily, as this gets hoisted above the definition of it
-jest.mock('../connection', () => ({
+vi.mock('../connection', () => ({
 	get Pharos() {
 		return MockPharosApi
 	},
 }))
 
 describe('Pharos', () => {
-	jest.mock('ws', () => null)
+	vi.mock('ws', () => null)
 	beforeEach(() => {
 		MockPharosApi.instances = []
 	})
 
 	afterEach(() => {
-		// eslint-disable-next-line jest/no-standalone-expect
+		// eslint-disable-next-line vitest/no-standalone-expect
 		expect(MockPharosApi.instances).toHaveLength(1)
 	})
 

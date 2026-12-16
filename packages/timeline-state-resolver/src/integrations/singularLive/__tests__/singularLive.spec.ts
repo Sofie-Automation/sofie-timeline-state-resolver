@@ -6,6 +6,7 @@ import {
 	SomeMappingSingularLive,
 	TimelineContentTypeSingularLive,
 } from 'timeline-state-resolver-types'
+import { describe, expect, test } from 'vitest'
 
 import { getDeviceContext } from '../../__tests__/testlib.js'
 import { makeDeviceTimelineStateObject } from '../../../__mocks__/objects.js'

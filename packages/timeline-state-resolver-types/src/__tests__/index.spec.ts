@@ -1,3 +1,5 @@
+import { describe, expect, test } from 'vitest'
+
 import * as TSR_types from '../index.js'
 
 describe('index', () => {

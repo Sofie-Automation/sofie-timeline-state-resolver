@@ -1,4 +1,6 @@
+import { expect } from 'vitest'
 import type { DeviceOptionsAny } from 'timeline-state-resolver-types'
+import type { Mock } from 'vitest'
 
 import { ConnectionManager } from '../service/ConnectionManager.js'
 import { MockTime } from './mockTime.js'
@@ -10,7 +12,7 @@ export type DeviceOptionsAnyInternal = DeviceOptionsAny | DeviceOptionsVizMSEInt
 /**
  * Just a wrapper to :any type, to be used in tests only
  */
-export function getMockCall<T>(fcn: jest.Mock<T>, callIndex: number, paramIndex: number): any {
+export function getMockCall<T>(fcn: Mock<T>, callIndex: number, paramIndex: number): any {
 	return fcn.mock.calls[callIndex][paramIndex]
 }
 export async function addConnections(

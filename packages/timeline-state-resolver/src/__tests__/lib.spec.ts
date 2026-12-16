@@ -1,3 +1,5 @@
+import { describe, expect, test } from 'vitest'
+
 import { set } from '../lib.js'
 
 describe('set', () => {

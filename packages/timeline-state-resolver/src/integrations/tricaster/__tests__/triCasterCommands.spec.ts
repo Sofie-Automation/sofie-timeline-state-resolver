@@ -1,3 +1,5 @@
+import { describe, expect, test } from 'vitest'
+
 import { CommandName, serializeToWebSocketMessage } from '../triCasterCommands.js'
 
 describe('serializeToWebSocketMessage', () => {

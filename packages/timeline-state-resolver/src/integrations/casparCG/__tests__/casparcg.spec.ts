@@ -13,6 +13,7 @@ import {
 	Transition,
 	TSRTimeline,
 } from 'timeline-state-resolver-types'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { addConnections, getMockCall } from '../../../__tests__/lib.js'
 import { MockTime } from '../../../__tests__/mockTime.js'
@@ -32,7 +33,7 @@ describe('CasparCG', () => {
 		mockTime.init()
 	})
 	test('CasparCG: Play AMB for 60s', async () => {
-		const commandReceiver0: any = jest.fn(async () => {
+		const commandReceiver0: any = vi.fn(async () => {
 			return Promise.resolve()
 		})
 		const myLayerMapping0: Mapping<SomeMappingCasparCG> = {
@@ -112,7 +113,7 @@ describe('CasparCG', () => {
 		expect(getMockCall(commandReceiver0, 1, 1).params.layer).toEqual(42)
 	})
 	test('CasparCG: Play AMB for 60s, start at 10s', async () => {
-		const commandReceiver0: any = jest.fn(async () => {
+		const commandReceiver0: any = vi.fn(async () => {
 			return Promise.resolve()
 		})
 		const myLayerMapping0: Mapping<SomeMappingCasparCG> = {
@@ -181,7 +182,7 @@ describe('CasparCG', () => {
 		})
 	})
 	test('CasparCG: Play AMB for 60s in 50fps', async () => {
-		const commandReceiver0: any = jest.fn(async () => {
+		const commandReceiver0: any = vi.fn(async () => {
 			return Promise.resolve()
 		})
 		const myLayerMapping0: Mapping<SomeMappingCasparCG> = {
@@ -265,7 +266,7 @@ describe('CasparCG', () => {
 	})
 
 	test('CasparCG: Play IP input for 60s', async () => {
-		const commandReceiver0: any = jest.fn(async () => {
+		const commandReceiver0: any = vi.fn(async () => {
 			return Promise.resolve()
 		})
 		const myLayerMapping0: Mapping<SomeMappingCasparCG> = {
@@ -340,7 +341,7 @@ describe('CasparCG', () => {
 	})
 
 	test('CasparCG: Play decklink input for 60s', async () => {
-		const commandReceiver0: any = jest.fn(async () => {
+		const commandReceiver0: any = vi.fn(async () => {
 			return Promise.resolve()
 		})
 		const myLayerMapping0: Mapping<SomeMappingCasparCG> = {
@@ -431,7 +432,7 @@ describe('CasparCG', () => {
 	})
 
 	test('CasparCG: Play template for 60s', async () => {
-		const commandReceiver0: any = jest.fn(async () => {
+		const commandReceiver0: any = vi.fn(async () => {
 			return Promise.resolve()
 		})
 		const myLayerMapping0: Mapping<SomeMappingCasparCG> = {
@@ -512,7 +513,7 @@ describe('CasparCG', () => {
 	})
 
 	test('CasparCG: Schedule recording', async () => {
-		const commandReceiver0: any = jest.fn(async () => {
+		const commandReceiver0: any = vi.fn(async () => {
 			return Promise.resolve()
 		})
 		const myLayerMapping0: Mapping<SomeMappingCasparCG> = {
@@ -584,7 +585,7 @@ describe('CasparCG', () => {
 	})
 
 	test('CasparCG: Play 2 routes for 60s', async () => {
-		const commandReceiver0: any = jest.fn(async () => {
+		const commandReceiver0: any = vi.fn(async () => {
 			return Promise.resolve()
 		})
 		const myLayerMapping0: Mapping<SomeMappingCasparCG> = {
@@ -712,7 +713,7 @@ describe('CasparCG', () => {
 	})
 
 	test('CasparCG: AMB with transitions', async () => {
-		const commandReceiver0: any = jest.fn(async () => {
+		const commandReceiver0: any = vi.fn(async () => {
 			return Promise.resolve()
 		})
 		const myLayerMapping0: Mapping<SomeMappingCasparCG> = {
@@ -827,7 +828,7 @@ describe('CasparCG', () => {
 	})
 
 	test('CasparCG: Mixer commands', async () => {
-		const commandReceiver0: any = jest.fn(async () => {
+		const commandReceiver0: any = vi.fn(async () => {
 			return Promise.resolve()
 		})
 		const myLayerMapping0: Mapping<SomeMappingCasparCG> = {
@@ -975,7 +976,7 @@ describe('CasparCG', () => {
 	})
 
 	test('CasparCG: loadbg command', async () => {
-		const commandReceiver0: any = jest.fn(async () => {
+		const commandReceiver0: any = vi.fn(async () => {
 			return Promise.resolve()
 		})
 		const myLayerMapping0: Mapping<SomeMappingCasparCG> = {
@@ -1081,7 +1082,7 @@ describe('CasparCG', () => {
 	})
 
 	test('CasparCG: load command', async () => {
-		const commandReceiver0: any = jest.fn(async () => {
+		const commandReceiver0: any = vi.fn(async () => {
 			return Promise.resolve()
 		})
 		const myLayerMapping0: Mapping<SomeMappingCasparCG> = {
@@ -1188,7 +1189,7 @@ describe('CasparCG', () => {
 	})
 
 	test('CasparCG: Schedule Play, then change my mind', async () => {
-		const commandReceiver0: any = jest.fn(async () => {
+		const commandReceiver0: any = vi.fn(async () => {
 			return Promise.resolve()
 		})
 		const myLayerMapping0: Mapping<SomeMappingCasparCG> = {
@@ -1290,7 +1291,7 @@ describe('CasparCG', () => {
 		expect(commandReceiver0).toHaveBeenCalledTimes(2)
 	})
 	test('CasparCG: Play a looping video, then continue looping', async () => {
-		const commandReceiver0: any = jest.fn(async () => {
+		const commandReceiver0: any = vi.fn(async () => {
 			return Promise.resolve()
 		})
 		const myLayerMapping0: Mapping<SomeMappingCasparCG> = {
@@ -1381,7 +1382,7 @@ describe('CasparCG', () => {
 	})
 
 	test('CasparCG: Play a filtered decklink in PAL for 60s', async () => {
-		const commandReceiver0: any = jest.fn(async () => {
+		const commandReceiver0: any = vi.fn(async () => {
 			return Promise.resolve()
 		})
 		const myLayerMapping0: Mapping<SomeMappingCasparCG> = {
@@ -1467,7 +1468,7 @@ describe('CasparCG', () => {
 	})
 
 	test('CasparCG: play missing file with reloads', async () => {
-		const commandReceiver0: any = jest.fn(async () => {
+		const commandReceiver0: any = vi.fn(async () => {
 			return Promise.resolve()
 		})
 		const myLayerMapping0: Mapping<SomeMappingCasparCG> = {
@@ -1596,7 +1597,7 @@ describe('CasparCG', () => {
 	})
 
 	test('CasparCG: play empty and expect no reloads', async () => {
-		const commandReceiver0: any = jest.fn(async () => {
+		const commandReceiver0: any = vi.fn(async () => {
 			return Promise.resolve()
 		})
 		const myLayerMapping0: Mapping<SomeMappingCasparCG> = {
@@ -1726,7 +1727,7 @@ describe('CasparCG', () => {
 	})
 
 	test('CasparCG: Multiple mappings for 1 layer', async () => {
-		const commandReceiver0: any = jest.fn(async () => {
+		const commandReceiver0: any = vi.fn(async () => {
 			return Promise.resolve()
 		})
 		const myLayerMapping0: Mapping<SomeMappingCasparCG> = {
@@ -1824,7 +1825,7 @@ describe('CasparCG', () => {
 	})
 
 	test('CasparCG: Multiple mappings for 1 layer extend template data', async () => {
-		const commandReceiver0: any = jest.fn(async () => {
+		const commandReceiver0: any = vi.fn(async () => {
 			return Promise.resolve()
 		})
 		const myLayerMapping0: Mapping<SomeMappingCasparCG> = {
@@ -1937,7 +1938,7 @@ describe('CasparCG', () => {
 		expect(getMockCall(commandReceiver0, 0, 1).command).toBe(Commands.CgStop)
 	})
 	test('CasparCG: MEDIA lookahead sums seek and lookaheadOffset', async () => {
-		const commandReceiver0: any = jest.fn(async () => Promise.resolve())
+		const commandReceiver0: any = vi.fn(async () => Promise.resolve())
 
 		const myLayerMapping: Mappings = {
 			myLayer0: {
@@ -2004,7 +2005,7 @@ describe('CasparCG', () => {
 		})
 	})
 	test('CasparCG: MEDIA lookahead with seek and no lookaheadOffset', async () => {
-		const commandReceiver0: any = jest.fn(async () => Promise.resolve())
+		const commandReceiver0: any = vi.fn(async () => Promise.resolve())
 
 		const myLayerMapping: Mappings = {
 			myLayer0: {
@@ -2070,7 +2071,7 @@ describe('CasparCG', () => {
 		})
 	})
 	test('CasparCG: MEDIA lookahead with lookaheadOffset and no seek', async () => {
-		const commandReceiver0: any = jest.fn(async () => Promise.resolve())
+		const commandReceiver0: any = vi.fn(async () => Promise.resolve())
 
 		const myLayerMapping: Mappings = {
 			myLayer0: {
@@ -2136,7 +2137,7 @@ describe('CasparCG', () => {
 		})
 	})
 	test('CasparCG: MEDIA lookahead with no lookaheadOffset and no seek', async () => {
-		const commandReceiver0: any = jest.fn(async () => Promise.resolve())
+		const commandReceiver0: any = vi.fn(async () => Promise.resolve())
 
 		const myLayerMapping: Mappings = {
 			myLayer0: {
@@ -2201,7 +2202,7 @@ describe('CasparCG', () => {
 		})
 	})
 	test('CasparCG: Play with scaleMode', async () => {
-		const commandReceiver0: any = jest.fn(async () => {
+		const commandReceiver0: any = vi.fn(async () => {
 			return Promise.resolve()
 		})
 		const myLayerMapping0: Mapping<SomeMappingCasparCG> = {
@@ -2273,7 +2274,7 @@ describe('CasparCG', () => {
 // 		mockTime.init()
 // 	})
 // 	test('FILL', async () => {
-// 		const commandReceiver0: any = jest.fn(async () => {
+// 		const commandReceiver0: any = vi.fn(async () => {
 // 			return Promise.resolve()
 // 		})
 // 		const myLayerMapping0: Mapping<SomeMappingCasparCG> = {

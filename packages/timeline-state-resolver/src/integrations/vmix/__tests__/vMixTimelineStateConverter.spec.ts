@@ -11,6 +11,7 @@ import {
 	VMixInputType,
 	VMixTransitionType,
 } from 'timeline-state-resolver-types'
+import { describe, expect, it, test } from 'vitest'
 
 import { VMixOutput, VMixStateDiffer } from '../vMixStateDiffer.js'
 import { VMixTimelineStateConverter } from '../vMixTimelineStateConverter.js'

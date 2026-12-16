@@ -1,3 +1,5 @@
+import { beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
+
 import { MockTime } from '../../__tests__/mockTime.js'
 import { StateTracker } from '../stateTracker.js'
 
@@ -5,11 +7,11 @@ interface AddressState {
 	id: string
 }
 
-const MOCK_DIFF_FN = jest.fn(
+const MOCK_DIFF_FN = vi.fn(
 	(state1: AddressState | undefined, state2: AddressState | undefined) => state1?.id !== state2?.id
 )
-const MOCK_EVENT_DEVICE_AHEAD = jest.fn()
-const MOCK_EVENT_DEVICE_SYNC = jest.fn()
+const MOCK_EVENT_DEVICE_AHEAD = vi.fn()
+const MOCK_EVENT_DEVICE_SYNC = vi.fn()
 
 describe('State Tracker', () => {
 	const mockTime = new MockTime()

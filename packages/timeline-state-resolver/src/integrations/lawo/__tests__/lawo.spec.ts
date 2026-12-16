@@ -1,4 +1,4 @@
-/* eslint-disable jest/expect-expect */
+/* eslint-disable vitest/expect-expect */
 import { ParameterType } from 'emberplus-connection/dist/model'
 import { DeviceTimelineState } from 'timeline-state-resolver-api'
 import {
@@ -10,6 +10,8 @@ import {
 	TimelineContentTypeLawo,
 	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
+import { beforeEach, describe, expect, test } from 'vitest'
+import type { Mock } from 'vitest'
 
 import { EmberClient } from '../../../__mocks__/emberplus-connection.js'
 import { MockTime } from '../../../__tests__/mockTime.js'
@@ -18,7 +20,7 @@ import { LawoCommandType, LawoCommandWithContext } from '../diff.js'
 import { LawoDevice } from '../index.js'
 import { LawoState } from '../state.js'
 
-async function getInitialisedLawoDevice(clearMock?: jest.Mock) {
+async function getInitialisedLawoDevice(clearMock?: Mock) {
 	const dev = new LawoDevice(getDeviceContext())
 	await dev.init({
 		host: '192.168.52.31',

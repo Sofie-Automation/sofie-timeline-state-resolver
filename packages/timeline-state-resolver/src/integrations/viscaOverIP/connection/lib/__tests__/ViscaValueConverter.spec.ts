@@ -1,4 +1,5 @@
 import { FocusMode } from 'timeline-state-resolver-types'
+import { beforeEach, describe, expect, it } from 'vitest'
 
 import { PanTiltPosition } from '../../commands/inquiry/index.js'
 import * as ConnectionEnums from '../../enums.js'

@@ -1,3 +1,5 @@
+import { vi } from 'vitest'
+
 import * as atemConnection from './atem-connection.js'
 import * as casparcgConnection from './casparcg-connection.js'
 import * as emberplusConnection from './emberplus-connection.js'
@@ -15,15 +17,15 @@ import * as ws from './ws.js'
 // does not work properly and need to be set up like this..
 
 export function setupAllMocks() {
-	jest.mock('atem-connection', () => atemConnection)
-	jest.mock('vindral-composer-connection', () => vindralComposerConnection)
-	jest.mock('casparcg-connection', () => casparcgConnection)
-	jest.mock('emberplus-connection', () => emberplusConnection)
-	jest.mock('emberplus', () => emberplus)
-	jest.mock('got', () => got)
-	jest.mock('hyperdeck-connection', () => hyperdeckConnection)
-	jest.mock('net', () => net)
-	jest.mock('osc', () => osc)
-	jest.mock('@tv2media/v-connection', () => vConnection)
-	jest.mock('ws', () => ws)
+	vi.mock('atem-connection', () => atemConnection)
+	vi.mock('vindral-composer-connection', () => vindralComposerConnection)
+	vi.mock('casparcg-connection', () => casparcgConnection)
+	vi.mock('emberplus-connection', () => emberplusConnection)
+	vi.mock('emberplus', () => emberplus)
+	vi.mock('got', () => got)
+	vi.mock('hyperdeck-connection', () => hyperdeckConnection)
+	vi.mock('net', () => net)
+	vi.mock('osc', () => osc)
+	vi.mock('@tv2media/v-connection', () => vConnection)
+	vi.mock('ws', () => ws)
 }

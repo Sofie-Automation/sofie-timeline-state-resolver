@@ -1,4 +1,4 @@
-/* eslint-disable jest/expect-expect */
+/* eslint-disable vitest/expect-expect */
 import { DeviceTimelineState } from 'timeline-state-resolver-api'
 import {
 	DeviceType,
@@ -8,17 +8,18 @@ import {
 	TimelineContentTypeOSC,
 	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
+import { describe, expect, test, vi } from 'vitest'
 
 import { getDeviceContext } from '../../__tests__/testlib.js'
 import { OscCommandWithContext, OscDevice, OscDeviceState } from '../index.js'
 
-const MOCKED_SOCKET_CONNECT = jest.fn()
-const MOCKED_SOCKET_WRITE = jest.fn()
+const MOCKED_SOCKET_CONNECT = vi.fn()
+const MOCKED_SOCKET_WRITE = vi.fn()
 const SOCKET_EVENTS: Map<string, (...args: any[]) => void> = new Map()
 
-jest.mock('osc', () => {
+vi.mock('osc', () => {
 	return {
-		UDPPort: jest.fn().mockImplementation(() => {
+		UDPPort: vi.fn().mockImplementation(() => {
 			return {
 				open: MOCKED_SOCKET_CONNECT,
 				send: MOCKED_SOCKET_WRITE,
@@ -31,7 +32,7 @@ jest.mock('osc', () => {
 						return listener(...args)
 					})
 				},
-				close: jest.fn(),
+				close: vi.fn(),
 			}
 		}),
 	}
@@ -289,7 +290,7 @@ describe('OSC Device', () => {
 		})
 		test('execute animation', async () => {
 			MOCKED_SOCKET_WRITE.mockReset()
-			jest.useFakeTimers({ now: 10000 })
+			vi.useFakeTimers({ now: 10000 })
 			const dev = await getInitialisedOscDevice()
 
 			dev.sendCommand({
@@ -337,7 +338,7 @@ describe('OSC Device', () => {
 				undefined
 			)
 
-			jest.advanceTimersByTime(1000)
+			vi.advanceTimersByTime(1000)
 			expect(MOCKED_SOCKET_WRITE).toHaveBeenCalledTimes(1000 / 40 + 1)
 
 			let last = 100

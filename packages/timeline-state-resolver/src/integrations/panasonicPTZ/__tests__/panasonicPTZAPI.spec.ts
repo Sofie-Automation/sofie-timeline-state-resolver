@@ -1,6 +1,7 @@
 import { URL } from 'url'
 
 import { OptionsOfJSONResponseBody, Response } from 'got'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
 
 import got from '../../../__mocks__/got.js'
 import { PanasonicFocusMode, PanasonicPtzHttpInterface } from '../../../integrations/panasonicPTZ/connection.js'
@@ -101,7 +102,7 @@ function mockReply(mockDevice: MockDevice, urlString: string) {
 	}
 }
 describe('PanasonicAPI', () => {
-	jest.mock('got', () => got)
+	vi.mock('got', () => got)
 
 	const mockDevice: MockDevice = {
 		powerMode: 'p1',
@@ -121,13 +122,13 @@ describe('PanasonicAPI', () => {
 		})
 	}
 
-	const onGet = jest.fn(handleRequest)
-	const onPost = jest.fn(handleRequest)
-	const onPut = jest.fn(handleRequest)
-	const onHead = jest.fn(handleRequest)
-	const onPatch = jest.fn(handleRequest)
-	const onDel = jest.fn(handleRequest)
-	const onDelete = jest.fn(handleRequest)
+	const onGet = vi.fn(handleRequest)
+	const onPost = vi.fn(handleRequest)
+	const onPut = vi.fn(handleRequest)
+	const onHead = vi.fn(handleRequest)
+	const onPatch = vi.fn(handleRequest)
+	const onDel = vi.fn(handleRequest)
+	const onDelete = vi.fn(handleRequest)
 
 	got.setMockGet(onGet)
 	got.setMockPost(onPost)
@@ -138,7 +139,7 @@ describe('PanasonicAPI', () => {
 	got.setMockDelete(onDelete)
 
 	beforeEach(() => {
-		// jest.useFakeTimers()
+		// vi.useFakeTimers()
 		onGet.mockClear()
 		onPost.mockClear()
 		onPut.mockClear()
@@ -148,8 +149,8 @@ describe('PanasonicAPI', () => {
 		onDelete.mockClear()
 	})
 	test('Basic methods', async () => {
-		const onError = jest.fn()
-		const onDisconnected = jest.fn()
+		const onError = vi.fn()
+		const onDisconnected = vi.fn()
 
 		const panasonicPTZ = new PanasonicPtzHttpInterface('127.0.0.1')
 		panasonicPTZ.on('error', onError)
