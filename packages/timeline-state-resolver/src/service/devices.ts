@@ -187,7 +187,8 @@ export const DevicesDict: Record<ImplementedServiceDeviceTypes, DeviceEntry> = {
 		deviceClass: ViscaOverIpDevice,
 		canConnect: false,
 		deviceName: (deviceId: string) => 'VISCAOverIP ' + deviceId,
-		executionMode: () => 'sequential',
+		// The connection has its own queue, which also keeps the commands of successive states in order
+		executionMode: () => 'salvo',
 	},
 	[DeviceType.WEBSOCKET_CLIENT]: {
 		deviceClass: WebSocketClientDevice,

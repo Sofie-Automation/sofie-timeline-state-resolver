@@ -25,7 +25,7 @@ export class ViscaUdpSocket extends EventEmitter {
 
 	private _address
 	private _port = 52381
-	private _socket!: Socket
+	private _socket: Socket | undefined
 	private _reconnectInterval = 5000
 
 	private _inFlightTimeout = 1000
@@ -40,11 +40,11 @@ export class ViscaUdpSocket extends EventEmitter {
 		this._port = options.port || this._port
 		this._debug = options.debug || false
 		this.log = options.log || this.log.bind(this)
-
-		this._createSocket()
 	}
 
 	public connect(address?: string, port?: number) {
+		if (!this._socket) this._socket = this._createSocket()
+
 		if (!this._reconnectTimer) {
 			this._reconnectTimer = setInterval(() => {
 				if (this._lastReceivedAt + this._reconnectInterval > Date.now()) return
@@ -75,25 +75,26 @@ export class ViscaUdpSocket extends EventEmitter {
 		this._connectionState = ConnectionState.Connecting
 	}
 
-	public async disconnect() {
-		return new Promise<void>((resolve) => {
-			if (this._connectionState === ConnectionState.Connected) {
-				this._socket.close(() => {
-					clearInterval(this._retransmitTimer as NodeJS.Timeout)
-					clearInterval(this._reconnectTimer as NodeJS.Timeout)
-					this._retransmitTimer = undefined
-					this._reconnectTimer = undefined
+	public async disconnect(): Promise<void> {
+		clearInterval(this._retransmitTimer)
+		clearInterval(this._reconnectTimer)
+		this._retransmitTimer = undefined
+		this._reconnectTimer = undefined
 
-					this._connectionState = ConnectionState.Closed
-					this._createSocket()
-					this.emit('disconnected')
+		// Nothing will be sent or received from here on, so don't leave any callers waiting
+		const abandoned = this._inFlight ? [this._inFlight, ...this._queue] : this._queue
+		this._inFlight = undefined
+		this._queue = []
+		for (const { promise } of abandoned) promise.reject(new Error('Disconnected'))
 
-					resolve()
-				})
-			} else {
-				resolve()
-			}
-		})
+		const socket = this._socket
+		this._socket = undefined
+
+		const wasConnected = this._connectionState === ConnectionState.Connected
+		this._connectionState = ConnectionState.Closed
+		if (wasConnected) this.emit('disconnected')
+
+		if (socket) await new Promise<void>((resolve) => socket.close(() => resolve()))
 	}
 
 	public log(..._args: any[]): void {
@@ -103,14 +104,15 @@ export class ViscaUdpSocket extends EventEmitter {
 	public async sendCommand<T extends AbstractCommand>(
 		command: AbstractCommand
 	): Promise<ReturnType<T['deserializeReply']>> {
-		const buffer = Buffer.alloc(8)
+		if (!this._socket) throw new Error('Not connected')
+
 		const payload = command.serialize()
 
-		buffer.writeUInt16BE(command.commandType, 0)
-		buffer.writeUInt16BE(payload.length, 2)
-		buffer.writeUInt32BE(this._localPacketId, 4)
-
-		const packet = Buffer.from([...buffer, ...payload])
+		const packet = Buffer.alloc(8 + payload.length)
+		packet.writeUInt16BE(command.commandType, 0)
+		packet.writeUInt16BE(payload.length, 2)
+		packet.writeUInt32BE(this._localPacketId, 4)
+		payload.copy(packet, 8)
 
 		const queueObject: QueuedCommand = {
 			command,
@@ -138,11 +140,14 @@ export class ViscaUdpSocket extends EventEmitter {
 		return promise
 	}
 
-	private _createSocket() {
-		this._socket = createSocket('udp4')
-		this._socket.bind()
-		this._socket.on('message', (packet, rinfo) => this._receivePacket(packet, rinfo))
-		this._socket.on('close', () => this.emit('disconnect'))
+	private _createSocket(): Socket {
+		const socket = createSocket('udp4')
+		socket.bind()
+		socket.on('message', (packet, rinfo) => this._receivePacket(packet, rinfo))
+		socket.on('close', () => this.emit('disconnect'))
+		// eg the hostname failed to resolve. The command will be retried and eventually time out
+		socket.on('error', (err) => this.log('socket error', err.message))
+		return socket
 	}
 
 	private _receivePacket(packet: Buffer, rinfo: any) {
@@ -176,8 +181,12 @@ export class ViscaUdpSocket extends EventEmitter {
 		} else if (type === CommandType.ControlReply) {
 			this._connectionState = ConnectionState.Connected
 			this.emit('connected')
+
+			if (this._inFlight?.command.commandType === CommandType.ControlCommand) this._inFlight.promise.resolve()
 		}
 
+		// We move on to the next command after any reply. If it wasn't settled above, then nothing else is going to
+		this._inFlight?.promise.reject(new Error('Unexpected reply'))
 		this._inFlight = undefined
 		this._sendNextPacket()
 	}
@@ -200,7 +209,7 @@ export class ViscaUdpSocket extends EventEmitter {
 
 	private _sendPacket(packet: Buffer) {
 		if (this._debug) this.log('SEND ', packet)
-		this._socket.send(packet, this._port, this._address)
+		this._socket?.send(packet, this._port, this._address)
 	}
 
 	private _checkForRetransmit() {
@@ -213,7 +222,9 @@ export class ViscaUdpSocket extends EventEmitter {
 			} else {
 				this.log('TIMED OUT: ', this._inFlight.packet)
 				// @todo: we should probably break up the connection here.
+				const { promise } = this._inFlight
 				this._inFlight = undefined
+				promise.reject(new Error('Timed out'))
 				this._sendNextPacket()
 			}
 		}
