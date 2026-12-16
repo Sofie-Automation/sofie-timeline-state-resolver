@@ -750,13 +750,12 @@ export class Conductor extends EventEmitter<ConductorEvents> {
 		}
 		const dependencies = Array.from(dependenciesSet)
 
-		// store all states between the current state and the new state
+		// store all states between the current state and the new state, sorted by time
+		const previousStates = this._deviceStates[deviceId]
 		this._deviceStates[deviceId] = _.compact([
-			this._deviceStates[deviceId].reverse().find((s) => s.state.time <= this.getCurrentTime()),
-			...this._deviceStates[deviceId]
-				.reverse()
-				.filter((s) => s.state.time < state.time && s.state.time > this.getCurrentTime())
-				.reverse(),
+			// shallow clone so we don't reverse the array in place
+			[...previousStates].reverse().find((s) => s.state.time <= this.getCurrentTime()),
+			...previousStates.filter((s) => s.state.time < state.time && s.state.time > this.getCurrentTime()),
 			{
 				state,
 				dependencies,
@@ -820,10 +819,13 @@ export class Conductor extends EventEmitter<ConductorEvents> {
 	private resyncDeviceStates(deviceId: string) {
 		this._actionQueue
 			.add(() => {
+				const deviceStates = this._deviceStates[deviceId]
+				if (!deviceStates) return // Nothing has been sent to the device yet
+
 				const toBeFilled = _.compact([
 					// shallow clone so we don't reverse the array in place
-					[...this._deviceStates[deviceId]].reverse().find((s) => s.state.time <= this.getCurrentTime()), // one state before now
-					...this._deviceStates[deviceId].filter((s) => s.state.time > this.getCurrentTime()), // all states after now
+					[...deviceStates].reverse().find((s) => s.state.time <= this.getCurrentTime()), // one state before now
+					...deviceStates.filter((s) => s.state.time > this.getCurrentTime()), // all states after now
 				])
 
 				for (const s of toBeFilled) {
