@@ -633,6 +633,25 @@ describe('Conductor', () => {
 			await conductor.destroy()
 		})
 
+		test('all upcoming states are sent again, in order', async () => {
+			const { conductor, device, onError, setTimeline, takeStates } = await setup([
+				[-1000, 500],
+				[500, 1000],
+				[1000, 1500],
+				[1500, 60000],
+			])
+			setTimeline()
+			await mockTime.advanceTimeTicks(200)
+			takeStates()
+
+			device.emit('resyncStates')
+			await mockTime.advanceTimeTicks(100)
+			expect(takeStates()).toEqual(['0 obj0', '500 obj1', '1000 obj2', '1500 obj3'])
+
+			expect(onError).not.toHaveBeenCalled()
+			await conductor.destroy()
+		})
+
 		test('nothing happens when there are no states yet', async () => {
 			const { conductor, device, onError, takeStates } = await setup([])
 

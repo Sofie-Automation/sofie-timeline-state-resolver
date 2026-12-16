@@ -750,13 +750,12 @@ export class Conductor extends EventEmitter<ConductorEvents> {
 		}
 		const dependencies = Array.from(dependenciesSet)
 
-		// store all states between the current state and the new state
+		// store all states between the current state and the new state, sorted by time
+		const previousStates = this._deviceStates[deviceId]
 		this._deviceStates[deviceId] = _.compact([
-			this._deviceStates[deviceId].reverse().find((s) => s.state.time <= this.getCurrentTime()),
-			...this._deviceStates[deviceId]
-				.reverse()
-				.filter((s) => s.state.time < state.time && s.state.time > this.getCurrentTime())
-				.reverse(),
+			// shallow clone so we don't reverse the array in place
+			[...previousStates].reverse().find((s) => s.state.time <= this.getCurrentTime()),
+			...previousStates.filter((s) => s.state.time < state.time && s.state.time > this.getCurrentTime()),
 			{
 				state,
 				dependencies,
