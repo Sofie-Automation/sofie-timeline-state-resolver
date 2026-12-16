@@ -1,3 +1,5 @@
+import { describe, expect, test } from 'vitest'
+
 import { TriCasterInfoParser } from '../triCasterInfoParser.js'
 
 describe('TriCasterInfoParser', () => {

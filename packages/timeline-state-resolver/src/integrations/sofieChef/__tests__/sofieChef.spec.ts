@@ -1,4 +1,5 @@
 import { StatusCode } from 'timeline-state-resolver-types'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { getDeviceContext } from '../../__tests__/testlib.js'
 import WebSocket from '../../../__mocks__/ws.js'
@@ -8,7 +9,7 @@ import { StatusCode as ChefStatusCode, SendWSMessageAny, SendWSMessageType } fro
 import { SofieChefDevice } from '../index.js'
 
 describe('SofieChef', () => {
-	jest.mock('ws', () => WebSocket)
+	vi.mock('ws', () => WebSocket)
 	const mockTime = new MockTime()
 	beforeEach(() => {
 		mockTime.init()

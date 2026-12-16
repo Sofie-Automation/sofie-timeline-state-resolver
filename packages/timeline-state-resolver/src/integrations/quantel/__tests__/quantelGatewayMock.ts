@@ -1,5 +1,6 @@
 import { Q } from 'tv-automation-quantel-gateway-client'
 import * as _ from 'underscore'
+import { vi } from 'vitest'
 
 import got from '../../../__mocks__/got.js'
 
@@ -31,11 +32,11 @@ export function setupQuantelGatewayMock() {
 		},
 	}
 
-	const onRequest = jest.fn((_type: string, _url: string) => {
+	const onRequest = vi.fn((_type: string, _url: string) => {
 		// nothing
 	})
 
-	const onRequestRaw = jest.fn((type: string, url: string) => {
+	const onRequestRaw = vi.fn((type: string, url: string) => {
 		if (quantelServer.ignoreConnectivityCheck && type === 'get' && url.match(/\/default\/server$/)) {
 			// ignore, it's the "check server for uptime" call
 		} else {
@@ -43,13 +44,13 @@ export function setupQuantelGatewayMock() {
 		}
 	})
 
-	const onGet = jest.fn(async (options) => handleRequest(quantelServer, onRequestRaw, 'get', options))
-	const onPost = jest.fn(async (options) => handleRequest(quantelServer, onRequestRaw, 'post', options))
-	const onPut = jest.fn(async (options) => handleRequest(quantelServer, onRequestRaw, 'put', options))
-	const onHead = jest.fn(async (options) => handleRequest(quantelServer, onRequestRaw, 'head', options))
-	const onPatch = jest.fn(async (options) => handleRequest(quantelServer, onRequestRaw, 'patch', options))
-	const onDel = jest.fn(async (options) => handleRequest(quantelServer, onRequestRaw, 'del', options))
-	const onDelete = jest.fn(async (options) => handleRequest(quantelServer, onRequestRaw, 'delete', options))
+	const onGet = vi.fn(async (options) => handleRequest(quantelServer, onRequestRaw, 'get', options))
+	const onPost = vi.fn(async (options) => handleRequest(quantelServer, onRequestRaw, 'post', options))
+	const onPut = vi.fn(async (options) => handleRequest(quantelServer, onRequestRaw, 'put', options))
+	const onHead = vi.fn(async (options) => handleRequest(quantelServer, onRequestRaw, 'head', options))
+	const onPatch = vi.fn(async (options) => handleRequest(quantelServer, onRequestRaw, 'patch', options))
+	const onDel = vi.fn(async (options) => handleRequest(quantelServer, onRequestRaw, 'del', options))
+	const onDelete = vi.fn(async (options) => handleRequest(quantelServer, onRequestRaw, 'delete', options))
 
 	got.setMockGet(onGet)
 	got.setMockPost(onPost)

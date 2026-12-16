@@ -1,3 +1,5 @@
+import { describe, expect, test } from 'vitest'
+
 import { TriCasterShortcutStateConverter } from '../triCasterShortcutStateConverter.js'
 
 function setUpShortcutStateConverter() {

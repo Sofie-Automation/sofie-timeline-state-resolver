@@ -1,4 +1,6 @@
 import { DeviceType } from 'timeline-state-resolver-types'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import type { Mock } from 'vitest'
 
 import { StateEventHandler } from '../stateEventHandler.js'
 import type { SomeTSRStateEvent } from '../../index.js'
@@ -6,17 +8,17 @@ import type { SomeTSRStateEvent } from '../../index.js'
 const DEVICE_ID = 'device0'
 const DEVICE_TYPE = DeviceType.ABSTRACT
 
-function makeHandler(onFlush = jest.fn()): { handler: StateEventHandler; onFlush: jest.Mock } {
+function makeHandler(onFlush = vi.fn()): { handler: StateEventHandler; onFlush: Mock } {
 	return { handler: new StateEventHandler(DEVICE_ID, DEVICE_TYPE, onFlush), onFlush }
 }
 
 describe('StateEventHandler', () => {
 	beforeEach(() => {
-		jest.useFakeTimers()
+		vi.useFakeTimers()
 	})
 
 	afterEach(() => {
-		jest.useRealTimers()
+		vi.useRealTimers()
 	})
 
 	describe('filtering', () => {
@@ -24,7 +26,7 @@ describe('StateEventHandler', () => {
 			const { handler, onFlush } = makeHandler()
 
 			handler.report('some.event', { value: 1 }, false)
-			jest.runAllTimers()
+			vi.runAllTimers()
 
 			expect(onFlush).not.toHaveBeenCalled()
 		})
@@ -35,7 +37,7 @@ describe('StateEventHandler', () => {
 
 			handler.report('a.event', { x: 1 }, false)
 			handler.report('b.event', { x: 2 }, false)
-			jest.runAllTimers()
+			vi.runAllTimers()
 
 			expect(onFlush).toHaveBeenCalledTimes(1)
 			const [events] = onFlush.mock.calls[0] as [SomeTSRStateEvent[]]
@@ -49,7 +51,7 @@ describe('StateEventHandler', () => {
 			handler.setEventSubscriptions([])
 
 			handler.report('a.event', { x: 1 }, false)
-			jest.runAllTimers()
+			vi.runAllTimers()
 
 			expect(onFlush).not.toHaveBeenCalled()
 		})
@@ -59,13 +61,13 @@ describe('StateEventHandler', () => {
 			handler.setEventSubscriptions(['a.event'])
 
 			handler.report('a.event', { x: 1 }, false)
-			jest.runAllTimers()
+			vi.runAllTimers()
 			onFlush.mockClear()
 
 			handler.setEventSubscriptions(['b.event'])
 			handler.report('a.event', { x: 2 }, false) // no longer subscribed
 			handler.report('b.event', { x: 3 }, false) // now subscribed
-			jest.runAllTimers()
+			vi.runAllTimers()
 
 			expect(onFlush).toHaveBeenCalledTimes(1)
 			const [events] = onFlush.mock.calls[0] as [SomeTSRStateEvent[]]
@@ -85,7 +87,7 @@ describe('StateEventHandler', () => {
 
 			expect(onFlush).not.toHaveBeenCalled() // not yet
 
-			jest.runAllTimers()
+			vi.runAllTimers()
 
 			expect(onFlush).toHaveBeenCalledTimes(1)
 			const [events] = onFlush.mock.calls[0] as [SomeTSRStateEvent[]]
@@ -97,10 +99,10 @@ describe('StateEventHandler', () => {
 			handler.setEventSubscriptions(['a.event'])
 
 			handler.report('a.event', { tick: 1 }, false)
-			jest.runAllTimers()
+			vi.runAllTimers()
 
 			handler.report('a.event', { tick: 2 }, false)
-			jest.runAllTimers()
+			vi.runAllTimers()
 
 			expect(onFlush).toHaveBeenCalledTimes(2)
 		})
@@ -117,7 +119,7 @@ describe('StateEventHandler', () => {
 			// Clearing subscriptions after report does not remove already-queued events
 			handler.setEventSubscriptions([]) // won't affect already-queued events
 
-			jest.runAllTimers()
+			vi.runAllTimers()
 
 			// The event was queued before subscriptions were cleared,
 			// so it IS flushed — the pending snapshot is taken at flush time
@@ -132,7 +134,7 @@ describe('StateEventHandler', () => {
 
 			const payload = { programInput: 5, previewInput: 2 }
 			handler.report('me.1.inputs', payload, true)
-			jest.runAllTimers()
+			vi.runAllTimers()
 
 			const [events] = onFlush.mock.calls[0] as [SomeTSRStateEvent[]]
 			expect(events[0]).toMatchObject({
@@ -150,7 +152,7 @@ describe('StateEventHandler', () => {
 
 			handler.report('a', 1, false)
 			handler.report('b', 2, false)
-			jest.runAllTimers()
+			vi.runAllTimers()
 
 			const [events] = onFlush.mock.calls[0] as [SomeTSRStateEvent[]]
 			for (const ev of events) {

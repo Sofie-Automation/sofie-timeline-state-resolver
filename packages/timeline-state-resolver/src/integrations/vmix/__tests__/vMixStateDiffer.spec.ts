@@ -1,11 +1,12 @@
 import { VMixCommand, VMixInputType, VMixTransitionType } from 'timeline-state-resolver-types'
+import { describe, expect, it, test, vi } from 'vitest'
 
 import { VMixStateCommand } from '../vMixCommands.js'
 import { VMixStateDiffer } from '../vMixStateDiffer.js'
 import { makeMockFullState, prefixAddedInput } from './mockState.js'
 
 function createTestee(): VMixStateDiffer {
-	return new VMixStateDiffer(() => Date.now(), jest.fn())
+	return new VMixStateDiffer(() => Date.now(), vi.fn())
 }
 
 function createTestEnvironment() {
@@ -22,7 +23,7 @@ function createTestEnvironment() {
  */
 describe('VMixStateDiffer', () => {
 	it('generates commands for input properties', async () => {
-		const mockQueueNow = jest.fn()
+		const mockQueueNow = vi.fn()
 		const differ = new VMixStateDiffer(() => Date.now(), mockQueueNow)
 
 		const oldState = makeMockFullState()
@@ -49,9 +50,9 @@ describe('VMixStateDiffer', () => {
 			},
 		}
 
-		jest.useFakeTimers()
+		vi.useFakeTimers()
 		const commands = differ.getCommandsToAchieveState(Date.now(), oldState, newState)
-		jest.advanceTimersToNextTimer()
+		vi.advanceTimersToNextTimer()
 
 		expect(mockQueueNow).toHaveBeenCalledTimes(1)
 		expect(mockQueueNow).toHaveBeenCalledWith([

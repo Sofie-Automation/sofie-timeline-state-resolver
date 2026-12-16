@@ -1,11 +1,12 @@
 import { DeviceType, TimelineContentUDPSendAny } from 'timeline-state-resolver-types'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { getDeviceContext } from '../../__tests__/testlib.js'
 import { Socket as SocketMock } from '../../../__mocks__/node_dgram.js'
 import { literal } from '../../../lib.js'
 import { UdpSendDevice, UdpSendDeviceState } from '../index.js'
 
-jest.mock('node:dgram', () => {
+vi.mock('node:dgram', () => {
 	return jest.requireActual('../../../__mocks__/node_dgram.js')
 })
 
@@ -26,11 +27,11 @@ async function getInitializedUdpDevice() {
 }
 
 describe('UDP-Send', () => {
-	const onSocketCreate = jest.fn()
-	const onConnection = jest.fn()
-	const onSocketClose = jest.fn()
-	const onSocketSend = jest.fn()
-	const onConnectionChanged = jest.fn()
+	const onSocketCreate = vi.fn()
+	const onConnection = vi.fn()
+	const onSocketClose = vi.fn()
+	const onSocketSend = vi.fn()
+	const onConnectionChanged = vi.fn()
 
 	function setupSocketMock() {
 		SocketMock.mockOnNextSocket((socket: any) => {
@@ -57,7 +58,7 @@ describe('UDP-Send', () => {
 		onConnectionChanged.mockClear()
 
 		// Just a check to ensure that the unit tests cleaned up the socket after themselves:
-		// eslint-disable-next-line jest/no-standalone-expect
+		// eslint-disable-next-line vitest/no-standalone-expect
 		expect(sockets).toHaveLength(0)
 	})
 
@@ -414,7 +415,7 @@ describe('UDP-Send', () => {
 
 		test('Other errors are reported', async () => {
 			const device = await getInitializedUdpDevice()
-			const errorHandler = jest.fn()
+			const errorHandler = vi.fn()
 			device['context'].logger.error = errorHandler
 
 			const sockets = SocketMock.openSockets()

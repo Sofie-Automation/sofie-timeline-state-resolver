@@ -1,4 +1,5 @@
 import { DeviceType, MappingTricasterType as MappingType } from 'timeline-state-resolver-types'
+import { describe, expect, test } from 'vitest'
 
 import { TriCasterInfo } from '../triCasterConnection.js'
 import { MappingsTriCaster, TriCasterStateDiffer } from '../triCasterStateDiffer.js'

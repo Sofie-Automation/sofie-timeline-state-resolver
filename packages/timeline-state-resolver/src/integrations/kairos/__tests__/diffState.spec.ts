@@ -6,6 +6,7 @@ import {
 	SomeMappingKairos,
 	TimelineContentTypeKairos,
 } from 'timeline-state-resolver-types'
+import { beforeEach, describe, expect, test } from 'vitest'
 
 import { makeDeviceTimelineStateObject } from '../../../__mocks__/objects.js'
 import { KairosCommandWithContext } from '../commands.js'

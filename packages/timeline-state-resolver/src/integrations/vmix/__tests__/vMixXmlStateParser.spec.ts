@@ -1,4 +1,5 @@
 import { VMixTransitionType } from 'timeline-state-resolver-types'
+import { describe, expect, it } from 'vitest'
 
 import { VMixAudioBusesState, VMixState } from '../vMixStateDiffer.js'
 import { VMixXmlStateParser } from '../vMixXmlStateParser.js'

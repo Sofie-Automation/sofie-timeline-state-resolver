@@ -1,4 +1,5 @@
 import { ActionExecutionResultCode, DeviceType, StatusCode } from 'timeline-state-resolver-types'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 
 import { waitTime } from '../../__tests__/lib.js'
 import { t } from '../../lib.js'
@@ -6,17 +7,17 @@ import { DeviceInstanceWrapper } from '../DeviceInstance.js'
 import { DevicesDict } from '../devices.js'
 
 const StateHandler = {
-	terminate: jest.fn(),
-	clearFutureStates: jest.fn(),
-	handleState: jest.fn(),
-	setCurrentState: jest.fn(),
-	clearFutureAfterTimestamp: jest.fn(),
+	terminate: vi.fn(),
+	clearFutureStates: vi.fn(),
+	handleState: vi.fn(),
+	setCurrentState: vi.fn(),
+	clearFutureAfterTimestamp: vi.fn(),
 }
-jest.mock('../stateHandler', () => ({
+vi.mock('../stateHandler', () => ({
 	StateHandler: class Statehandler {
 		terminate = StateHandler.terminate
 		clearFutureStates = StateHandler.clearFutureStates
-		handleState = jest.fn(async () => {
+		handleState = vi.fn(async () => {
 			// some shenanigans required to get the mock impl to work
 			StateHandler.handleState()
 			return Promise.resolve()
@@ -27,16 +28,16 @@ jest.mock('../stateHandler', () => ({
 }))
 
 const AbstractDeviceMock = {
-	init: jest.fn(),
-	terminate: jest.fn(),
-	action: jest.fn(),
-	convertTimelineStateToDeviceState: jest.fn(),
-	getStatus: jest.fn(),
-	diffStates: jest.fn(),
-	sendCommand: jest.fn(),
-	on: jest.fn(),
+	init: vi.fn(),
+	terminate: vi.fn(),
+	action: vi.fn(),
+	convertTimelineStateToDeviceState: vi.fn(),
+	getStatus: vi.fn(),
+	diffStates: vi.fn(),
+	sendCommand: vi.fn(),
+	on: vi.fn(),
 }
-jest.mock('../../integrations/abstract/index', () => ({
+vi.mock('../../integrations/abstract/index', () => ({
 	AbstractDevice: class AbstractDevice {
 		actions = {
 			action: AbstractDeviceMock.action,
@@ -54,19 +55,19 @@ jest.mock('../../integrations/abstract/index', () => ({
 	},
 }))
 const AtemDeviceMock = {
-	init: jest.fn(),
-	terminate: jest.fn(),
-	action: jest.fn(),
-	convertTimelineStateToDeviceState: jest.fn(),
-	getStatus: jest.fn(),
-	diffStates: jest.fn(),
-	sendCommand: jest.fn(),
-	on: jest.fn(),
-	applyAddressState: jest.fn(),
-	diffAddressStates: jest.fn(),
-	addressStateReassertsControl: jest.fn(),
+	init: vi.fn(),
+	terminate: vi.fn(),
+	action: vi.fn(),
+	convertTimelineStateToDeviceState: vi.fn(),
+	getStatus: vi.fn(),
+	diffStates: vi.fn(),
+	sendCommand: vi.fn(),
+	on: vi.fn(),
+	applyAddressState: vi.fn(),
+	diffAddressStates: vi.fn(),
+	addressStateReassertsControl: vi.fn(),
 }
-jest.mock('../../integrations/atem/index', () => ({
+vi.mock('../../integrations/atem/index', () => ({
 	AtemDevice: class AtemDevice {
 		actions = {
 			action: AtemDeviceMock.action,
@@ -86,7 +87,7 @@ jest.mock('../../integrations/atem/index', () => ({
 		addressStateReassertsControl = AtemDeviceMock.addressStateReassertsControl
 	},
 }))
-// jest.mock('../StateTracker', () => ({ StateTracker: jest.fn().mockImplementation(() => ({})) }))
+// vi.mock('../StateTracker', () => ({ StateTracker: vi.fn().mockImplementation(() => ({})) }))
 
 function getDeviceInstance(getTime = async () => Date.now()): DeviceInstanceWrapper {
 	return new DeviceInstanceWrapper('wrapper0', Date.now(), null, { type: DeviceType.ABSTRACT }, getTime)
@@ -103,7 +104,7 @@ function getDeviceInstanceWithTracker(getTime = async () => Date.now(), disable 
 
 describe('DeviceInstance', () => {
 	afterEach(() => {
-		jest.resetAllMocks()
+		vi.resetAllMocks()
 	})
 
 	test('constructor', () => {
@@ -211,7 +212,7 @@ describe('DeviceInstance', () => {
 
 	test('getCurrentTime', async () => {
 		const TIME_DIFF = -100
-		const getRemoteTime = jest.fn(async () => Date.now() + TIME_DIFF)
+		const getRemoteTime = vi.fn(async () => Date.now() + TIME_DIFF)
 		const dev = getDeviceInstance(getRemoteTime) // simulate 10ms ipc delay
 
 		{

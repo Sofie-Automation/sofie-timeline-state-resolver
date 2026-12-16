@@ -1,4 +1,5 @@
 import { Enums as AtemStateEnums } from 'atem-state'
+import { describe, expect, test } from 'vitest'
 
 import { AtemTransitionStyle } from '../index.js'
 

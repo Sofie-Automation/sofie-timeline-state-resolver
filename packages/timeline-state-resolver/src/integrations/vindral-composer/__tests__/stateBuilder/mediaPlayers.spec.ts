@@ -3,6 +3,7 @@ import {
 	TimelineContentTypeVindralComposer,
 	VindralComposerPlaybackEndBehaviour,
 } from 'timeline-state-resolver-types'
+import { describe, expect, test } from 'vitest'
 
 import { makeDeviceTimelineStateObject } from '../../../../__mocks__/objects.js'
 import { buildVindralState } from '../../stateBuilder.js'

@@ -1,5 +1,6 @@
 import * as Original from 'superfly-timeline'
 import * as _ from 'underscore'
+import { describe, expect, test } from 'vitest'
 
 import * as Local from '../superfly-timeline/index.js'
 
@@ -26,10 +27,10 @@ describe('superfly-timeline', () => {
 		_.each(Local, (type: any, typeName: string) => {
 			const originalType = (Original as any)[typeName]
 			if (_.isFunction(type)) {
-				// eslint-disable-next-line jest/no-conditional-expect
+				// eslint-disable-next-line vitest/no-conditional-expect
 				expect(_.isFunction(originalType)).toBeTruthy()
 			} else {
-				// eslint-disable-next-line jest/no-conditional-expect
+				// eslint-disable-next-line vitest/no-conditional-expect
 				expect(type).toMatchObject(originalType)
 			}
 		})

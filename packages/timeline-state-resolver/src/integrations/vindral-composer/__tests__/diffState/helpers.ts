@@ -1,4 +1,5 @@
 import { Mappings, SomeMappingVindralComposer } from 'timeline-state-resolver-types'
+import { expect } from 'vitest'
 
 import { makeDeviceTimelineStateObject } from '../../../../__mocks__/objects.js'
 import { VindralCommandWithContext } from '../../commands.js'

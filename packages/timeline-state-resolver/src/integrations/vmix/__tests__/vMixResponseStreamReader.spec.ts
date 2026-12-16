@@ -1,3 +1,5 @@
+import { describe, expect, it, test, vi } from 'vitest'
+
 import { VMixResponseStreamReader } from '../vMixResponseStreamReader.js'
 
 describe('VMixResponseStreamReader', () => {
@@ -11,7 +13,7 @@ describe('VMixResponseStreamReader', () => {
 	it('processes a complete message', async () => {
 		const reader = new VMixResponseStreamReader()
 
-		const onMessage = jest.fn()
+		const onMessage = vi.fn()
 		reader.on('response', onMessage)
 
 		reader.processIncomingData('VERSION OK 27.0.0.49\r\n')
@@ -28,7 +30,7 @@ describe('VMixResponseStreamReader', () => {
 	it('processes two complete messages', async () => {
 		const reader = new VMixResponseStreamReader()
 
-		const onMessage = jest.fn()
+		const onMessage = vi.fn()
 		reader.on('response', onMessage)
 
 		reader.processIncomingData('VERSION OK 27.0.0.49\r\n')
@@ -55,7 +57,7 @@ describe('VMixResponseStreamReader', () => {
 	it('processes a fragmented message #1', async () => {
 		const reader = new VMixResponseStreamReader()
 
-		const onMessage = jest.fn()
+		const onMessage = vi.fn()
 		reader.on('response', onMessage)
 
 		reader.processIncomingData('VERSION O')
@@ -73,7 +75,7 @@ describe('VMixResponseStreamReader', () => {
 	it('processes a fragmented message #2', async () => {
 		const reader = new VMixResponseStreamReader()
 
-		const onMessage = jest.fn()
+		const onMessage = vi.fn()
 		reader.on('response', onMessage)
 
 		reader.processIncomingData('VERSION OK 27.0.0.49\r\n')
@@ -101,7 +103,7 @@ describe('VMixResponseStreamReader', () => {
 	it('processes a fragmented message #3', async () => {
 		const reader = new VMixResponseStreamReader()
 
-		const onMessage = jest.fn()
+		const onMessage = vi.fn()
 		reader.on('response', onMessage)
 
 		reader.processIncomingData('VERSION OK 27.0.0.49')
@@ -131,7 +133,7 @@ describe('VMixResponseStreamReader', () => {
 	it('processes combined messages #1', async () => {
 		const reader = new VMixResponseStreamReader()
 
-		const onMessage = jest.fn()
+		const onMessage = vi.fn()
 		reader.on('response', onMessage)
 
 		reader.processIncomingData('VERSION OK 27.0.0.49\r\nFUNCTION ER Error message\r\n')
@@ -157,7 +159,7 @@ describe('VMixResponseStreamReader', () => {
 	it('processes combined messages #2', async () => {
 		const reader = new VMixResponseStreamReader()
 
-		const onMessage = jest.fn()
+		const onMessage = vi.fn()
 		reader.on('response', onMessage)
 
 		reader.processIncomingData('VERSION OK 27.0.0.49\r\nFUNCTION E')
@@ -184,7 +186,7 @@ describe('VMixResponseStreamReader', () => {
 	it('processes combined messages #3', async () => {
 		const reader = new VMixResponseStreamReader()
 
-		const onMessage = jest.fn()
+		const onMessage = vi.fn()
 		reader.on('response', onMessage)
 
 		reader.processIncomingData('VERSION OK 27.0.0.49\r\nFUNCTION E')
@@ -220,7 +222,7 @@ describe('VMixResponseStreamReader', () => {
 	it('processes a message with data', async () => {
 		const reader = new VMixResponseStreamReader()
 
-		const onMessage = jest.fn()
+		const onMessage = vi.fn()
 		reader.on('response', onMessage)
 
 		const xmlString =
@@ -241,7 +243,7 @@ describe('VMixResponseStreamReader', () => {
 	it('processes a message with data containing multi-byte characters', async () => {
 		const reader = new VMixResponseStreamReader()
 
-		const onMessage = jest.fn()
+		const onMessage = vi.fn()
 		reader.on('response', onMessage)
 
 		const xmlString =
@@ -264,7 +266,7 @@ describe('VMixResponseStreamReader', () => {
 
 		const reader = new VMixResponseStreamReader()
 
-		const onMessage = jest.fn()
+		const onMessage = vi.fn()
 		reader.on('response', onMessage)
 
 		const xmlString =
@@ -285,7 +287,7 @@ describe('VMixResponseStreamReader', () => {
 	it('processes a fragmented message with data', async () => {
 		const reader = new VMixResponseStreamReader()
 
-		const onMessage = jest.fn()
+		const onMessage = vi.fn()
 		reader.on('response', onMessage)
 
 		const xmlString =
@@ -310,7 +312,7 @@ describe('VMixResponseStreamReader', () => {
 	it('processes combined messages with data', async () => {
 		const reader = new VMixResponseStreamReader()
 
-		const onMessage = jest.fn()
+		const onMessage = vi.fn()
 		reader.on('response', onMessage)
 
 		const xmlString =
@@ -341,7 +343,7 @@ describe('VMixResponseStreamReader', () => {
 	it('processes separate messages with data', async () => {
 		const reader = new VMixResponseStreamReader()
 
-		const onMessage = jest.fn()
+		const onMessage = vi.fn()
 		reader.on('response', onMessage)
 
 		const xmlString =
@@ -373,7 +375,7 @@ describe('VMixResponseStreamReader', () => {
 	it('can be reset during incomplete message', async () => {
 		const reader = new VMixResponseStreamReader()
 
-		const onMessage = jest.fn()
+		const onMessage = vi.fn()
 		reader.on('response', onMessage)
 
 		const xmlString =
@@ -398,11 +400,11 @@ describe('VMixResponseStreamReader', () => {
 	it('catches errors thrown in response handler', async () => {
 		const reader = new VMixResponseStreamReader()
 
-		const onMessage = jest.fn(() => {
+		const onMessage = vi.fn(() => {
 			throw Error('Something went wrong')
 		})
 		reader.on('response', onMessage)
-		const onError = jest.fn()
+		const onError = vi.fn()
 		reader.on('error', onError)
 
 		reader.processIncomingData('VERSION OK 27.0.0.49\r\n')
@@ -431,9 +433,9 @@ describe('VMixResponseStreamReader', () => {
 	it('rejects empty messages silently', async () => {
 		const reader = new VMixResponseStreamReader()
 
-		const onMessage = jest.fn()
+		const onMessage = vi.fn()
 		reader.on('response', onMessage)
-		const onError = jest.fn()
+		const onError = vi.fn()
 		reader.on('error', onError)
 
 		reader.processIncomingData('VERSION OK 27.0.0.49\r\n')
@@ -463,9 +465,9 @@ describe('VMixResponseStreamReader', () => {
 	it('rejects invalid messages and emits error', async () => {
 		const reader = new VMixResponseStreamReader()
 
-		const onMessage = jest.fn()
+		const onMessage = vi.fn()
 		reader.on('response', onMessage)
-		const onError = jest.fn()
+		const onError = vi.fn()
 		reader.on('error', onError)
 
 		reader.processIncomingData('VERSION OK 27.0.0.49\r\n')

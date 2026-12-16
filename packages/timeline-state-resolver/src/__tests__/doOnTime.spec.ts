@@ -1,3 +1,5 @@
+import { beforeEach, describe, expect, test, vi } from 'vitest'
+
 import { DoOnTime, SendMode } from '../devices/doOnTime.js'
 import { MockTime } from './mockTime.js'
 
@@ -11,16 +13,16 @@ describe('DoOnTime', () => {
 		const d = new DoOnTime(() => {
 			return mockTime.now
 		}, SendMode.BURST)
-		const onError = jest.fn((...args) => {
+		const onError = vi.fn((...args) => {
 			console.log(...args)
 		})
-		const onSlowCommand = jest.fn()
+		const onSlowCommand = vi.fn()
 
 		d.on('error', onError)
 		d.on('slowCommand', onSlowCommand)
 		expect(Date.now()).toEqual(10000)
 
-		const f = jest.fn()
+		const f = vi.fn()
 
 		d.queue(10100, undefined, () => {
 			f('a', Date.now())
@@ -62,15 +64,15 @@ describe('DoOnTime', () => {
 				limitSlowSentCommand: 50,
 			}
 		)
-		const onError = jest.fn((...args) => {
+		const onError = vi.fn((...args) => {
 			console.log(...args)
 		})
-		const onSlowCommand = jest.fn()
+		const onSlowCommand = vi.fn()
 		d.on('error', onError)
 		d.on('slowCommand', onSlowCommand)
 		expect(Date.now()).toEqual(10000)
 
-		const f = jest.fn()
+		const f = vi.fn()
 
 		// Default queue:
 		d.queue(10100, undefined, async () => {
@@ -108,15 +110,15 @@ describe('DoOnTime', () => {
 				limitSlowSentCommand: 50,
 			}
 		)
-		const onError = jest.fn((...args) => {
+		const onError = vi.fn((...args) => {
 			console.log(...args)
 		})
-		const onSlowCommand = jest.fn()
+		const onSlowCommand = vi.fn()
 		d.on('error', onError)
 		d.on('slowCommand', onSlowCommand)
 		expect(Date.now()).toEqual(10000)
 
-		const f = jest.fn()
+		const f = vi.fn()
 
 		d.queue(10100, 'queue_a', async () => {
 			f('a', Date.now())

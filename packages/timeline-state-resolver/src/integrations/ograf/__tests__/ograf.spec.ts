@@ -1,4 +1,4 @@
-/* eslint-disable jest/expect-expect */
+/* eslint-disable vitest/expect-expect */
 import { DeviceTimelineStateObject } from 'timeline-state-resolver-api'
 import {
 	DeviceType,
@@ -6,18 +6,19 @@ import {
 	TimelineContentOgrafAny,
 	TimelineContentTypeOgraf,
 } from 'timeline-state-resolver-types'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { getDeviceContext } from '../../__tests__/testlib.js'
 import { OGrafDevice } from '../index.js'
 import { OGrafDeviceState } from '../ografState.js'
 import { OGrafDeviceCommand } from '../types.js'
 
-const MOCKED_SOCKET_GET = jest.fn()
-const MOCKED_SOCKET_POST = jest.fn()
-const MOCKED_SOCKET_PUT = jest.fn()
-const MOCKED_SOCKET_DELETE = jest.fn()
+const MOCKED_SOCKET_GET = vi.fn()
+const MOCKED_SOCKET_POST = vi.fn()
+const MOCKED_SOCKET_PUT = vi.fn()
+const MOCKED_SOCKET_DELETE = vi.fn()
 
-jest.mock('got', () => {
+vi.mock('got', () => {
 	const gotMethod = (url: any, options: any) => {
 		let method = 'GET'
 		if (options?.method) method = options.method.toUpperCase()

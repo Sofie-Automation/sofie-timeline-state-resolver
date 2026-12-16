@@ -13,6 +13,7 @@ import {
 	VIZMSETransitionType,
 } from 'timeline-state-resolver-types'
 import _ from 'underscore'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
 
 import * as net from '../../../__mocks__/net.js'
 import * as vConnection from '../../../__mocks__/v-connection.js'
@@ -30,11 +31,9 @@ type VRundownMocked = vConnection.VRundownMocked
 
 async function setupDevice() {
 	let device: ThreadedClass<VizMSEDevice> = undefined as any
-	const commandReceiver0 = jest.fn<Promise<any>, Parameters<typeof device._defaultCommandReceiver>>(
-		async (...args) => {
-			return device._defaultCommandReceiver(...args)
-		}
-	)
+	const commandReceiver0 = vi.fn<Promise<any>, Parameters<typeof device._defaultCommandReceiver>>(async (...args) => {
+		return device._defaultCommandReceiver(...args)
+	})
 
 	const myChannelMapping0: Mapping<SomeMappingVizMSE> = {
 		device: DeviceType.VIZMSE,
@@ -55,7 +54,7 @@ async function setupDevice() {
 		multiThreadedResolver: false,
 		getCurrentTime: mockTime.getCurrentTime,
 	})
-	const onError = jest.fn()
+	const onError = vi.fn()
 	myConductor.on('error', onError)
 
 	myConductor.setTimelineAndMappings([], myChannelMapping)
@@ -82,8 +81,8 @@ async function setupDevice() {
 const mockTime = new MockTime()
 
 describe('vizMSE', () => {
-	jest.mock('@tv2media/v-connection', () => vConnection)
-	jest.mock('net', () => net)
+	vi.mock('@tv2media/v-connection', () => vConnection)
+	vi.mock('net', () => net)
 
 	// const orgSetTimeout = setTimeout
 
@@ -494,9 +493,9 @@ describe('vizMSE', () => {
 			multiThreadedResolver: false,
 			getCurrentTime: mockTime.getCurrentTime,
 		})
-		const onError = jest.fn()
+		const onError = vi.fn()
 		myConductor.on('error', onError)
-		const onWarning = jest.fn()
+		const onWarning = vi.fn()
 		myConductor.on('warning', onWarning)
 
 		await myConductor.init()
@@ -543,7 +542,7 @@ describe('vizMSE', () => {
 			},
 		})
 		const device = myConductor.connectionManager.getConnection('myViz')!.device
-		const connectionChanged = jest.fn()
+		const connectionChanged = vi.fn()
 		await device.on('connectionChanged', connectionChanged)
 
 		const mse = _.last(getMockMSEs()) as MSEMock
@@ -581,7 +580,7 @@ describe('vizMSE', () => {
 		expect(onWarning).toHaveBeenCalledTimes(0)
 	})
 	test('clear all elements', async () => {
-		const commandReceiver0 = jest.fn(async () => {
+		const commandReceiver0 = vi.fn(async () => {
 			return Promise.resolve()
 		})
 		const myChannelMapping0: Mapping<SomeMappingVizMSE> = {

@@ -1,3 +1,5 @@
+import { describe, expect, test } from 'vitest'
+
 import { Easing } from '../../../timeline-state-resolver/src/devices/transitions/easings.js'
 import { OSCEasingType } from '../index.js'
 

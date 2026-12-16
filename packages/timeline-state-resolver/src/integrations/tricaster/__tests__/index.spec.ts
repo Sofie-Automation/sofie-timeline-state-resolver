@@ -11,6 +11,8 @@ import {
 	TriCasterMixEffect,
 	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
+import type { Mock } from 'vitest'
 
 import { getDeviceContext } from '../../__tests__/testlib.js'
 import { literal } from '../../../lib.js'
@@ -18,18 +20,18 @@ import { TriCasterDevice } from '../index.js'
 import { TriCasterConnection, TriCasterConnectionEvents } from '../triCasterConnection.js'
 import { wrapIntoResolvedInstance } from './helpers.js'
 
-const MOCK_CONNECT = jest.fn()
-const MOCK_CLOSE = jest.fn()
+const MOCK_CONNECT = vi.fn()
+const MOCK_CLOSE = vi.fn()
 
-jest.mock('../triCasterConnection', () => ({
-	TriCasterConnection: jest.fn().mockImplementation(() => {
+vi.mock('../triCasterConnection', () => ({
+	TriCasterConnection: vi.fn().mockImplementation(() => {
 		return new TriCasterConnectionMock()
 	}),
 }))
 
 describe('TriCasterDevice', () => {
 	beforeEach(() => {
-		;(TriCasterConnection as unknown as jest.Mock).mockClear()
+		;(TriCasterConnection as unknown as Mock).mockClear()
 		MOCK_CONNECT.mockClear()
 		MOCK_CLOSE.mockClear()
 	})

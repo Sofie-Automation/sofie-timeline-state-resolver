@@ -1,4 +1,4 @@
-/* eslint-disable jest/expect-expect */
+/* eslint-disable vitest/expect-expect */
 import { getResolvedState, resolveTimeline } from 'superfly-timeline'
 import { DeviceTimelineState, DeviceTimelineStateObject } from 'timeline-state-resolver-api'
 import {
@@ -13,6 +13,8 @@ import {
 	TSRTimeline,
 	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
+import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
+import type { Mock } from 'vitest'
 
 import { waitUntil } from '../../../__tests__/lib.js'
 import { MockTime } from '../../../__tests__/mockTime.js'
@@ -26,7 +28,7 @@ import { QuantelCommandWithContext, QuantelDevice } from '../index.js'
 import { QuantelCommandType, QuantelState } from '../types.js'
 import { setupQuantelGatewayMock } from './quantelGatewayMock.js'
 
-async function getInitialisedQuantelDevice(clearMock?: jest.Mock) {
+async function getInitialisedQuantelDevice(clearMock?: Mock) {
 	const dev = new QuantelDevice(getDeviceContext())
 	await dev.init({
 		gatewayUrl: 'localhost:3000',
@@ -1569,7 +1571,7 @@ describe('Quantel Device', () => {
 		})
 	})
 	describe('with StateHandler', () => {
-		const MOCK_SEND_COMMAND = jest.fn()
+		const MOCK_SEND_COMMAND = vi.fn()
 		const CONTEXT = {
 			deviceId: 'unitTests0',
 			logger: {

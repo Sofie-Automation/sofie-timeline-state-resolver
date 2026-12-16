@@ -5,6 +5,7 @@ import {
 	TSRTimelineObj,
 	DeviceType as Types_DeviceType,
 } from 'timeline-state-resolver-types'
+import { describe, expect, test } from 'vitest'
 
 // These imports are pointed to what external libraries will import
 // eslint-disable-next-line n/no-missing-import

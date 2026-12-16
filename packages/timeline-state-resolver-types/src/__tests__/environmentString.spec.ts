@@ -1,3 +1,5 @@
+import { afterEach, describe, expect, test } from 'vitest'
+
 import { dereferenceEnvironmentStringIfNeeded, dereferenceEnvironmentStringsIfIndicated } from '../environmentString.js'
 import type { EnvironmentString } from '../environmentString.js'
 

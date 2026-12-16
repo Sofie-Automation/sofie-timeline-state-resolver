@@ -1,3 +1,4 @@
+import { describe, expect, test } from 'vitest'
 import type { DeviceEntry } from 'timeline-state-resolver-api'
 
 import { getDeviceContext } from '../../integrations/__tests__/testlib.js'

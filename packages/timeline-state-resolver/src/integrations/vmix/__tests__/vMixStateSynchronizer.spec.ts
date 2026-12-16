@@ -1,3 +1,5 @@
+import { describe, expect, it } from 'vitest'
+
 import { VMixStateSynchronizer } from '../vMixStateSynchronizer.js'
 import { ADDED_INPUT_NAME_1, ADDED_INPUT_NAME_2, makeMockFullState, makeMockReportedState } from './mockState.js'
 

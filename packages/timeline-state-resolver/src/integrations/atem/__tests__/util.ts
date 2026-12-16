@@ -3,6 +3,7 @@ import { promisify } from 'util'
 import * as AtemConnection from 'atem-connection'
 import { ISerializableCommand } from 'atem-connection/dist/commands'
 import { AtemOptions } from 'timeline-state-resolver-types'
+import { expect } from 'vitest'
 
 import { getDeviceContext } from '../../__tests__/testlib.js'
 import { literal } from '../../../lib.js'

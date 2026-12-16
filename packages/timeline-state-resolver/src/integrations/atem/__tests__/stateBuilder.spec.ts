@@ -30,6 +30,7 @@ import {
 	TimelineContentTypeAtem,
 	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
+import { describe, expect, test, vi } from 'vitest'
 
 import { makeDeviceTimelineStateObject } from '../../../__mocks__/objects.js'
 import { cloneDeep } from '../../../lib.js'
@@ -815,7 +816,7 @@ describe('AtemStateBuilder', () => {
 
 	describe('USK Conflict Detection', () => {
 		test('Detects conflict when both legacy and new USK control are used', async () => {
-			const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation()
+			const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation()
 
 			const myLayerMapping: Mappings = {
 				legacyLayer: {

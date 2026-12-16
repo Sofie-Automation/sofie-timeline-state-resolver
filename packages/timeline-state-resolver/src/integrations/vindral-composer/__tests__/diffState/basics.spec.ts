@@ -1,3 +1,5 @@
+import { describe, expect, test } from 'vitest'
+
 import { EMPTY_STATE, MAPPINGS } from '../lib.js'
 import { compareStates } from './helpers.js'
 

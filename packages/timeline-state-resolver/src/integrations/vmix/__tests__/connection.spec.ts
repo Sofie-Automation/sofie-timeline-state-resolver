@@ -1,6 +1,7 @@
-/* eslint-disable @typescript-eslint/unbound-method */
-import { mock } from 'jest-mock-extended'
 import { VMixCommand } from 'timeline-state-resolver-types'
+import { describe, expect, it } from 'vitest'
+/* eslint-disable @typescript-eslint/unbound-method */
+import { mock } from 'vitest-mock-extended'
 
 import { VMixCommandSender, VMixConnection } from '../connection.js'
 
