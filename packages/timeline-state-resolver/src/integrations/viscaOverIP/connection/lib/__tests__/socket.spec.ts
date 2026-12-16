@@ -1,9 +1,13 @@
 import { createSocket, RemoteInfo, Socket } from 'dgram'
+import { DeviceType } from 'timeline-state-resolver-types'
+import { CommandExecutor } from '../../../../../service/commandExecutor.js'
+import { DevicesDict } from '../../../../../service/devices.js'
+import { ViscaOverIpCommandWithContext } from '../../../diff.js'
 import { CommandType, PresetOperation, ZoomDirection } from '../../enums.js'
 import { ViscaUdpSocket } from '../socket.js'
 import { PresetCommand, ZoomCommand } from '../../commands/visca/index.js'
 
-const ACK = [0x90, 0x41, 0xff]
+const COMPLETION = [0x90, 0x51, 0xff]
 
 const zoomCommand = new ZoomCommand(ZoomDirection.TeleVariable, 3)
 const presetCommand = new PresetCommand(PresetOperation.Recall, 1)
@@ -63,11 +67,48 @@ describe('ViscaUdpSocket', () => {
 		socket['_maxRetries'] = 1
 		const first = socket.sendCommand(presetCommand)
 		const second = socket.sendCommand(zoomCommand)
-		replies = [[], [], [], [ACK]]
+		replies = [[], [], [], [COMPLETION]]
 
 		await expect(first).rejects.toThrow('Timed out')
 		await expect(second).resolves.toBeUndefined()
 		expect(new Set(received).size).toBe(2)
+	})
+
+	it('rejects a command which is interrupted by a control reply', async () => {
+		await connect()
+		const command = socket.sendCommand(zoomCommand).catch((e: Error) => e.message)
+		socket['_receivePacket'](Buffer.from([0x02, 0x01, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x01]), {})
+
+		expect(await command).toBe('Unexpected reply')
+	})
+
+	it('sends the commands of successive states in order', async () => {
+		await connect()
+		replies = [[COMPLETION], [COMPLETION], [COMPLETION]]
+
+		const newPresetCommand = new PresetCommand(PresetOperation.Recall, 2)
+		const wrap = (command: ViscaOverIpCommandWithContext['command']): ViscaOverIpCommandWithContext => ({
+			command,
+			context: '',
+			timelineObjId: '',
+		})
+		const logger = { debug: jest.fn(), info: jest.fn(), warn: jest.fn(), error: jest.fn() }
+		const executor = new CommandExecutor<unknown, ViscaOverIpCommandWithContext>(
+			logger,
+			DevicesDict[DeviceType.VISCA_OVER_IP].executionMode({}),
+			async ({ command }) => {
+				await socket.sendCommand(command)
+			}
+		)
+
+		// The StateHandler doesn't wait for the commands of one state before executing the next
+		await Promise.all([
+			executor.executeCommands([wrap(zoomCommand), wrap(presetCommand)]),
+			executor.executeCommands([wrap(newPresetCommand)]),
+		])
+
+		expect(logger.error).not.toHaveBeenCalled()
+		expect(received).toEqual([zoomCommand, presetCommand, newPresetCommand].map((c) => c.serialize().toString('hex')))
 	})
 
 	it('rejects pending commands and stops its timers on disconnect', async () => {
@@ -86,7 +127,7 @@ describe('ViscaUdpSocket', () => {
 		await connect()
 		await socket.disconnect()
 		await connect()
-		replies = [[ACK]]
+		replies = [[COMPLETION]]
 		await expect(socket.sendCommand(zoomCommand)).resolves.toBeUndefined()
 	})
 
