@@ -1,13 +1,12 @@
 import * as fs from 'fs'
 import * as path from 'path'
+import { pathToFileURL } from 'url'
 
 import * as chokidar from 'chokidar'
 import { Datastore, DeviceOptionsAny, Mappings, TSREventTypesMap, TSRTimeline } from 'timeline-state-resolver-types'
 import * as _ from 'underscore'
 
 import { TSRHandler } from './tsrHandler.js'
-
-// import { TSRHandler } from './tsrHandler'
 
 console.log('Starting Quick-TSR')
 
@@ -53,17 +52,22 @@ const currentInput: Input = {
 let applyingNewInput = false
 let tsr = new TSRHandler()
 let tsrInitialised = false
+let reloadQueue = Promise.resolve()
 function reloadInput(changed?: { path: string; stats: fs.Stats | undefined }) {
+	// Run these one at a time, so that an older version of a file can't replace a newer one
+	reloadQueue = reloadQueue.then(async () => doReloadInput(changed)).catch(console.error)
+}
+async function doReloadInput(changed?: { path: string; stats: fs.Stats | undefined }) {
 	const newInput: Input = pendingInput ?? structuredClone(currentInput)
 	pendingInput = newInput
 
-	_.each(getAllFilesInDirectory(inputDir), (filePath) => {
+	for (const filePath of getAllFilesInDirectory(inputDir)) {
 		// Absolute path so input folders outside this package (e.g. another repo) resolve correctly.
-		const requirePath = path.resolve(filePath)
+		const importPath = path.resolve(filePath)
 
-		if (requirePath.match(/[/\\]_/)) {
+		if (importPath.match(/[/\\]_/)) {
 			// ignore and folders files that begin with "_"
-			return
+			continue
 		}
 
 		if (filePath.match(/\.ts$/)) {
@@ -72,15 +76,13 @@ function reloadInput(changed?: { path: string; stats: fs.Stats | undefined }) {
 				const changedNorm = path.normalize(changed.path)
 				const fileNorm = path.normalize(filePath)
 				if (changedNorm !== fileNorm && path.resolve(changedNorm) !== path.resolve(fileNorm)) {
-					return
+					continue
 				}
 			}
 
-			delete require.cache[require.resolve(requirePath)]
-
 			try {
-				// eslint-disable-next-line @typescript-eslint/no-require-imports
-				const fileContents = require(requirePath)
+				// The query makes this load the current version of the file, as modules can't be removed from the cache
+				const fileContents = await import(`${pathToFileURL(importPath).href}?t=${Date.now()}`)
 
 				const fileInput: TSRInput = fileContents.input || {}
 
@@ -117,10 +119,10 @@ function reloadInput(changed?: { path: string; stats: fs.Stats | undefined }) {
 					})
 				}
 			} catch (e) {
-				console.error(`Failed to load file: ${requirePath}`, e)
+				console.error(`Failed to load file: ${importPath}`, e)
 			}
 		}
-	})
+	}
 
 	// react to changes:
 	triggerApplyNewInput()
@@ -152,6 +154,8 @@ function triggerApplyNewInput() {
 		.catch(console.error)
 		.finally(() => {
 			applyingNewInput = false
+			// Apply anything that changed in the meantime
+			triggerApplyNewInput()
 		})
 }
 async function applyNewInput(newInput: Input): Promise<void> {

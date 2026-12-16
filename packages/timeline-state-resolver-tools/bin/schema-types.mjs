@@ -473,7 +473,7 @@ export type DeviceOptions${dirId} = DeviceOptionsBase<DeviceType.${deviceTypeId}
 
 		await fs.writeFile(outputFilePath, output)
 
-		indexFile += `\nexport * from './${dir}'`
+		indexFile += `\nexport * from './${dir}.js'`
 		if (isMainRepository) {
 			indexFile += `\nimport type { ${dirId}DeviceTypes } from './${dir}.js'`
 		} else {

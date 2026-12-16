@@ -4,6 +4,15 @@
 	"description": "Have timeline, control stuff",
 	"main": "dist/tsr-api.js",
 	"typings": "dist/tsr-api.d.ts",
+	"type": "module",
+	"exports": {
+		".": {
+			"types": "./dist/tsr-api.d.ts",
+			"tsr-source": "./src/tsr-api.ts",
+			"default": "./dist/tsr-api.js"
+		},
+		"./package.json": "./package.json"
+	},
 	"license": "MIT",
 	"repository": {
 		"type": "git",

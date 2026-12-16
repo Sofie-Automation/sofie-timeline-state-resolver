@@ -1,10 +1,9 @@
 import { Complete } from 'atem-state/dist/util'
 import { DeviceTimelineStateObject } from 'timeline-state-resolver-api'
-import { TSRTimelineContent } from 'timeline-state-resolver-types'
-import { TimelineObject } from 'timeline-state-resolver-types/dist/superfly-timeline'
+import { Timeline, TSRTimelineContent } from 'timeline-state-resolver-types'
 
 export function makeDeviceTimelineStateObject<TContent extends TSRTimelineContent>(
-	object: TimelineObject<TContent>
+	object: Timeline.TimelineObject<TContent>
 ): DeviceTimelineStateObject<TContent> {
 	if (Array.isArray(object.enable)) throw new Error('Enable cannot be an array')
 	if (typeof object.enable.start !== 'number') throw new Error('Enable must have numeric start')

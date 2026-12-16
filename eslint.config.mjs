@@ -13,6 +13,23 @@ const extendedRules = await generateEslintConfig({
 })
 
 extendedRules.push({
+	files: ['**/*.ts'],
+	rules: {
+		'n/no-missing-import': [
+			'error',
+			{
+				resolverConfig: {
+					// The default aliases drop the js version, breaking the /dist imports
+					extensionAlias: {
+						'.js': ['.ts', '.js'],
+					},
+				},
+			},
+		],
+	},
+})
+
+extendedRules.push({
 	files: ['./packages/timeline-state-resolver/**/*.ts'],
 	rules: {
 		// Temporary disable rules
