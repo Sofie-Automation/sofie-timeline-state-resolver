@@ -1007,6 +1007,41 @@ describe('vizMSE timeline', () => {
 			]
 		`)
 		})
+
+		test('activating another playlist with clearAll clears the engines', async () => {
+			const { device, mockEngines, runUntil } = await setup({ clearAllCommands: ['RENDERER SET_OBJECT '] })
+			const sentToEngines = mockEngines(['FULL1'])
+
+			await device.executeAction(VizMSEActions.Activate, { activeRundownPlaylistId: 'p0', clearAll: true })
+			await runUntil(5000)
+			expect(sentToEngines).toEqual(['0 FULL1.host:6100 "RENDERER SET_OBJECT "'])
+
+			// Not when it is already active
+			await device.executeAction(VizMSEActions.Activate, { activeRundownPlaylistId: 'p0', clearAll: true })
+			await runUntil(10000)
+			expect(sentToEngines).toHaveLength(1)
+
+			await device.executeAction(VizMSEActions.Activate, { activeRundownPlaylistId: 'p1', clearAll: true })
+			await runUntil(15000)
+			expect(sentToEngines).toEqual([
+				'0 FULL1.host:6100 "RENDERER SET_OBJECT "',
+				'10000 FULL1.host:6100 "RENDERER SET_OBJECT "',
+			])
+		})
+
+		test('only the elements of the active playlist are preloaded, with onlyPreloadActivePlaylist', async () => {
+			const { device, runUntil, takeSent } = await setup({ preloadAllElements: true, onlyPreloadActivePlaylist: true })
+			await device.executeAction(VizMSEActions.Activate, { activeRundownPlaylistId: 'p1' })
+			await runUntil(5000)
+			takeSent()
+
+			await device.handleExpectedPlayoutItems([
+				{ vcpid: 1, channel: 'FULL1', rundownId: 'r0', playlistId: 'p0' },
+				{ vcpid: 2, channel: 'FULL1', rundownId: 'r1', playlistId: 'p1' },
+			])
+			await runUntil(6000)
+			expect(takeSent().filter((sent) => sent.includes('createElement'))).toEqual(['5000 createElement pilot:2@FULL1'])
+		})
 	})
 
 	describe('other actions', () => {

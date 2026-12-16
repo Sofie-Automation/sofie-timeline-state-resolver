@@ -238,7 +238,7 @@ export class VizMSEDevice extends DeviceWithState<VizMSEState, VizMSEDeviceTypes
 			}
 		}
 
-		const activeRundownPlaylistId = payload.activeRundownPlaylist
+		const activeRundownPlaylistId = payload.activeRundownPlaylistId
 		const previousPlaylistId = this._vizmseManager?.activeRundownPlaylistId
 
 		await this._vizmseManager.activate(activeRundownPlaylistId)
