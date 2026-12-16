@@ -1,4 +1,5 @@
 import { EventEmitter } from 'node:events'
+import { fileURLToPath } from 'node:url'
 
 import PQueue from 'p-queue'
 import {
@@ -8,7 +9,7 @@ import {
 	TimelineObject,
 	TimelineState,
 } from 'superfly-timeline'
-import { MemUsageReport, threadedClass, ThreadedClass, ThreadedClassManager } from 'threadedclass'
+import threadedClassPkg, { MemUsageReport, ThreadedClass, ThreadedClassManager } from 'threadedclass'
 import {
 	Datastore,
 	DeviceOptionsBase,
@@ -55,6 +56,9 @@ const RESOLVE_LIMIT_TIME = 10 * 1000
 export type TimelineTriggerTimeResult = Array<{ id: string; time: number }>
 
 export { Device } from './devices/device.js'
+
+// Node can't detect this as a named export of the CommonJS package
+const { threadedClass } = threadedClassPkg
 
 export interface ConductorOptions {
 	// devices: {
@@ -237,7 +241,7 @@ export class Conductor extends EventEmitter<ConductorEvents> {
 	 */
 	public async init(): Promise<void> {
 		this._resolver = await threadedClass<AsyncResolver, typeof AsyncResolver>(
-			'../dist/AsyncResolver.js',
+			fileURLToPath(new URL('../dist/AsyncResolver.js', import.meta.url)),
 			'AsyncResolver',
 			[
 				(r) => {

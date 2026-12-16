@@ -1,7 +1,7 @@
 //ES6 example code based on playVideoInCaspar.ts
 //copy and paste it to your own project
 
-const { Conductor, DeviceType, MappingCasparCGType } = require('timeline-state-resolver')
+import { Conductor, DeviceType, MappingCasparCGType } from 'timeline-state-resolver'
 
 // Initialize TimelineStateResolver:
 const tsrConductor = new Conductor()

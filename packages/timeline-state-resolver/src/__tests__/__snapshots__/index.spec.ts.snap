@@ -11,6 +11,7 @@ exports[`index > imports 1`] = `
   "AtemStatusMessages",
   "AtemTransitionSelection",
   "AtemTransitionStyle",
+  "BaseRemoteDeviceIntegration",
   "BlendMode",
   "BorderBevel",
   "CasparCGActionErrorCode",

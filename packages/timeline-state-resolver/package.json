@@ -4,9 +4,14 @@
 	"description": "Have timeline, control stuff",
 	"main": "dist/index.js",
 	"typings": "dist/index.d.ts",
-	"module": "dist/module/index.js",
-	"browser": "dist/browser/index.js",
-	"type": "commonjs",
+	"type": "module",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
+		},
+		"./package.json": "./package.json"
+	},
 	"license": "MIT",
 	"repository": {
 		"type": "git",

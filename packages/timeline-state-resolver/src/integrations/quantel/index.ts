@@ -14,7 +14,7 @@ import {
 	StatusCode,
 	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
-import { QuantelGateway } from 'tv-automation-quantel-gateway-client'
+import quantelClient, { QuantelGateway } from 'tv-automation-quantel-gateway-client'
 import type { CommandWithContext, Device, DeviceContextAPI, DeviceTimelineState } from 'timeline-state-resolver-api'
 
 import { QuantelManager } from './connection.js'
@@ -50,7 +50,7 @@ export class QuantelDevice implements Device<QuantelDeviceTypes, QuantelState, Q
 
 	async init(options: QuantelOptions): Promise<boolean> {
 		this.options = options
-		this._quantel = new QuantelGateway()
+		this._quantel = new quantelClient.QuantelGateway()
 		this._quantel.on('error', (e) => this.context.logger.error('Quantel.QuantelGateway', e))
 		this._quantelManager = new QuantelManager(this._quantel, () => this.context.getCurrentTime(), {
 			allowCloneClips: options.allowCloneClips,

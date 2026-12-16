@@ -1,5 +1,5 @@
 import { createMSE, MSE } from '@tv2media/v-connection'
-import { HTTPClientError, HTTPServerError } from '@tv2media/v-connection/dist/msehttp'
+import { HTTPClientError, HTTPServerError } from '@tv2media/v-connection/dist/msehttp.js'
 import {
 	ActionExecutionResult,
 	ActionExecutionResultCode,
