@@ -24,8 +24,8 @@ export class ViscaDevice extends EventEmitter {
 		this._socket.connect(this._address)
 	}
 
-	disconnect() {
-		this._socket.disconnect().catch((reason) => this.log?.(reason))
+	async disconnect(): Promise<void> {
+		await this._socket.disconnect()
 	}
 
 	get address() {

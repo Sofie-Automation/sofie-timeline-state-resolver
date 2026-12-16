@@ -53,7 +53,7 @@ export class ViscaOverIpDevice implements Device<
 
 	async terminate(): Promise<void> {
 		this._terminated = true
-		this.connection?.disconnect()
+		await this.connection?.disconnect()
 	}
 
 	get connected(): boolean {
