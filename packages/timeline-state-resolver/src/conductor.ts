@@ -820,10 +820,13 @@ export class Conductor extends EventEmitter<ConductorEvents> {
 	private resyncDeviceStates(deviceId: string) {
 		this._actionQueue
 			.add(() => {
+				const deviceStates = this._deviceStates[deviceId]
+				if (!deviceStates) return // Nothing has been sent to the device yet
+
 				const toBeFilled = _.compact([
 					// shallow clone so we don't reverse the array in place
-					[...this._deviceStates[deviceId]].reverse().find((s) => s.state.time <= this.getCurrentTime()), // one state before now
-					...this._deviceStates[deviceId].filter((s) => s.state.time > this.getCurrentTime()), // all states after now
+					[...deviceStates].reverse().find((s) => s.state.time <= this.getCurrentTime()), // one state before now
+					...deviceStates.filter((s) => s.state.time > this.getCurrentTime()), // all states after now
 				])
 
 				for (const s of toBeFilled) {

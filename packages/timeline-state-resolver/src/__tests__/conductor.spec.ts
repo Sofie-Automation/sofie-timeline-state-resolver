@@ -584,6 +584,67 @@ describe('Conductor', () => {
 		// }
 	})
 
+	describe('device requests its states again', () => {
+		async function setup(objects: Array<[start: number, end: number]>) {
+			const conductor = new Conductor({ multiThreadedResolver: false, getCurrentTime: () => Date.now() })
+			const onError = jest.fn()
+			conductor.on('error', onError)
+			await conductor.init()
+			await addConnections(conductor.connectionManager, {
+				device0: { type: DeviceType.ABSTRACT, options: {} },
+			})
+			const device = await getMockDeviceWrapper(conductor, 'device0')
+
+			const startTime = mockTime.now
+			const setTimeline = () =>
+				conductor.setTimelineAndMappings(
+					objects.map(([start, end], i) => ({
+						id: `obj${i}`,
+						enable: { start: startTime + start, end: startTime + end },
+						layer: 'myLayer0',
+						content: { deviceType: DeviceType.ABSTRACT },
+					})),
+					{ myLayer0: { device: DeviceType.ABSTRACT, deviceId: 'device0', options: {} } }
+				)
+			/** The states which the device has been given since the last call to this */
+			const takeStates = () => {
+				const states = device.handleState.mock.calls.map(([state]) =>
+					`${state.time - startTime} ${state.objects.map((obj) => obj.id).join(',')}`.trim()
+				)
+				device.handleState.mockClear()
+				return states
+			}
+
+			return { conductor, device, onError, setTimeline, takeStates }
+		}
+
+		test('the current state is sent again', async () => {
+			const { conductor, device, onError, setTimeline, takeStates } = await setup([[-1000, 60000]])
+			setTimeline()
+			await mockTime.advanceTimeTicks(1000)
+			const states = takeStates()
+			expect(states[states.length - 1]).toMatch(/obj0$/)
+
+			device.emit('resyncStates')
+			await mockTime.advanceTimeTicks(100)
+			expect(takeStates()).toEqual([states[states.length - 1]])
+
+			expect(onError).not.toHaveBeenCalled()
+			await conductor.destroy()
+		})
+
+		test('nothing happens when there are no states yet', async () => {
+			const { conductor, device, onError, takeStates } = await setup([])
+
+			device.emit('resyncStates')
+			await mockTime.advanceTimeTicks(100)
+			expect(takeStates()).toEqual([])
+
+			expect(onError).not.toHaveBeenCalled()
+			await conductor.destroy()
+		})
+	})
+
 	test('estimateResolveTime', () => {
 		// Ensure that the resolveTime follows a certain curve:
 		expect([

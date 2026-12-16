@@ -295,6 +295,7 @@ describe('CasparCG', () => {
 				skipVirginCheck: true,
 			},
 		})
+		await mockTime.advanceTimeToTicks(10050) // Wait until connected
 
 		myConductor.setTimelineAndMappings(
 			[
@@ -1966,7 +1967,7 @@ describe('CasparCG', () => {
 			},
 		})
 
-		await mockTime.advanceTimeToTicks(10000)
+		await mockTime.advanceTimeToTicks(10050) // Wait until connected
 		commandReceiver0.mockClear()
 
 		myConductor.setTimelineAndMappings(
@@ -2033,7 +2034,7 @@ describe('CasparCG', () => {
 			},
 		})
 
-		await mockTime.advanceTimeToTicks(10000)
+		await mockTime.advanceTimeToTicks(10050) // Wait until connected
 		commandReceiver0.mockClear()
 
 		myConductor.setTimelineAndMappings(
@@ -2099,7 +2100,7 @@ describe('CasparCG', () => {
 			},
 		})
 
-		await mockTime.advanceTimeToTicks(10000)
+		await mockTime.advanceTimeToTicks(10050) // Wait until connected
 		commandReceiver0.mockClear()
 
 		myConductor.setTimelineAndMappings(
@@ -2165,7 +2166,7 @@ describe('CasparCG', () => {
 			},
 		})
 
-		await mockTime.advanceTimeToTicks(10000)
+		await mockTime.advanceTimeToTicks(10050) // Wait until connected
 		commandReceiver0.mockClear()
 
 		myConductor.setTimelineAndMappings(
@@ -2299,7 +2300,7 @@ describe('CasparCG', () => {
 // 			commandReceiver: commandReceiver0,
 // 		})
 // 		myConductor.setTimelineAndMappings([], myLayerMapping)
-// 		await mockTime.advanceTimeToTicks(10000)
+// 		await mockTime.advanceTimeToTicks(10050) // Wait until connected
 
 // 		expect(commandReceiver0).toHaveBeenCalledTimes(0)
 

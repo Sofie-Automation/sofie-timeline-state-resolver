@@ -361,6 +361,7 @@ export class ConnectionManager extends EventEmitter<ConnectionManagerEvents> {
 		passEvent('debugState')
 		passEvent('connectionChanged')
 		passEvent('resetResolver')
+		passEvent('resyncStates')
 		passEvent('slowCommand')
 		passEvent('slowSentCommand')
 		passEvent('slowFulfilledCommand')
