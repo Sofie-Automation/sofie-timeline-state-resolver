@@ -68,5 +68,5 @@
       "yarn lint-fix"
     ]
   },
-  "packageManager": "yarn@4.13.0"
+  "packageManager": "yarn@4.19.0"
 }
