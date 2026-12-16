@@ -112,8 +112,8 @@ export class AsyncResolver extends EventEmitter<AsyncResolverEvents> {
 		}
 
 		// Then, resolve the timeline to be able to set "now" inside groups, relative to parents:
-		let dontIterateAgain = false
-		let wouldLikeToIterateAgain = false
+		let dontIterateAgain: boolean
+		let wouldLikeToIterateAgain: boolean
 
 		let resolvedTimeline: ResolvedTimeline
 		const fixObjects = (objs: TSRTimelineObj<TSRTimelineContent>[], parentObject?: TimelineObject) => {

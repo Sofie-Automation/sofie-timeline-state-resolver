@@ -7,7 +7,6 @@ import {
 	MappingSisyfosType,
 	TSRTimelineContent,
 	TimelineContentSisyfosAny,
-	Timeline,
 } from 'timeline-state-resolver-types'
 import * as OSC from '../../../__mocks__/osc.js'
 const MockOSC = OSC.MockOSC
@@ -1506,7 +1505,7 @@ function createTimelineState(objs: Record<string, SisyfosTimelineObject>): Devic
 				layer,
 				enable: { start: 0 },
 				priority: 1,
-				instance: { id: '@0', start: 0, end: null, references: [] } as Timeline.TimelineObjectInstance,
+				instance: { id: '@0', start: 0, end: null, references: [] },
 			} as DeviceTimelineStateObject<TSRTimelineContent>
 		}),
 	}

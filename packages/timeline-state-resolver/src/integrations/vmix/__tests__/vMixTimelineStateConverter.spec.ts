@@ -5,7 +5,6 @@ import {
 	Mapping,
 	MappingVmixType,
 	SomeMappingVmix,
-	Timeline,
 	TimelineContentTypeVMix,
 	TimelineContentVMixAny,
 	TSRTimelineContent,
@@ -53,7 +52,7 @@ function wrapInTimelineObject(
 		priority: 1,
 		content,
 		layer,
-		instance: { id: '@0', start: 0, end: null, references: [] } as Timeline.TimelineObjectInstance,
+		instance: { id: '@0', start: 0, end: null, references: [] },
 		...props,
 	} as DeviceTimelineStateObject<TimelineContentVMixAny>
 }

@@ -1,10 +1,9 @@
 #!/usr/bin/env node
-
-import { compile } from 'json-schema-to-typescript'
 import * as fs from 'fs/promises'
 import * as path from 'path'
+
+import { compile } from 'json-schema-to-typescript'
 import meow from 'meow'
-import { createRequire } from 'module'
 
 /** ********************************************************
  *
@@ -90,10 +89,11 @@ const toTitleCase = (s) => {
 
 let PrettierConf = undefined
 try {
-	const require = createRequire(import.meta.url)
 	// TODO - this doesn't work. perhaps this should be an argument too?
-	const confPath = require.resolve('@sofie-automation/code-standard-preset/.prettierrc.json')
-	PrettierConf = JSON.parse(await fs.readFile(confPath))
+	const { default: presetConf } = await import('@sofie-automation/code-standard-preset/prettier.config.mjs')
+	// The plugins and overrides are not relevant for the generated snippets
+	const { plugins: _plugins, overrides: _overrides, ...formattingConf } = presetConf
+	PrettierConf = Object.fromEntries(Object.entries(formattingConf).filter(([key]) => !key.startsWith('importOrder')))
 } catch (e) {
 	console.log(e)
 	console.warn(`Failed to resolve prettier config path, skipping prettier formatting`)
@@ -135,7 +135,10 @@ if (isMainRepository) {
 			bannerComment: '',
 		})
 
-		await fs.writeFile('../timeline-state-resolver-types/src/generated/action-schema.ts', BANNER + '\n' + actionSchema)
+		await fs.writeFile(
+			'../timeline-state-resolver-types/src/generated/action-schema.ts',
+			BANNER + '\n' + actionSchema
+		)
 	} catch (e) {
 		console.error('Error while generating action-schema.json, continuing...')
 		console.error(e)
@@ -184,7 +187,10 @@ if (isMainRepository) {
 			output += '\n' + actionTypes.join('\n')
 		}
 
-		await fs.writeFile('../timeline-state-resolver-types/src/generated/generic-ptz-actions.ts', BANNER + '\n' + output)
+		await fs.writeFile(
+			'../timeline-state-resolver-types/src/generated/generic-ptz-actions.ts',
+			BANNER + '\n' + output
+		)
 	} catch (e) {
 		console.error('Error while generating common-options.json, continuing...')
 		console.error(e)
@@ -369,7 +375,8 @@ for (const dir of dirs) {
 	}
 
 	if (importGenericTypes.size > 0) {
-		output = `import type { ${Array.from(importGenericTypes).join(', ')} } from './generic-ptz-actions.js'\n\n` + output
+		output =
+			`import type { ${Array.from(importGenericTypes).join(', ')} } from './generic-ptz-actions.js'\n\n` + output
 	}
 
 	if (actionDefinitions.length > 0) {

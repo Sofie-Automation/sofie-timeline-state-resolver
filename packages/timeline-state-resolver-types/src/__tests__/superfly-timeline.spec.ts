@@ -36,8 +36,7 @@ describe('superfly-timeline', () => {
 	test('Types', () => {
 		function returnType<A>(): A {
 			// nothing
-			let a: any
-			return a
+			return undefined as any
 		}
 		// Note: these checks are not caught by the test, but by the type-check
 

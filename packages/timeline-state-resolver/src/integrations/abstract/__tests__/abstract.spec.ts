@@ -35,7 +35,7 @@ describe('Abstract device', () => {
 		}
 		const resultState = device.convertTimelineStateToDeviceState(testState)
 		expect(resultState).toBeTruthy()
-		expect(resultState).toEqual({} as AbstractDeviceState)
+		expect(resultState).toEqual({})
 	})
 
 	describe('diffState', () => {

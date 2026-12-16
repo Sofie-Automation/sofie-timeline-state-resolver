@@ -674,18 +674,17 @@ export class VizMSEManager extends EventEmitter {
 	 */
 	private async _checkPrepareElement(content: VizMSEPlayoutItemContentInstance, fromPrepare?: boolean) {
 		const cachedElement = this._getCachedElement(content)
-		let vElement = cachedElement ? cachedElement.element : undefined
 		if (cachedElement) {
 			cachedElement.toDelete = false
 		}
-		if (!vElement) {
+		if (!cachedElement?.element) {
 			const elementHash = VizMSEManager._getElementHash(content)
 			if (!fromPrepare) {
 				this.emit('warning', `Late preparation of element "${elementHash}"`)
 			} else {
 				this.emit('debug', `VizMSE: preparing new "${elementHash}"`)
 			}
-			vElement = await this._prepareNewElement(content)
+			await this._prepareNewElement(content)
 
 			if (!fromPrepare) await this._wait(100) // wait a bit, because taking isn't possible right away anyway at this point
 		}

@@ -1,6 +1,8 @@
 import { setupVmixMock } from './vmixMock.js'
 import { VMixConnection } from '../connection.js'
 
+jest.mock('net', () => jest.requireActual('../../../__mocks__/net.js'))
+
 const orgSetTimeout = setTimeout
 
 async function wait(time = 1) {

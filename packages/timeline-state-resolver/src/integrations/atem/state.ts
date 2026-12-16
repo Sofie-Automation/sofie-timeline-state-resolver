@@ -171,7 +171,7 @@ export type AtemDeviceState = DeviceState & { controlValues?: Record<string, str
  */
 export function applyAddressStateToAtemState(deviceState: DeviceState, addrState: AnyAddressState) {
 	const getMe = (index: number) => {
-		return AtemStateUtil.getMixEffect(deviceState as any, index)
+		return AtemStateUtil.getMixEffect(deviceState, index)
 	}
 
 	switch (addrState.type) {

@@ -1198,8 +1198,7 @@ export class VMixStateDiffer implements VMixDefaultStateFactory {
 			}
 
 			const pgmInput =
-				state.reportedState.existingInputs[mix.program] ??
-				(state.reportedState.inputsAddedByUs[mix.program] as VMixInput | undefined)
+				state.reportedState.existingInputs[mix.program] ?? state.reportedState.inputsAddedByUs[mix.program]
 			if (!pgmInput || !pgmInput.layers) continue
 
 			for (const layerInput of Object.values<VMixLayer>(pgmInput.layers as Record<string, VMixLayer>)) {

@@ -26,7 +26,6 @@ jest.mock('got', () => {
 	}
 })
 
-// note - this import should be below the got mock
 import { OGrafDevice } from '../index.js'
 import { getDeviceContext } from '../../__tests__/testlib.js'
 import { OGrafDeviceState } from '../ografState.js'

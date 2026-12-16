@@ -59,7 +59,7 @@ export class QuantelManager extends EventEmitter {
 			// Before doing anything, wait for any releasePort to finish:
 			await (this.waitingForReleaseChannel.get(cmd.channel) || Promise.resolve())
 
-			let port: Q.PortStatus | null = null
+			let port: Q.PortStatus | null
 			// Setup a port and connect it to a channel
 			try {
 				port = await this._quantel.getPort(cmd.portId)
@@ -170,7 +170,7 @@ export class QuantelManager extends EventEmitter {
 				if (this.options.allowCloneClips) {
 					// Try to clone the clip from another server:
 
-					if (!server.pools) throw new Error(`server.pools not set!`)
+					if (!server.pools) throw new Error(`server.pools not set!`, { cause: e })
 
 					// find another clip
 

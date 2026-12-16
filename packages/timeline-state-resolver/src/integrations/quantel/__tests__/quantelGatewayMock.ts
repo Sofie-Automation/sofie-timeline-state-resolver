@@ -342,7 +342,7 @@ async function handleRequest(
 					if (!quantelServer.ISAOptionHasBeenProvided) return noIsaSetupResponse
 					const port = quantelServer.ports[params.portID]
 					if (port) {
-						let status: Q.PortStatus['status'] = 'unknown'
+						let status: Q.PortStatus['status']
 
 						if (port.playing) {
 							// statuses.push('playing')

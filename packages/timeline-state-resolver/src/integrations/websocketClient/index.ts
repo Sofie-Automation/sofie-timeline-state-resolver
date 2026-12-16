@@ -107,7 +107,7 @@ export class WebSocketClientDevice implements Device<
 			if (timelineObject.content.deviceType !== DeviceType.WEBSOCKET_CLIENT) continue
 
 			// We should send the command whenever the timeline object content has been ADDED or CHANGED
-			let changeType = 'N/A'
+			let changeType: string
 			if (!oldState?.[layerName]) {
 				changeType = 'added'
 			} else if (JSON.stringify(oldState?.[layerName].content) !== JSON.stringify(timelineObject.content)) {

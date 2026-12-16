@@ -64,7 +64,7 @@ export class VMixTimelineStateConverter {
 				.map((tlObject) => ({
 					layerName: tlObject.layer.toString(),
 					tlObject,
-					mapping: mappings[tlObject.layer.toString()] as Mapping<SomeMappingVmix, DeviceType> | undefined,
+					mapping: mappings[tlObject.layer.toString()],
 				}))
 				.sort((a, b) => a.layerName.localeCompare(b.layerName)),
 			(o) =>

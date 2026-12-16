@@ -509,7 +509,7 @@ export class TriCasterStateDiffer {
 				const generatedCommands = generator({
 					entry: entry as NonNullable<WithContext<T[keyof T]>>,
 					oldEntry: oldEntry as WithContext<T[keyof T]>,
-					state: state as NonNullable<WithContext<T>>,
+					state,
 					oldState,
 					target,
 				})

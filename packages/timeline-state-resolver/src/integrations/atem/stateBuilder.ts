@@ -1,4 +1,4 @@
-import { AtemState, AtemStateUtil, Enums, MacroState, VideoState } from 'atem-connection'
+import { AtemState, AtemStateUtil, MacroState, VideoState } from 'atem-connection'
 import {
 	Mapping,
 	SomeMappingAtem,
@@ -165,11 +165,10 @@ export class AtemStateBuilder {
 
 		const objectTransition = content.me.transition
 		if (this._isAssignableToNextStyle(objectTransition)) {
-			stateMixEffect.transitionProperties.nextStyle = objectTransition as number as Enums.TransitionStyle
+			stateMixEffect.transitionProperties.nextStyle = objectTransition as number
 		}
 		if (content.me.transitionSelection && content.me.transitionSelection.length) {
-			stateMixEffect.transitionProperties.nextSelection = content.me
-				.transitionSelection as number[] as Enums.TransitionSelection[]
+			stateMixEffect.transitionProperties.nextSelection = content.me.transitionSelection as number[]
 		}
 
 		const objectKeyers = content.me.upstreamKeyers

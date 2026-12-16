@@ -16,9 +16,12 @@
     "build": "(rimraf packages/*/dist packages/*/*.tsbuildinfo || true) && run build:prepare && run build:main",
     "build:prepare": "run generate-schema-types && run translations:bundle",
     "build:main": "tsc --build tsconfig.build.json",
-    "lint:raw": "run eslint --ext .ts --ext .js --ext .tsx --ext .jsx ",
-    "lint": "run lint:raw .",
-    "lint-fix": "run lint --fix",
+    "lint": "yarn lint:eslint && yarn lint:prettier",
+    "lint:eslint": "eslint .",
+    "lint:prettier": "prettier --check .",
+    "lint:prettier:fix": "prettier --write .",
+    "lint:fix": "yarn lint:eslint --fix && yarn lint:prettier:fix",
+    "license-validate": "sofie-licensecheck --allowPackages 'gitconfiglocal@1.0.0;i18next-conv@16.0.0;p-from-callback@2.0.0;quick-tsr'",
     "test": "run lint && lerna run --stream test",
     "test:changed": "lerna run --since origin/master --include-dependents test",
     "unit": "lerna run --stream unit",
@@ -30,14 +33,15 @@
     "release:set-version": "lerna version --exact --no-changelog --no-git-tag-version --no-push --yes",
     "release:bump-release": "lerna version --exact --conventional-commits --changelog-preset conventionalcommits --conventional-graduate --tag-version-prefix='' --no-push --force-publish='*'",
     "release:bump-prerelease": "lerna version --exact --conventional-commits --changelog-preset conventionalcommits --conventional-prerelease --tag-version-prefix='' --no-push --force-publish='*'",
-    "validate:dependencies": "lerna exec --parallel yarn validate:dependencies",
+    "validate:dependencies": "lerna exec --parallel yarn validate:dependencies && run license-validate",
     "validate:dev-dependencies": "lerna exec --parallel yarn validate:dev-dependencies",
     "generate-schema-types": "yarn workspace timeline-state-resolver generate-schema-types",
     "translations:extract": "yarn workspace timeline-state-resolver translations:extract",
     "translations:bundle": "yarn workspace timeline-state-resolver translations:bundle"
   },
   "devDependencies": {
-    "@sofie-automation/code-standard-preset": "~3.2.2",
+    "@eslint/js": "^10.0.1",
+    "@sofie-automation/code-standard-preset": "~4.1.0",
     "@types/debug": "^4.1.13",
     "@types/jest": "^30.0.0",
     "@types/node": "^22.20.8",
@@ -46,26 +50,26 @@
     "@types/underscore": "^1.13.0",
     "@types/ws": "^8.18.2",
     "conventional-changelog-conventionalcommits": "7",
-    "eslint": "^9.39.5",
+    "eslint": "^10.17.0",
     "husky": "^9.1.7",
     "jest": "^30.5.2",
     "lerna": "^9.0.7",
-    "lint-staged": "^16.4.0",
+    "lint-staged": "^17.7.0",
     "open-cli": "^9.0.0",
     "prettier": "^3.10.3",
     "rimraf": "^6.1.5",
     "semver": "^7.8.6",
     "ts-jest": "^29.4.15",
-    "typedoc": "^0.26.11",
-    "typescript": "~5.9.3"
+    "typedoc": "^0.28.20",
+    "typescript": "~6.0.3"
   },
-  "prettier": "@sofie-automation/code-standard-preset/.prettierrc.json",
+  "prettier": "@sofie-automation/code-standard-preset/prettier.config.mjs",
   "lint-staged": {
-    "*.{css,json,md,scss}": [
-      "prettier --write"
+    "*.{css,json,md,scss,yaml,yml}": [
+      "prettier --check"
     ],
-    "*.{ts,tsx,js,jsx}": [
-      "yarn lint-fix"
+    "*.{ts,tsx,js,jsx,mjs,cjs}": [
+      "eslint"
     ]
   },
   "packageManager": "yarn@4.19.0"

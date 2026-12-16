@@ -6,24 +6,23 @@ import {
 	TimelineContentHTTPSendAny,
 	HttpSendActions,
 } from 'timeline-state-resolver-types'
+import { HTTPSendDevice, HttpSendDeviceCommand, HttpSendDeviceState } from '../index.js'
+import { getDeviceContext } from '../../__tests__/testlib.js'
 
 const MOCKED_SOCKET_GET = jest.fn()
 const MOCKED_SOCKET_POST = jest.fn()
 const MOCKED_SOCKET_PUT = jest.fn()
 const MOCKED_SOCKET_DELETE = jest.fn()
 
+// The mocks are accessed lazily, as this gets hoisted above the definitions of them
 jest.mock('got', () => {
 	return {
-		get: MOCKED_SOCKET_GET,
-		post: MOCKED_SOCKET_POST,
-		put: MOCKED_SOCKET_PUT,
-		delete: MOCKED_SOCKET_DELETE,
+		get: (...args: any[]) => MOCKED_SOCKET_GET(...args),
+		post: (...args: any[]) => MOCKED_SOCKET_POST(...args),
+		put: (...args: any[]) => MOCKED_SOCKET_PUT(...args),
+		delete: (...args: any[]) => MOCKED_SOCKET_DELETE(...args),
 	}
 })
-
-// note - this import should be below the got mock
-import { HTTPSendDevice, HttpSendDeviceCommand, HttpSendDeviceState } from '../index.js'
-import { getDeviceContext } from '../../__tests__/testlib.js'
 
 async function getInitialisedHttpDevice(retries = false) {
 	const dev = new HTTPSendDevice(getDeviceContext())

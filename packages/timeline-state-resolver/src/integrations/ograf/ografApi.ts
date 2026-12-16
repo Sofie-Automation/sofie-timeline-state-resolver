@@ -53,7 +53,7 @@ export class OgrafApi {
 		const json = await JSON.parse(response.body)
 
 		return {
-			status: response.statusCode as keyof Method['responses'],
+			status: response.statusCode,
 			content: json,
 		}
 	}

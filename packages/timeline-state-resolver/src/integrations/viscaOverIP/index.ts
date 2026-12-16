@@ -142,7 +142,7 @@ export class ViscaOverIpDevice implements Device<ViscaOverIPDeviceTypes, ViscaDe
 	}
 
 	private async safelySendActionCommand(command: ViscaCommand | ViscaInquiryCommand): Promise<ActionExecutionResult> {
-		let resultData: any = undefined
+		let resultData: any
 		try {
 			resultData = await this.connection?.sendCommand(command)
 		} catch {
