@@ -13,9 +13,8 @@ import {
 	TSRTimelineObj,
 } from 'timeline-state-resolver-types'
 import _ from 'underscore'
-import { beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
 
-import { setupAllMocks } from '../__mocks__/_setup-all-mocks.js'
 import { Conductor, TimelineTriggerTimeResult } from '../conductor.js'
 import { addConnections, getMockCall, removeConnections } from './lib.js'
 import {
@@ -26,19 +25,12 @@ import {
 import { MockTime } from './mockTime.js'
 import type { DeviceInstanceWrapper } from '../service/DeviceInstance.js'
 
-// Mock explicitly the 'dist' version, as that is what threadedClass is being told to load
-vi.mock('../../dist/service/DeviceInstance', () => ({
-	DeviceInstanceWrapper: MockDeviceInstanceWrapper,
-}))
-vi.mock('../service/DeviceInstance', () => ({
-	DeviceInstanceWrapper: MockDeviceInstanceWrapper,
+vi.mock('../service/DeviceInstance.js', async () => ({
+	DeviceInstanceWrapper: (await import('./mockDeviceInstanceWrapper.js')).MockDeviceInstanceWrapper,
 }))
 
 describe('Conductor', () => {
 	const mockTime = new MockTime()
-	beforeAll(() => {
-		setupAllMocks()
-	})
 	beforeEach(() => {
 		mockTime.init()
 		DiscardAllMockDevices()

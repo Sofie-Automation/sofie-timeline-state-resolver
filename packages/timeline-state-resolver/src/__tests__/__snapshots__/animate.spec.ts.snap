@@ -1,6 +1,6 @@
-// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`Animate LinearMovement 1`] = `
+exports[`Animate > LinearMovement 1`] = `
 [
   [
     100,
@@ -35,7 +35,7 @@ exports[`Animate LinearMovement 1`] = `
 ]
 `;
 
-exports[`Animate LinearMovement 2`] = `
+exports[`Animate > LinearMovement 2`] = `
 [
   [
     28.391015278413054,
@@ -128,7 +128,7 @@ exports[`Animate LinearMovement 2`] = `
 ]
 `;
 
-exports[`Animate PhysicalAcceleration 1`] = `
+exports[`Animate > PhysicalAcceleration 1`] = `
 [
   0.625,
   1.875,
@@ -217,7 +217,7 @@ exports[`Animate PhysicalAcceleration 1`] = `
 ]
 `;
 
-exports[`Animate PhysicalAcceleration 2`] = `
+exports[`Animate > PhysicalAcceleration 2`] = `
 [
   [
     10.459775381960327,

@@ -1,3 +1,5 @@
+import { createRequire } from 'node:module'
+
 import { Q } from 'tv-automation-quantel-gateway-client'
 import * as _ from 'underscore'
 import { vi } from 'vitest'
@@ -51,6 +53,9 @@ export function setupQuantelGatewayMock() {
 	const onPatch = vi.fn(async (options) => handleRequest(quantelServer, onRequestRaw, 'patch', options))
 	const onDel = vi.fn(async (options) => handleRequest(quantelServer, onRequestRaw, 'del', options))
 	const onDelete = vi.fn(async (options) => handleRequest(quantelServer, onRequestRaw, 'delete', options))
+
+	// The gateway client does its own require('got'), which vi.mock() has no effect on
+	createRequire(__filename)('got').default = got
 
 	got.setMockGet(onGet)
 	got.setMockPost(onPost)

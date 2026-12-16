@@ -1,4 +1,3 @@
-/* eslint-disable vitest/expect-expect */
 import { DeviceTimelineStateObject } from 'timeline-state-resolver-api'
 import {
 	DeviceType,

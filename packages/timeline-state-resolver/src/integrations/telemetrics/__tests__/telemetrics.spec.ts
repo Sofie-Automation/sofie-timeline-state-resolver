@@ -24,7 +24,7 @@ const SOCKET_EVENTS: Map<string, (...args: any[]) => void> = new Map()
 
 vi.mock('net', () => {
 	return {
-		Socket: vi.fn().mockImplementation(() => {
+		Socket: vi.fn().mockImplementation(function () {
 			return {
 				connect: MOCKED_SOCKET_CONNECT,
 				write: MOCKED_SOCKET_WRITE,
@@ -39,7 +39,7 @@ vi.mock('net', () => {
 
 vi.mock('../../../devices/doOnTime', () => {
 	return {
-		DoOnTime: vi.fn().mockImplementation(() => {
+		DoOnTime: vi.fn().mockImplementation(function () {
 			return {
 				queue: (_time: number, _queueId: string | undefined, fcn: DoOrderFunctionNothing) => {
 					fcn()

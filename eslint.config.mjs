@@ -7,8 +7,9 @@ const extendedRules = await generateEslintConfig({
 	ignores: [
 		'packages/timeline-state-resolver-types/src/generated',
 		'packages/timeline-state-resolver/src/manifest.ts',
+		'vitest.config.mts', // This errors because of tsconfig structure
 	],
-	// testRunner: 'vitest',
+	testRunner: 'vitest',
 })
 
 extendedRules.push({
@@ -19,6 +20,15 @@ extendedRules.push({
 		'@typescript-eslint/no-non-null-assertion': 0,
 		'@typescript-eslint/ban-ts-comment': 0,
 		'@typescript-eslint/no-namespace': 0,
+	},
+})
+
+extendedRules.push({
+	files: ['**/__tests__/**/*'],
+	rules: {
+		'vitest/no-mocks-import': 'off', // The shared mocks are imported directly
+		'vitest/no-commented-out-tests': 'warn',
+		'vitest/expect-expect': ['error', { assertFunctionNames: ['expect', 'compareStates'] }],
 	},
 })
 

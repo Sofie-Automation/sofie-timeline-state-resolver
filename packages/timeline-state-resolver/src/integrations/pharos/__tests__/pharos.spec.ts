@@ -92,7 +92,6 @@ vi.mock('../connection', () => ({
 }))
 
 describe('Pharos', () => {
-	vi.mock('ws', () => null)
 	beforeEach(() => {
 		MockPharosApi.instances = []
 	})

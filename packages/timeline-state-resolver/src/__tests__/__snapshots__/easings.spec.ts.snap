@@ -1,6 +1,6 @@
-// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`easings Easing Back: In 1`] = `
+exports[`easings > Easing Back: In 1`] = `
 [
   -0,
   -0.0144,
@@ -13,7 +13,7 @@ exports[`easings Easing Back: In 1`] = `
 ]
 `;
 
-exports[`easings Easing Back: InOut 1`] = `
+exports[`easings > Easing Back: InOut 1`] = `
 [
   -0,
   -0.0376,
@@ -26,7 +26,7 @@ exports[`easings Easing Back: InOut 1`] = `
 ]
 `;
 
-exports[`easings Easing Back: Out 1`] = `
+exports[`easings > Easing Back: Out 1`] = `
 [
   0,
   0.4088,
@@ -39,7 +39,7 @@ exports[`easings Easing Back: Out 1`] = `
 ]
 `;
 
-exports[`easings Easing Bounce: In 1`] = `
+exports[`easings > Easing Bounce: In 1`] = `
 [
   0,
   0.0118,
@@ -52,7 +52,7 @@ exports[`easings Easing Bounce: In 1`] = `
 ]
 `;
 
-exports[`easings Easing Bounce: InOut 1`] = `
+exports[`easings > Easing Bounce: InOut 1`] = `
 [
   0,
   0.03,
@@ -65,7 +65,7 @@ exports[`easings Easing Bounce: InOut 1`] = `
 ]
 `;
 
-exports[`easings Easing Bounce: Out 1`] = `
+exports[`easings > Easing Bounce: Out 1`] = `
 [
   0,
   0.0756,
@@ -78,7 +78,7 @@ exports[`easings Easing Bounce: Out 1`] = `
 ]
 `;
 
-exports[`easings Easing Circular: In 1`] = `
+exports[`easings > Easing Circular: In 1`] = `
 [
   0,
   0.005,
@@ -91,7 +91,7 @@ exports[`easings Easing Circular: In 1`] = `
 ]
 `;
 
-exports[`easings Easing Circular: InOut 1`] = `
+exports[`easings > Easing Circular: InOut 1`] = `
 [
   -0,
   0.0101,
@@ -104,7 +104,7 @@ exports[`easings Easing Circular: InOut 1`] = `
 ]
 `;
 
-exports[`easings Easing Circular: Out 1`] = `
+exports[`easings > Easing Circular: Out 1`] = `
 [
   0,
   0.4358,
@@ -117,7 +117,7 @@ exports[`easings Easing Circular: Out 1`] = `
 ]
 `;
 
-exports[`easings Easing Cubic: In 1`] = `
+exports[`easings > Easing Cubic: In 1`] = `
 [
   0,
   0.001,
@@ -130,7 +130,7 @@ exports[`easings Easing Cubic: In 1`] = `
 ]
 `;
 
-exports[`easings Easing Cubic: InOut 1`] = `
+exports[`easings > Easing Cubic: InOut 1`] = `
 [
   0,
   0.004,
@@ -143,7 +143,7 @@ exports[`easings Easing Cubic: InOut 1`] = `
 ]
 `;
 
-exports[`easings Easing Cubic: Out 1`] = `
+exports[`easings > Easing Cubic: Out 1`] = `
 [
   0,
   0.2709,
@@ -156,7 +156,7 @@ exports[`easings Easing Cubic: Out 1`] = `
 ]
 `;
 
-exports[`easings Easing Elastic: In 1`] = `
+exports[`easings > Easing Elastic: In 1`] = `
 [
   0,
   0,
@@ -169,7 +169,7 @@ exports[`easings Easing Elastic: In 1`] = `
 ]
 `;
 
-exports[`easings Easing Elastic: InOut 1`] = `
+exports[`easings > Easing Elastic: InOut 1`] = `
 [
   0,
   0.0019,
@@ -182,7 +182,7 @@ exports[`easings Easing Elastic: InOut 1`] = `
 ]
 `;
 
-exports[`easings Easing Elastic: Out 1`] = `
+exports[`easings > Easing Elastic: Out 1`] = `
 [
   0,
   1,
@@ -195,7 +195,7 @@ exports[`easings Easing Elastic: Out 1`] = `
 ]
 `;
 
-exports[`easings Easing Exponential: In 1`] = `
+exports[`easings > Easing Exponential: In 1`] = `
 [
   0,
   0.0019,
@@ -208,7 +208,7 @@ exports[`easings Easing Exponential: In 1`] = `
 ]
 `;
 
-exports[`easings Easing Exponential: InOut 1`] = `
+exports[`easings > Easing Exponential: InOut 1`] = `
 [
   0,
   0.0019,
@@ -221,7 +221,7 @@ exports[`easings Easing Exponential: InOut 1`] = `
 ]
 `;
 
-exports[`easings Easing Exponential: Out 1`] = `
+exports[`easings > Easing Exponential: Out 1`] = `
 [
   0,
   0.5,
@@ -234,7 +234,7 @@ exports[`easings Easing Exponential: Out 1`] = `
 ]
 `;
 
-exports[`easings Easing Linear: None 1`] = `
+exports[`easings > Easing Linear: None 1`] = `
 [
   0,
   0.1,
@@ -247,7 +247,7 @@ exports[`easings Easing Linear: None 1`] = `
 ]
 `;
 
-exports[`easings Easing Quadratic: In 1`] = `
+exports[`easings > Easing Quadratic: In 1`] = `
 [
   0,
   0.01,
@@ -260,7 +260,7 @@ exports[`easings Easing Quadratic: In 1`] = `
 ]
 `;
 
-exports[`easings Easing Quadratic: InOut 1`] = `
+exports[`easings > Easing Quadratic: InOut 1`] = `
 [
   0,
   0.02,
@@ -273,7 +273,7 @@ exports[`easings Easing Quadratic: InOut 1`] = `
 ]
 `;
 
-exports[`easings Easing Quadratic: Out 1`] = `
+exports[`easings > Easing Quadratic: Out 1`] = `
 [
   0,
   0.19,
@@ -286,7 +286,7 @@ exports[`easings Easing Quadratic: Out 1`] = `
 ]
 `;
 
-exports[`easings Easing Quartic: In 1`] = `
+exports[`easings > Easing Quartic: In 1`] = `
 [
   0,
   0.0001,
@@ -299,7 +299,7 @@ exports[`easings Easing Quartic: In 1`] = `
 ]
 `;
 
-exports[`easings Easing Quartic: InOut 1`] = `
+exports[`easings > Easing Quartic: InOut 1`] = `
 [
   0,
   0.0008,
@@ -312,7 +312,7 @@ exports[`easings Easing Quartic: InOut 1`] = `
 ]
 `;
 
-exports[`easings Easing Quartic: Out 1`] = `
+exports[`easings > Easing Quartic: Out 1`] = `
 [
   0,
   0.3438,
@@ -325,7 +325,7 @@ exports[`easings Easing Quartic: Out 1`] = `
 ]
 `;
 
-exports[`easings Easing Quintic: In 1`] = `
+exports[`easings > Easing Quintic: In 1`] = `
 [
   0,
   0,
@@ -338,7 +338,7 @@ exports[`easings Easing Quintic: In 1`] = `
 ]
 `;
 
-exports[`easings Easing Quintic: InOut 1`] = `
+exports[`easings > Easing Quintic: InOut 1`] = `
 [
   0,
   0.0001,
@@ -351,7 +351,7 @@ exports[`easings Easing Quintic: InOut 1`] = `
 ]
 `;
 
-exports[`easings Easing Quintic: Out 1`] = `
+exports[`easings > Easing Quintic: Out 1`] = `
 [
   0,
   0.4095,
@@ -364,7 +364,7 @@ exports[`easings Easing Quintic: Out 1`] = `
 ]
 `;
 
-exports[`easings Easing Sinusoidal: In 1`] = `
+exports[`easings > Easing Sinusoidal: In 1`] = `
 [
   0,
   0.0123,
@@ -377,7 +377,7 @@ exports[`easings Easing Sinusoidal: In 1`] = `
 ]
 `;
 
-exports[`easings Easing Sinusoidal: InOut 1`] = `
+exports[`easings > Easing Sinusoidal: InOut 1`] = `
 [
   0,
   0.0244,
@@ -390,7 +390,7 @@ exports[`easings Easing Sinusoidal: InOut 1`] = `
 ]
 `;
 
-exports[`easings Easing Sinusoidal: Out 1`] = `
+exports[`easings > Easing Sinusoidal: Out 1`] = `
 [
   0,
   0.1564,

@@ -29,8 +29,6 @@ async function getInitialisedDevice() {
 }
 
 describe('Panasonic PTZ', () => {
-	vi.mock('got', () => got)
-
 	const mockTime = new MockTime()
 
 	const onGet = vi.fn(async (url, _options) => {

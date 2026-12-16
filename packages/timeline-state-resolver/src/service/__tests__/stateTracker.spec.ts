@@ -191,7 +191,8 @@ describe('State Tracker', () => {
 
 			const state = st.getCurrentState('1')
 			expect(state).toMatchObject({ id: 'a' })
-			expect(MOCK_DIFF_FN).toHaveBeenCalled()
+			// There is no expected state to compare it to
+			expect(MOCK_DIFF_FN).not.toHaveBeenCalled()
 		})
 		test('Mark as device ahead', () => {
 			const st = getNewStateTracker()

@@ -34,6 +34,7 @@ jobs:
       - name: Run typecheck
         run: |
           yarn build
+          yarn check-types
         env:
           CI: true
       - name: Run linter
@@ -79,10 +80,6 @@ jobs:
       fail-fast: false
       matrix:
         node-version: [22.x, 24.x]
-        lib-name:
-          - timeline-state-resolver
-          - timeline-state-resolver-types
-          # - timeline-state-resolver-api
 
     steps:
       - uses: actions/checkout@v7
@@ -95,15 +92,14 @@ jobs:
       - name: Prepare Environment
         run: |
           corepack enable
-          yarn config set cacheFolder /home/runner/test-${{ matrix.lib-name }}-${{ matrix.node-version }}-cache
+          yarn config set cacheFolder /home/runner/test-${{ matrix.node-version }}-cache
           yarn install
           yarn build
         env:
           CI: true
       - name: Run tests
         run: |
-          cd packages/${{ matrix.lib-name }}
-          yarn unitci
+          yarn unit --coverage
         env:
           CI: true
       - name: Send coverage

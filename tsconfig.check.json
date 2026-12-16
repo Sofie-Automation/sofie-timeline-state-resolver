@@ -1,0 +1,13 @@
+{
+	// Type checks everything, including the tests. vitest doesn't do any type checking itself
+	"extends": "./packages/timeline-state-resolver/tsconfig.build.json",
+	"include": ["packages/timeline-state-resolver*/src/**/*.ts", "packages/timeline-state-resolver/src/**/*.json"],
+	"exclude": ["**/node_modules/**", "**/dist/**"],
+	"compilerOptions": {
+		"noEmit": true,
+		"composite": false,
+		"incremental": false,
+		"rootDir": "."
+	},
+	"references": []
+}

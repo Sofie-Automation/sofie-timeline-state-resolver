@@ -10,8 +10,8 @@ import {
 	SomeOSCValue,
 	TimelineContentOSCMessage,
 	TimelineContentTypeOSC,
+	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
-import { TSRTimelineContent } from 'timeline-state-resolver-types/src'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { getDeviceContext } from '../../__tests__/testlib.js'

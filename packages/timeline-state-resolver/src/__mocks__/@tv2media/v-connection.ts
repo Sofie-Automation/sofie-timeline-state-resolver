@@ -185,7 +185,7 @@ export class MSEMock extends EventEmitter implements MSE {
 }
 
 type MockClass<T> = {
-	[K in keyof T]: Mock<T[K]>
+	[K in keyof T]: T[K] extends (...args: any[]) => any ? Mock<T[K]> : T[K]
 }
 export type VRundownMocked = MockClass<VRundown>
 export class VRundownMock implements VRundown {
@@ -196,7 +196,7 @@ export class VRundownMock implements VRundown {
 		public readonly playlist: string,
 		public readonly description?: string
 	) {
-		// Hack: replace methods with jest-ified ones
+		// Hack: replace methods with vi-ified ones
 		_.each(Object.getOwnPropertyNames(VRundownMock.prototype), (key) => {
 			if (key !== 'prototype') {
 				if (typeof this[key] === 'function') {
