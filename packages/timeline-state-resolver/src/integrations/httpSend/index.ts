@@ -244,7 +244,8 @@ export class HTTPSendDevice implements Device<HttpSendDeviceTypes, HttpSendDevic
 		const httpReq = got[command.content.type]
 		try {
 			const options: OptionsOfTextResponseBody = {
-				dnsCache: this.cacheable,
+				// The types of got 11 are for an older cacheable-lookup, but got only uses the compatible `lookup` method
+				dnsCache: this.cacheable as unknown as OptionsOfTextResponseBody['dnsCache'],
 				retry: 0,
 				headers: command.content.headers,
 			}
