@@ -52,6 +52,7 @@ const currentInput: Input = {
 }
 let applyingNewInput = false
 let tsr = new TSRHandler()
+let tsrInitialised = false
 function reloadInput(changed?: { path: string; stats: fs.Stats | undefined }) {
 	const newInput: Input = pendingInput ?? structuredClone(currentInput)
 	pendingInput = newInput
@@ -154,7 +155,7 @@ function triggerApplyNewInput() {
 		})
 }
 async function applyNewInput(newInput: Input): Promise<void> {
-	if (!_.isEqual(newInput.settings, currentInput.settings)) {
+	if (!tsrInitialised || !_.isEqual(newInput.settings, currentInput.settings)) {
 		console.log('')
 		console.log('')
 		console.log('************************ Settings changed ******************')
@@ -163,10 +164,12 @@ async function applyNewInput(newInput: Input): Promise<void> {
 		currentInput.mappings = {}
 		currentInput.timeline = []
 
+		tsrInitialised = false
 		await tsr.destroy()
 
 		tsr = new TSRHandler()
 		await tsr.init(newInput.settings)
+		tsrInitialised = true
 	}
 
 	if (!_.isEqual(newInput.devices, currentInput.devices)) {
