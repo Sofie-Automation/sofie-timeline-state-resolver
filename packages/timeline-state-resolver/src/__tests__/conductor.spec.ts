@@ -11,7 +11,7 @@ import {
 	MappingCasparCGType,
 } from 'timeline-state-resolver-types'
 import { MockTime } from './mockTime.js'
-import { ThreadedClass } from 'threadedclass'
+import { ThreadedClass, ThreadedClassManager } from 'threadedclass'
 import { addConnections, getMockCall, removeConnections } from './lib.js'
 import { setupAllMocks } from '../__mocks__/_setup-all-mocks.js'
 import { Commands } from 'casparcg-connection'
@@ -605,5 +605,125 @@ describe('Conductor', () => {
 			200, // 1000
 			200, // 10000
 		])
+	})
+
+	describe('destroy', () => {
+		const abstractMappings: Mappings = {
+			myLayer0: {
+				device: DeviceType.ABSTRACT,
+				deviceId: 'device0',
+				options: {},
+			},
+		}
+
+		test('stops resolving, removes connections and destroys the resolver', async () => {
+			const conductor = new Conductor({
+				multiThreadedResolver: false,
+				getCurrentTime: mockTime.getCurrentTime,
+			})
+			const destroySpy = jest.spyOn(ThreadedClassManager, 'destroy')
+
+			try {
+				await conductor.init()
+				await addConnections(conductor.connectionManager, {
+					device0: {
+						type: DeviceType.ABSTRACT,
+						options: {},
+					},
+				})
+				conductor.setTimelineAndMappings([], abstractMappings)
+				await mockTime.advanceTimeTicks(100)
+
+				const resolver = (conductor as any)._resolver
+				expect(resolver).toBeTruthy()
+
+				await conductor.destroy()
+
+				// Compare by identity, as a deep comparison would call into the (now closed) threadedclass proxy
+				expect(destroySpy.mock.calls.some(([instance]) => instance === resolver)).toBe(true)
+				expect(conductor.connectionManager.getConnections(true)).toHaveLength(0)
+
+				// Nothing must run, or be scheduled, after destroy
+				const resolveSpy = jest.spyOn(conductor as any, '_resolveTimelineInner')
+				conductor.setTimelineAndMappings([], abstractMappings)
+				conductor.setDatastore({})
+				conductor.resetResolver()
+				expect((conductor as any)._actionQueue.size).toBe(0)
+
+				await mockTime.advanceTimeTicks(10000)
+				expect(resolveSpy).not.toHaveBeenCalled()
+
+				await expect(conductor.init()).rejects.toThrow('destroyed')
+			} finally {
+				destroySpy.mockRestore()
+				await conductor.destroy()
+			}
+		})
+
+		test('during init, discards the resolver once created', async () => {
+			const conductor = new Conductor({
+				multiThreadedResolver: false,
+				getCurrentTime: mockTime.getCurrentTime,
+			})
+			const destroySpy = jest.spyOn(ThreadedClassManager, 'destroy')
+
+			try {
+				const psInit = conductor.init()
+				await conductor.destroy()
+				await psInit
+
+				// init() discards the resolver, as it was created after destroy() was called
+				expect(destroySpy).toHaveBeenCalledTimes(1)
+				expect((conductor as any)._resolver).toBeUndefined()
+				expect((conductor as any)._isInitialized).toBe(false)
+			} finally {
+				destroySpy.mockRestore()
+			}
+		})
+
+		test('waits for a running resolve to finish before removing connections', async () => {
+			const conductor = new Conductor({
+				multiThreadedResolver: false,
+				getCurrentTime: mockTime.getCurrentTime,
+			})
+
+			try {
+				await conductor.init()
+				await addConnections(conductor.connectionManager, {
+					device0: {
+						type: DeviceType.ABSTRACT,
+						options: {},
+					},
+				})
+				await mockTime.advanceTimeTicks(100)
+
+				// Hold a resolve open until released
+				let releaseResolve: () => void = () => null
+				const resolveGate = new Promise<void>((resolve) => (releaseResolve = resolve))
+				const events: string[] = []
+				jest.spyOn(conductor as any, '_resolveTimelineInner').mockImplementation(async () => {
+					events.push('resolve started')
+					await resolveGate
+					events.push('resolve finished')
+					return undefined
+				})
+				conductor.connectionManager.on('connectionRemoved', () => events.push('connection removed'))
+
+				conductor.setTimelineAndMappings([], abstractMappings)
+				await mockTime.tick()
+				expect(events).toEqual(['resolve started'])
+
+				const psDestroy = conductor.destroy()
+				await mockTime.tick()
+				expect(events).toEqual(['resolve started'])
+
+				releaseResolve()
+				await psDestroy
+
+				expect(events).toEqual(['resolve started', 'resolve finished', 'connection removed'])
+			} finally {
+				await conductor.destroy()
+			}
+		})
 	})
 })
