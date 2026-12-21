@@ -1,4 +1,4 @@
-/* eslint-disable jest/expect-expect */
+/* eslint-disable vitest/expect-expect */
 import {
 	DeviceType,
 	MappingObsType,
@@ -8,6 +8,7 @@ import {
 	TimelineContentTypeOBS,
 	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
+import { describe, expect, test } from 'vitest'
 
 import { getDeviceContext } from '../../__tests__/testlib.js'
 import { OBSRequestName } from '../diff.js'

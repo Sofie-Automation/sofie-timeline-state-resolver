@@ -3,6 +3,6 @@
 	"include": ["src/**/*.ts", "src/**/*.json", "examples/**/*.ts"],
 	"exclude": ["node_modules/**"],
 	"compilerOptions": {
-		"types": ["jest", "node"]
+		"types": ["node"]
 	}
 }

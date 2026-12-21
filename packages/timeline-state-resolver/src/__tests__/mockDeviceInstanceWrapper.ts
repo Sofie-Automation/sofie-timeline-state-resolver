@@ -7,6 +7,7 @@ import {
 	Mappings,
 	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
+import { vi } from 'vitest'
 import type { DeviceEvents, DeviceTimelineState } from 'timeline-state-resolver-api'
 
 import type { ExpectedPlayoutItem } from '../expectedPlayoutItems.js'
@@ -58,21 +59,21 @@ export class MockDeviceInstanceWrapper
 		ConstructedMockDevices[deviceId] = this
 	}
 
-	getCurrentTime = jest.fn((): number => {
+	getCurrentTime = vi.fn((): number => {
 		// throw new Error('Method not implemented.')
 		return Date.now()
 	})
 
-	initDevice = jest.fn(async (_activeRundownPlaylistId?: string): Promise<boolean> => {
+	initDevice = vi.fn(async (_activeRundownPlaylistId?: string): Promise<boolean> => {
 		// throw new Error('Method not implemented.')
 		return true
 	})
-	terminate = jest.fn(async (): Promise<void> => {
+	terminate = vi.fn(async (): Promise<void> => {
 		if (!ConstructedMockDevices[this.deviceId])
 			throw new Error(`Device "${this.deviceId}" has already been terminated`)
 		delete ConstructedMockDevices[this.deviceId]
 	})
-	executeAction = jest.fn(async (_id: string, _payload?: Record<string, any>): Promise<ActionExecutionResult> => {
+	executeAction = vi.fn(async (_id: string, _payload?: Record<string, any>): Promise<ActionExecutionResult> => {
 		throw new Error('Method not implemented.')
 	})
 
@@ -81,12 +82,10 @@ export class MockDeviceInstanceWrapper
 		//
 	}
 
-	handleState = jest.fn(
-		(_newState: DeviceTimelineState<TSRTimelineContent>, _newMappings: Mappings<unknown>): void => {
-			// throw new Error('Method not implemented.')
-		}
-	)
-	clearFuture = jest.fn((_t: number): void => {
+	handleState = vi.fn((_newState: DeviceTimelineState<TSRTimelineContent>, _newMappings: Mappings<unknown>): void => {
+		// throw new Error('Method not implemented.')
+	})
+	clearFuture = vi.fn((_t: number): void => {
 		// throw new Error('Method not implemented.')
 	})
 	getDetails(): DeviceDetails {
@@ -101,20 +100,20 @@ export class MockDeviceInstanceWrapper
 			canConnect: false,
 		}
 	}
-	handleExpectedPlayoutItems = jest.fn((_expectedPlayoutItems: ExpectedPlayoutItem[]): void => {
+	handleExpectedPlayoutItems = vi.fn((_expectedPlayoutItems: ExpectedPlayoutItem[]): void => {
 		throw new Error('Method not implemented.')
 	})
-	getStatus = jest.fn((): DeviceStatus => {
+	getStatus = vi.fn((): DeviceStatus => {
 		throw new Error('Method not implemented.')
 	})
-	setDebugLogging = jest.fn((_value: boolean): void => {
+	setDebugLogging = vi.fn((_value: boolean): void => {
 		throw new Error('Method not implemented.')
 	})
-	setDebugState = jest.fn((_value: boolean): void => {
+	setDebugState = vi.fn((_value: boolean): void => {
 		throw new Error('Method not implemented.')
 	})
 
-	setEventSubscriptions = jest.fn((_events: string[]): void => {
+	setEventSubscriptions = vi.fn((_events: string[]): void => {
 		throw new Error('Method not implemented.')
 	})
 }

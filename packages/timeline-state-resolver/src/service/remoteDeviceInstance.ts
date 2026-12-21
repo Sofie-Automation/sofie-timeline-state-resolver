@@ -1,10 +1,14 @@
 import { EventEmitter } from 'node:events'
+import { fileURLToPath } from 'node:url'
 
-import { ThreadedClass, threadedClass, ThreadedClassConfig, ThreadedClassManager } from 'threadedclass'
+import threadedClassPkg, { ThreadedClass, ThreadedClassConfig, ThreadedClassManager } from 'threadedclass'
 import { DeviceOptionsAny, DeviceOptionsBase, DeviceType } from 'timeline-state-resolver-types'
 
 import { DeviceDetails, DeviceInstanceWrapper } from './DeviceInstance.js'
 import type { Device } from '../conductor.js'
+
+// Node can't detect this as a named export of the CommonJS package
+const { threadedClass } = threadedClassPkg
 
 export type DeviceContainerEvents = {
 	error: [context: string, err: Error]
@@ -133,7 +137,7 @@ export class RemoteDeviceInstance<
 		const container = new RemoteDeviceInstance(deviceOptions, threadConfig)
 
 		container._device = await threadedClass<DeviceInstanceWrapper, typeof DeviceInstanceWrapper>(
-			'../../dist/service/DeviceInstance.js',
+			fileURLToPath(new URL('../../dist/service/DeviceInstance.js', import.meta.url)),
 			'DeviceInstanceWrapper',
 			[deviceId, getCurrentTime(), pluginPath, deviceOptions as DeviceOptionsAny, getCurrentTime as any], // any because callbacks can't be casted
 			threadConfig

@@ -1,11 +1,13 @@
 import { EventEmitter } from 'events'
 
+import { vi } from 'vitest'
+
 export class VindralComposer extends EventEmitter {
-	connect = jest.fn().mockResolvedValue(undefined)
-	disconnect = jest.fn()
-	removeAllListeners = jest.fn()
-	triggerConnector = jest.fn()
-	triggerConnectorByValue = jest.fn()
-	setLayerSource = jest.fn()
-	executeScriptFunction = jest.fn()
+	connect = vi.fn().mockResolvedValue(undefined)
+	disconnect = vi.fn()
+	removeAllListeners = vi.fn()
+	triggerConnector = vi.fn()
+	triggerConnectorByValue = vi.fn()
+	setLayerSource = vi.fn()
+	executeScriptFunction = vi.fn()
 }

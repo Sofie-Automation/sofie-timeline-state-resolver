@@ -1,21 +1,24 @@
 import { HttpMethod, HttpWatcherOptions, StatusCode } from 'timeline-state-resolver-types'
+import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { getDeviceContext } from '../../__tests__/testlib.js'
 import { MockTime } from '../../../__tests__/mockTime.js'
 import { HTTPWatcherDevice } from '../index.js'
 
-const MOCKED_SOCKET_GET = jest.fn()
-const MOCKED_SOCKET_POST = jest.fn()
-const MOCKED_SOCKET_PUT = jest.fn()
-const MOCKED_SOCKET_DELETE = jest.fn()
+const MOCKED_SOCKET_GET = vi.fn()
+const MOCKED_SOCKET_POST = vi.fn()
+const MOCKED_SOCKET_PUT = vi.fn()
+const MOCKED_SOCKET_DELETE = vi.fn()
 
 // The mocks are accessed lazily, as this gets hoisted above the definitions of them
-jest.mock('got', () => {
+vi.mock('got', () => {
 	return {
-		get: (...args: any[]) => MOCKED_SOCKET_GET(...args),
-		post: (...args: any[]) => MOCKED_SOCKET_POST(...args),
-		put: (...args: any[]) => MOCKED_SOCKET_PUT(...args),
-		delete: (...args: any[]) => MOCKED_SOCKET_DELETE(...args),
+		default: {
+			get: (...args: any[]) => MOCKED_SOCKET_GET(...args),
+			post: (...args: any[]) => MOCKED_SOCKET_POST(...args),
+			put: (...args: any[]) => MOCKED_SOCKET_PUT(...args),
+			delete: (...args: any[]) => MOCKED_SOCKET_DELETE(...args),
+		},
 	}
 })
 
@@ -32,7 +35,7 @@ describe('HTTP-Watcher', () => {
 	const goodBody = 'this is my keyword and its really nice'
 
 	beforeAll(() => {
-		Date.now = jest.fn(() => {
+		Date.now = vi.fn(() => {
 			return mockTime.getCurrentTime()
 		})
 	})
@@ -47,7 +50,7 @@ describe('HTTP-Watcher', () => {
 	})
 
 	afterEach(() => {
-		jest.clearAllTimers()
+		vi.clearAllTimers()
 	})
 
 	test('Good reply, turns bad, then good again', async () => {
@@ -89,7 +92,7 @@ describe('HTTP-Watcher', () => {
 			expect(httpDevice.getStatus()).toEqual({ statusCode: StatusCode.GOOD, statusDetails: [] })
 		} finally {
 			await httpDevice.terminate()
-			jest.clearAllTimers()
+			vi.clearAllTimers()
 		}
 	})
 	test('Only check keyword', async () => {
@@ -136,7 +139,7 @@ describe('HTTP-Watcher', () => {
 			expect(httpDevice.getStatus()).toEqual({ statusCode: StatusCode.GOOD, statusDetails: [] })
 		} finally {
 			await httpDevice.terminate()
-			jest.clearAllTimers()
+			vi.clearAllTimers()
 		}
 	})
 	test('Only check response code', async () => {
@@ -184,7 +187,7 @@ describe('HTTP-Watcher', () => {
 			expect(httpDevice.getStatus()).toEqual({ statusCode: StatusCode.GOOD, statusDetails: [] })
 		} finally {
 			await httpDevice.terminate()
-			jest.clearAllTimers()
+			vi.clearAllTimers()
 		}
 	})
 
@@ -205,7 +208,7 @@ describe('HTTP-Watcher', () => {
 			expect(httpDevice.getStatus()).toEqual({ statusCode: StatusCode.GOOD, statusDetails: [] })
 		} finally {
 			await httpDevice.terminate()
-			jest.clearAllTimers()
+			vi.clearAllTimers()
 		}
 	})
 	test('Un-Successful get returns BAD state', async () => {
@@ -240,7 +243,7 @@ describe('HTTP-Watcher', () => {
 			})
 		} finally {
 			await httpDevice.terminate()
-			jest.clearAllTimers()
+			vi.clearAllTimers()
 		}
 	})
 
@@ -275,7 +278,7 @@ describe('HTTP-Watcher', () => {
 			})
 		} finally {
 			await httpDevice.terminate()
-			jest.clearAllTimers()
+			vi.clearAllTimers()
 		}
 	})
 
@@ -314,7 +317,7 @@ describe('HTTP-Watcher', () => {
 			})
 		} finally {
 			await httpDevice.terminate()
-			jest.clearAllTimers()
+			vi.clearAllTimers()
 		}
 	})
 	test('Successful http POST returns GOOD state', async () => {
@@ -337,7 +340,7 @@ describe('HTTP-Watcher', () => {
 			expect(httpDevice.getStatus()).toEqual({ statusCode: StatusCode.GOOD, statusDetails: [] })
 		} finally {
 			await httpDevice.terminate()
-			jest.clearAllTimers()
+			vi.clearAllTimers()
 		}
 	})
 	test('"jibberish" http method defaults to GET and returns GOOD state', async () => {
@@ -357,7 +360,7 @@ describe('HTTP-Watcher', () => {
 			expect(httpDevice.getStatus()).toEqual({ statusCode: StatusCode.GOOD, statusDetails: [] })
 		} finally {
 			await httpDevice.terminate()
-			jest.clearAllTimers()
+			vi.clearAllTimers()
 		}
 	})
 	test('Send headers with request', async () => {
@@ -385,7 +388,7 @@ describe('HTTP-Watcher', () => {
 			expect(httpDevice.getStatus()).toEqual({ statusCode: StatusCode.GOOD, statusDetails: [] })
 		} finally {
 			await httpDevice.terminate()
-			jest.clearAllTimers()
+			vi.clearAllTimers()
 		}
 	})
 })

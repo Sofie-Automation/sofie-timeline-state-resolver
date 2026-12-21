@@ -1,3 +1,5 @@
+import { describe, expect, test } from 'vitest'
+
 import { interpolateTemplateString, interpolateTemplateStringIfNeeded } from '../templateString.js'
 
 describe('interpolateTemplateString', () => {

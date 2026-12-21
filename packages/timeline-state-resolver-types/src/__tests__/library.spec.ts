@@ -1,3 +1,5 @@
+import { describe, expect, test } from 'vitest'
+
 // These imports are pointed to what external libraries will import
 import { TimelineContentEmpty, TSRTimeline, TSRTimelineObj, DeviceType as Types_DeviceType } from '../../src/index.js'
 

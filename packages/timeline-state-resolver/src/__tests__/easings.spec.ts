@@ -1,3 +1,5 @@
+import { describe, expect, test } from 'vitest'
+
 import { Easing } from '../devices/transitions/easings.js'
 
 describe('easings', () => {

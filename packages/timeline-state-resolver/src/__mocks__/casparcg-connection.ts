@@ -8,8 +8,9 @@ import {
 	ResponseTypes,
 	SendResult,
 } from 'casparcg-connection'
+import { vi } from 'vitest'
 
-const mockDo = jest.fn()
+const mockDo = vi.fn()
 
 const instances: Array<BasicCasparCGAPI> = []
 
@@ -36,7 +37,7 @@ export class BasicCasparCGAPI extends EventEmitter {
 	}
 
 	async executeCommand(command: AMCPCommand): Promise<SendResult<any>> {
-		mockDo.apply(this, command)
+		mockDo.call(this, command)
 
 		if (command.command === Commands.Info) {
 			return Promise.resolve({

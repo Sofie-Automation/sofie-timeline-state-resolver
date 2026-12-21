@@ -1,15 +1,17 @@
 // mock emberplus-connection
 import { EventEmitter } from 'events'
 
+import { vi } from 'vitest'
+
 export { Model, Types } from 'emberplus-connection'
 
-export const mockSetValue = jest.fn(async () => {
+export const mockSetValue = vi.fn(async () => {
 	return {
 		sentOk: true,
 		response: Promise.resolve(),
 	}
 })
-export const mockInvoke = jest.fn(async () => {
+export const mockInvoke = vi.fn(async () => {
 	return {
 		sentOk: true,
 		response: Promise.resolve({

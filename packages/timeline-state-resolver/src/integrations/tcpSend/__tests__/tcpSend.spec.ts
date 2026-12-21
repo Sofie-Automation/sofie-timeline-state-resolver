@@ -1,13 +1,14 @@
 import { Socket as OrgSocket } from 'net'
 
 import { DeviceType, TimelineContentTCPSendAny } from 'timeline-state-resolver-types'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { getDeviceContext } from '../../__tests__/testlib.js'
 import { Socket as MockSocket } from '../../../__mocks__/net.js'
 import { literal } from '../../../lib.js'
 import { TcpSendDevice, TcpSendDeviceState } from '../index.js'
 
-jest.mock('net')
+vi.mock('net')
 
 const SocketMock = OrgSocket as any as typeof MockSocket
 
@@ -32,11 +33,11 @@ async function getInitializedTcpDevice() {
 }
 
 describe('TCP-Send', () => {
-	const onSocketCreate = jest.fn()
-	const onConnection = jest.fn()
-	const onSocketClose = jest.fn()
-	const onSocketWrite = jest.fn()
-	const onConnectionChanged = jest.fn()
+	const onSocketCreate = vi.fn()
+	const onConnection = vi.fn()
+	const onSocketClose = vi.fn()
+	const onSocketWrite = vi.fn()
+	const onConnectionChanged = vi.fn()
 
 	function setupSocketMock() {
 		SocketMock.mockOnNextSocket((socket: any) => {
@@ -63,7 +64,7 @@ describe('TCP-Send', () => {
 		onConnectionChanged.mockClear()
 
 		// Just a check to ensure that the unit tests cleaned up the socket after themselves:
-		// eslint-disable-next-line jest/no-standalone-expect
+		// eslint-disable-next-line vitest/no-standalone-expect
 		expect(sockets).toHaveLength(0)
 	})
 
@@ -459,7 +460,7 @@ describe('TCP-Send', () => {
 	describe('Error handling', () => {
 		test('Connection errors are reported', async () => {
 			const device = await getInitializedTcpDevice()
-			const errorHandler = jest.fn()
+			const errorHandler = vi.fn()
 			device['context'].logger.error = errorHandler
 
 			const sockets = SocketMock.openSockets()

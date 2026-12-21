@@ -1,4 +1,3 @@
-/* eslint-disable jest/expect-expect */
 import {
 	ActionExecutionResultCode,
 	DeviceType,
@@ -6,22 +5,25 @@ import {
 	TimelineContentHTTPSendAny,
 	TimelineContentTypeHTTP,
 } from 'timeline-state-resolver-types'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { getDeviceContext } from '../../__tests__/testlib.js'
 import { HTTPSendDevice, HttpSendDeviceCommand, HttpSendDeviceState } from '../index.js'
 
-const MOCKED_SOCKET_GET = jest.fn()
-const MOCKED_SOCKET_POST = jest.fn()
-const MOCKED_SOCKET_PUT = jest.fn()
-const MOCKED_SOCKET_DELETE = jest.fn()
+const MOCKED_SOCKET_GET = vi.fn()
+const MOCKED_SOCKET_POST = vi.fn()
+const MOCKED_SOCKET_PUT = vi.fn()
+const MOCKED_SOCKET_DELETE = vi.fn()
 
 // The mocks are accessed lazily, as this gets hoisted above the definitions of them
-jest.mock('got', () => {
+vi.mock('got', () => {
 	return {
-		get: (...args: any[]) => MOCKED_SOCKET_GET(...args),
-		post: (...args: any[]) => MOCKED_SOCKET_POST(...args),
-		put: (...args: any[]) => MOCKED_SOCKET_PUT(...args),
-		delete: (...args: any[]) => MOCKED_SOCKET_DELETE(...args),
+		default: {
+			get: (...args: any[]) => MOCKED_SOCKET_GET(...args),
+			post: (...args: any[]) => MOCKED_SOCKET_POST(...args),
+			put: (...args: any[]) => MOCKED_SOCKET_PUT(...args),
+			delete: (...args: any[]) => MOCKED_SOCKET_DELETE(...args),
+		},
 	}
 })
 
@@ -240,7 +242,7 @@ describe('HTTP-Send', () => {
 			)
 		})
 		test('Retries', async () => {
-			jest.useFakeTimers({ now: 10000 })
+			vi.useFakeTimers({ now: 10000 })
 			const device = await getInitialisedHttpDevice(true)
 
 			MOCKED_SOCKET_GET.mockRejectedValueOnce({ code: 'ETIMEDOUT' })
@@ -267,7 +269,7 @@ describe('HTTP-Send', () => {
 
 			// check that it retries the command
 			expect(MOCKED_SOCKET_GET).toHaveBeenCalledTimes(1)
-			jest.advanceTimersByTime(1000)
+			vi.advanceTimersByTime(1000)
 			expect(MOCKED_SOCKET_GET).toHaveBeenCalledTimes(2)
 
 			// remove the command
@@ -292,7 +294,7 @@ describe('HTTP-Send', () => {
 
 			// check that it did nothing
 			expect(MOCKED_SOCKET_GET).toHaveBeenCalledTimes(2)
-			jest.advanceTimersByTime(1000)
+			vi.advanceTimersByTime(1000)
 			expect(MOCKED_SOCKET_GET).toHaveBeenCalledTimes(2)
 		})
 		test('2 identical sends after each other', async () => {

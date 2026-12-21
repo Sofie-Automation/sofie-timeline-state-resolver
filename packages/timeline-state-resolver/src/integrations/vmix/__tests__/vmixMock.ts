@@ -1,3 +1,5 @@
+import { vi } from 'vitest'
+
 import * as net from '../../../__mocks__/net.js'
 
 const orgSetImmediate = setImmediate
@@ -62,19 +64,19 @@ export function setupVmixMock() {
 		serverIsUp: true,
 	}
 
-	const onFunction = jest.fn((_funcName: string, _funcArgs: string | null) => {
+	const onFunction = vi.fn((_funcName: string, _funcArgs: string | null) => {
 		// noop
 	})
 
-	const onXML = jest.fn(() => {
+	const onXML = vi.fn(() => {
 		// noop
 	})
 
-	const onData = jest.fn((data, encoding, socket: net.Socket) => {
+	const onData = vi.fn((data, encoding, socket: net.Socket) => {
 		handleData(data, encoding, socket, onFunction, onXML)
 	})
 
-	const onConnect = jest.fn((_port: number, _host: string) => {
+	const onConnect = vi.fn((_port: number, _host: string) => {
 		// noop
 	})
 

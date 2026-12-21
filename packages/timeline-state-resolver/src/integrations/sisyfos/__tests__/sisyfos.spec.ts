@@ -9,6 +9,7 @@ import {
 	TimelineContentTypeSisyfos,
 	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
+import { beforeEach, describe, expect, it, test } from 'vitest'
 
 import { getDeviceContext } from '../../__tests__/testlib.js'
 import * as OSC from '../../../__mocks__/osc.js'
@@ -20,7 +21,6 @@ import { SisyfosCommandType, SisyfosState } from '../connection.js'
 const MockOSC = OSC.MockOSC
 
 describe('Sisyfos', () => {
-	jest.mock('osc', () => OSC)
 	const mockTime = new MockTime()
 
 	const orgSetTimeout = setTimeout

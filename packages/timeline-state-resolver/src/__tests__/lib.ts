@@ -1,4 +1,6 @@
+import { expect } from 'vitest'
 import type { DeviceOptionsAny } from 'timeline-state-resolver-types'
+import type { Mock } from 'vitest'
 
 import { ConnectionManager } from '../service/ConnectionManager.js'
 import { MockTime } from './mockTime.js'
@@ -10,7 +12,7 @@ export type DeviceOptionsAnyInternal = DeviceOptionsAny | DeviceOptionsVizMSEInt
 /**
  * Just a wrapper to :any type, to be used in tests only
  */
-export function getMockCall<T>(fcn: jest.Mock<T>, callIndex: number, paramIndex: number): any {
+export function getMockCall(fcn: Mock, callIndex: number, paramIndex: number): any {
 	return fcn.mock.calls[callIndex][paramIndex]
 }
 export async function addConnections(
@@ -74,7 +76,7 @@ export async function awaitNextRemoval(connManager: ConnectionManager): Promise<
 	})
 }
 
-// Excend jest.expect in functionality and typings
+// Override the vitest toBeCloseTo, to take a maximum difference instead of a number of digits
 expect.extend({
 	toBeCloseTo(received: number, target: number, diff: number) {
 		const pass = Math.abs(received - target) <= diff
@@ -84,19 +86,15 @@ expect.extend({
 		}
 	},
 })
-declare global {
-	namespace jest {
-		interface Expect {
-			toBeCloseTo(target: number, diff: number): any
-		}
-	}
-}
-/** Sleep for a  */
+/** Not affected by vi.useFakeTimers() */
+const realSetTimeout = setTimeout
+
+/** Sleep for a number of milliseconds, not affected by vi.useFakeTimers() */
 export async function waitTime(ms: number): Promise<void> {
-	return new Promise((resolve) => jest.requireActual('timers').setTimeout(resolve, ms))
+	return new Promise((resolve) => realSetTimeout(resolve, ms))
 }
 
-/** The current time, not affected by jest.fakeTimers */
+/** The current time, not affected by vi.useFakeTimers() */
 export const realTimeNow = Date.now.bind(Date)
 /**
  * Executes {expectFcn} intermittently until it doesn't throw anymore.

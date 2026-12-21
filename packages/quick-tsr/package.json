@@ -5,6 +5,7 @@
 	"description": "Read timeline from file, use TSR, play stuff",
 	"main": "dist/index.js",
 	"typings": "dist/index.d.ts",
+	"type": "module",
 	"license": "MIT",
 	"repository": {
 		"type": "git",
@@ -48,7 +49,6 @@
 		"threadedclass": "^1.4.1",
 		"timeline-state-resolver": "10.0.0",
 		"timeline-state-resolver-types": "10.0.0",
-		"tslib": "^2.9.1",
 		"underscore": "^1.13.8"
 	},
 	"devDependencies": {

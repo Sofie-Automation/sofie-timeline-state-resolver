@@ -9,11 +9,12 @@ import {
 	MappingAtemType,
 	Mappings,
 } from 'timeline-state-resolver-types'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { createDiffOptions } from '../diffState.js'
 import { compareAtemCommands, createDevice, expectIncludesAtemCommandName, extractAllCommands } from './util.js'
 
-const diffStatesSpy = jest.spyOn(AtemState, 'diffStates')
+const diffStatesSpy = vi.spyOn(AtemState, 'diffStates')
 
 describe('Diff States', () => {
 	beforeEach(() => {

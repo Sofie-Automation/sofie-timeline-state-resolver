@@ -3,19 +3,21 @@ import {
 	DeviceType,
 	StatusCode,
 	TimelineContentTypeWebSocketClient,
+	TimelineContentWebSocketClientAny,
 	TSRTimelineContent,
 	WebsocketClientOptions,
 } from 'timeline-state-resolver-types'
-import { TimelineContentWebSocketClientAny } from 'timeline-state-resolver-types/src'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import type { MockedClass } from 'vitest'
 
 import { MockTime } from '../../../__tests__/mockTime.js'
 import { WebSocketConnection } from '../connection.js'
 import { WebSocketClientDevice, WebSocketClientDeviceState, WebSocketCommand } from '../index.js'
 
 // Mock the WebSocketConnection
-jest.mock('../connection')
+vi.mock('../connection')
 
-const MockWebSocketConnection = WebSocketConnection as jest.MockedClass<typeof WebSocketConnection>
+const MockWebSocketConnection = WebSocketConnection as MockedClass<typeof WebSocketConnection>
 let deviceContext: any
 
 describe('WebSocketClientDevice', () => {
@@ -23,7 +25,7 @@ describe('WebSocketClientDevice', () => {
 	let device: WebSocketClientDevice
 
 	beforeEach(async () => {
-		jest.clearAllMocks()
+		vi.clearAllMocks()
 		mockTime.init()
 
 		// Create device context
@@ -31,16 +33,16 @@ describe('WebSocketClientDevice', () => {
 			getCurrentTime: mockTime.getCurrentTime,
 			getTimeSinceStart: 0,
 			logger: {
-				info: jest.fn(),
-				warn: jest.fn(),
-				error: jest.fn(),
-				debug: jest.fn(),
+				info: vi.fn(),
+				warn: vi.fn(),
+				error: vi.fn(),
+				debug: vi.fn(),
 			},
-			emit: jest.fn(),
-			resetStateCheck: jest.fn(),
-			timeTrace: jest.fn(),
-			commandError: jest.fn(),
-			resetToState: jest.fn(),
+			emit: vi.fn(),
+			resetStateCheck: vi.fn(),
+			timeTrace: vi.fn(),
+			commandError: vi.fn(),
+			resetToState: vi.fn(),
 		}
 
 		// Create mock options
@@ -57,7 +59,7 @@ describe('WebSocketClientDevice', () => {
 		MockWebSocketConnection.prototype.connect.mockResolvedValue()
 		MockWebSocketConnection.prototype.disconnect.mockResolvedValue()
 		MockWebSocketConnection.prototype.connected.mockReturnValue(true)
-		MockWebSocketConnection.prototype.sendWebSocketMessage.mockImplementation()
+		MockWebSocketConnection.prototype.sendWebSocketMessage.mockImplementation(() => undefined)
 
 		// Initialize device
 		await device.init(options)
@@ -70,12 +72,12 @@ describe('WebSocketClientDevice', () => {
 		} catch (_e) {
 			// Ignore termination errors during cleanup
 		}
-		jest.resetAllMocks()
+		vi.resetAllMocks()
 	})
 
 	describe('Connections', () => {
 		test('init', async () => {
-			const connectSpy = jest.spyOn(MockWebSocketConnection.prototype, 'connect')
+			const connectSpy = vi.spyOn(MockWebSocketConnection.prototype, 'connect')
 			expect(connectSpy).toHaveBeenCalled()
 		})
 
@@ -89,7 +91,7 @@ describe('WebSocketClientDevice', () => {
 				},
 			})
 
-			const disConnectSpy = jest.spyOn(MockWebSocketConnection.prototype, 'disconnect')
+			const disConnectSpy = vi.spyOn(MockWebSocketConnection.prototype, 'disconnect')
 			await terminateDevice.terminate()
 			expect(disConnectSpy).toHaveBeenCalled()
 		})
@@ -110,14 +112,14 @@ describe('WebSocketClientDevice', () => {
 
 			//@ts-expect-error - is set to private
 			MockWebSocketConnection.prototype.isWsConnected = true
-			jest.spyOn(WebSocketConnection.prototype, 'connectionStatus').mockReturnValue({
+			vi.spyOn(WebSocketConnection.prototype, 'connectionStatus').mockReturnValue({
 				statusCode: StatusCode.GOOD,
 				messages: ['WS Connected'],
 			})
 
 			//@ts-expect-error - is set to private
 			MockWebSocketConnection.prototype.isWsConnected = false
-			jest.spyOn(WebSocketConnection.prototype, 'connectionStatus').mockReturnValue({
+			vi.spyOn(WebSocketConnection.prototype, 'connectionStatus').mockReturnValue({
 				statusCode: StatusCode.BAD,
 				messages: ['WS DisConnected'],
 			})
@@ -155,7 +157,7 @@ describe('WebSocketClientDevice', () => {
 
 			await device.sendCommand(command)
 
-			const sendMessageSpy = jest.spyOn(MockWebSocketConnection.prototype, 'sendWebSocketMessage')
+			const sendMessageSpy = vi.spyOn(MockWebSocketConnection.prototype, 'sendWebSocketMessage')
 			expect(sendMessageSpy).toHaveBeenCalledWith('test ws message')
 		})
 	})

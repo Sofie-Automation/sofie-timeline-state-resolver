@@ -1,6 +1,7 @@
 import { promisify } from 'util'
 
 import { StatusCode, TransportStatus } from 'timeline-state-resolver-types'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { getDeviceContext } from '../../__tests__/testlib.js'
 import * as HyperdeckConnection from '../../../__mocks__/hyperdeck-connection.js'
@@ -20,8 +21,6 @@ async function waitForConnection(device: HyperdeckDevice) {
 }
 
 describe('Hyperdeck', () => {
-	jest.mock('hyperdeck-connection', () => HyperdeckConnection)
-
 	const mockTime = new MockTime()
 	beforeEach(() => {
 		mockTime.init()
@@ -106,7 +105,7 @@ describe('Hyperdeck', () => {
 			expect(mocks).toHaveLength(1)
 			const mockConnection = mocks[0]
 			const sentCommands: HyperdeckConnection.Commands.AbstractCommand<any>[] = []
-			const mockHandler = jest.fn(
+			const mockHandler = vi.fn(
 				async (
 					command: HyperdeckConnection.Commands.AbstractCommand<any>
 				): Promise<HyperdeckConnection.Commands.SlotInfoCommandResponse> => {

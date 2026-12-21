@@ -4,6 +4,15 @@
 	"description": "Have timeline, control stuff",
 	"main": "dist/tsr-api.js",
 	"typings": "dist/tsr-api.d.ts",
+	"type": "module",
+	"exports": {
+		".": {
+			"types": "./dist/tsr-api.d.ts",
+			"tsr-source": "./src/tsr-api.ts",
+			"default": "./dist/tsr-api.js"
+		},
+		"./package.json": "./package.json"
+	},
 	"license": "MIT",
 	"repository": {
 		"type": "git",
@@ -43,10 +52,10 @@
 	"scripts": {
 		"lint": "run -T eslint .",
 		"test": "run unit",
-		"unit": "run -T jest",
-		"unitci": "run -T jest --coverage",
-		"cov": "run -T jest --coverage && run cov-open",
-		"cov-open": "run -T open-cli coverage/lcov-report/index.html",
+		"unit": "run vitest:run --project timeline-state-resolver-api",
+		"watch": "run vitest:watch --project timeline-state-resolver-api",
+		"cov": "run unit --coverage && run cov-open",
+		"cov-open": "run -T open-cli ../coverage/lcov-report/index.html",
 		"validate:dependencies": "yarn npm audit --environment production",
 		"validate:dev-dependencies": "yarn npm audit --environment development"
 	},
@@ -74,9 +83,6 @@
 		"rundown",
 		"production"
 	],
-	"dependencies": {
-		"tslib": "^2.9.1"
-	},
 	"peerDependencies": {
 		"timeline-state-resolver-types": "10.0.0"
 	},

@@ -6,83 +6,83 @@
  */
 
 import { DeviceType } from 'timeline-state-resolver-types'
-import CommonOptions = require('./$schemas/common-options.json')
+import CommonOptions from './$schemas/common-options.json' with { type: 'json' }
 import { generateTranslation } from './lib.js'
 import { stringifyActionSchema, stringifyMappingSchema, TSRManifest } from './manifestLib.js'
-import AbstractActions = require('./$schemas/generated/abstract/actions.json')
-import AbstractOptions = require('./$schemas/generated/abstract/options.json')
-import AbstractMappings = require('./$schemas/generated/abstract/mappings.json')
-import AtemActions = require('./$schemas/generated/atem/actions.json')
-import AtemOptions = require('./$schemas/generated/atem/options.json')
-import AtemMappings = require('./$schemas/generated/atem/mappings.json')
-import CasparCGActions = require('./$schemas/generated/casparCG/actions.json')
-import CasparCGOptions = require('./$schemas/generated/casparCG/options.json')
-import CasparCGMappings = require('./$schemas/generated/casparCG/mappings.json')
-import HttpSendActions = require('./$schemas/generated/httpSend/actions.json')
-import HttpSendOptions = require('./$schemas/generated/httpSend/options.json')
-import HttpSendMappings = require('./$schemas/generated/httpSend/mappings.json')
-import HttpWatcherOptions = require('./$schemas/generated/httpWatcher/options.json')
-import HttpWatcherMappings = require('./$schemas/generated/httpWatcher/mappings.json')
-import HyperdeckActions = require('./$schemas/generated/hyperdeck/actions.json')
-import HyperdeckOptions = require('./$schemas/generated/hyperdeck/options.json')
-import HyperdeckMappings = require('./$schemas/generated/hyperdeck/mappings.json')
-import KairosActions = require('./$schemas/generated/kairos/actions.json')
-import KairosOptions = require('./$schemas/generated/kairos/options.json')
-import KairosMappings = require('./$schemas/generated/kairos/mappings.json')
-import LawoOptions = require('./$schemas/generated/lawo/options.json')
-import LawoMappings = require('./$schemas/generated/lawo/mappings.json')
-import MultiOscOptions = require('./$schemas/generated/multiOsc/options.json')
-import MultiOscMappings = require('./$schemas/generated/multiOsc/mappings.json')
-import ObsOptions = require('./$schemas/generated/obs/options.json')
-import ObsMappings = require('./$schemas/generated/obs/mappings.json')
-import OgrafActions = require('./$schemas/generated/ograf/actions.json')
-import OgrafOptions = require('./$schemas/generated/ograf/options.json')
-import OgrafMappings = require('./$schemas/generated/ograf/mappings.json')
-import OscOptions = require('./$schemas/generated/osc/options.json')
-import OscMappings = require('./$schemas/generated/osc/mappings.json')
-import PanasonicPTZActions = require('./$schemas/generated/panasonicPTZ/actions.json')
-import PanasonicPTZOptions = require('./$schemas/generated/panasonicPTZ/options.json')
-import PanasonicPTZMappings = require('./$schemas/generated/panasonicPTZ/mappings.json')
-import PharosActions = require('./$schemas/generated/pharos/actions.json')
-import PharosOptions = require('./$schemas/generated/pharos/options.json')
-import PharosMappings = require('./$schemas/generated/pharos/mappings.json')
-import QuantelActions = require('./$schemas/generated/quantel/actions.json')
-import QuantelOptions = require('./$schemas/generated/quantel/options.json')
-import QuantelMappings = require('./$schemas/generated/quantel/mappings.json')
-import ShotokuOptions = require('./$schemas/generated/shotoku/options.json')
-import ShotokuMappings = require('./$schemas/generated/shotoku/mappings.json')
-import SingularLiveOptions = require('./$schemas/generated/singularLive/options.json')
-import SingularLiveMappings = require('./$schemas/generated/singularLive/mappings.json')
-import SisyfosActions = require('./$schemas/generated/sisyfos/actions.json')
-import SisyfosOptions = require('./$schemas/generated/sisyfos/options.json')
-import SisyfosMappings = require('./$schemas/generated/sisyfos/mappings.json')
-import SofieChefActions = require('./$schemas/generated/sofieChef/actions.json')
-import SofieChefOptions = require('./$schemas/generated/sofieChef/options.json')
-import SofieChefMappings = require('./$schemas/generated/sofieChef/mappings.json')
-import TcpSendActions = require('./$schemas/generated/tcpSend/actions.json')
-import TcpSendOptions = require('./$schemas/generated/tcpSend/options.json')
-import TcpSendMappings = require('./$schemas/generated/tcpSend/mappings.json')
-import TelemetricsOptions = require('./$schemas/generated/telemetrics/options.json')
-import TelemetricsMappings = require('./$schemas/generated/telemetrics/mappings.json')
-import TricasterOptions = require('./$schemas/generated/tricaster/options.json')
-import TricasterMappings = require('./$schemas/generated/tricaster/mappings.json')
-import UdpSendActions = require('./$schemas/generated/udpSend/actions.json')
-import UdpSendOptions = require('./$schemas/generated/udpSend/options.json')
-import UdpSendMappings = require('./$schemas/generated/udpSend/mappings.json')
-import VindralComposerActions = require('./$schemas/generated/vindral-composer/actions.json')
-import VindralComposerOptions = require('./$schemas/generated/vindral-composer/options.json')
-import VindralComposerMappings = require('./$schemas/generated/vindral-composer/mappings.json')
-import ViscaOverIPActions = require('./$schemas/generated/viscaOverIP/actions.json')
-import ViscaOverIPOptions = require('./$schemas/generated/viscaOverIP/options.json')
-import ViscaOverIPMappings = require('./$schemas/generated/viscaOverIP/mappings.json')
-import VizMSEActions = require('./$schemas/generated/vizMSE/actions.json')
-import VizMSEOptions = require('./$schemas/generated/vizMSE/options.json')
-import VizMSEMappings = require('./$schemas/generated/vizMSE/mappings.json')
-import VmixActions = require('./$schemas/generated/vmix/actions.json')
-import VmixOptions = require('./$schemas/generated/vmix/options.json')
-import VmixMappings = require('./$schemas/generated/vmix/mappings.json')
-import WebsocketClientActions = require('./$schemas/generated/websocketClient/actions.json')
-import WebsocketClientOptions = require('./$schemas/generated/websocketClient/options.json')
+import AbstractActions from './$schemas/generated/abstract/actions.json' with { type: 'json' }
+import AbstractOptions from './$schemas/generated/abstract/options.json' with { type: 'json' }
+import AbstractMappings from './$schemas/generated/abstract/mappings.json' with { type: 'json' }
+import AtemActions from './$schemas/generated/atem/actions.json' with { type: 'json' }
+import AtemOptions from './$schemas/generated/atem/options.json' with { type: 'json' }
+import AtemMappings from './$schemas/generated/atem/mappings.json' with { type: 'json' }
+import CasparCGActions from './$schemas/generated/casparCG/actions.json' with { type: 'json' }
+import CasparCGOptions from './$schemas/generated/casparCG/options.json' with { type: 'json' }
+import CasparCGMappings from './$schemas/generated/casparCG/mappings.json' with { type: 'json' }
+import HttpSendActions from './$schemas/generated/httpSend/actions.json' with { type: 'json' }
+import HttpSendOptions from './$schemas/generated/httpSend/options.json' with { type: 'json' }
+import HttpSendMappings from './$schemas/generated/httpSend/mappings.json' with { type: 'json' }
+import HttpWatcherOptions from './$schemas/generated/httpWatcher/options.json' with { type: 'json' }
+import HttpWatcherMappings from './$schemas/generated/httpWatcher/mappings.json' with { type: 'json' }
+import HyperdeckActions from './$schemas/generated/hyperdeck/actions.json' with { type: 'json' }
+import HyperdeckOptions from './$schemas/generated/hyperdeck/options.json' with { type: 'json' }
+import HyperdeckMappings from './$schemas/generated/hyperdeck/mappings.json' with { type: 'json' }
+import KairosActions from './$schemas/generated/kairos/actions.json' with { type: 'json' }
+import KairosOptions from './$schemas/generated/kairos/options.json' with { type: 'json' }
+import KairosMappings from './$schemas/generated/kairos/mappings.json' with { type: 'json' }
+import LawoOptions from './$schemas/generated/lawo/options.json' with { type: 'json' }
+import LawoMappings from './$schemas/generated/lawo/mappings.json' with { type: 'json' }
+import MultiOscOptions from './$schemas/generated/multiOsc/options.json' with { type: 'json' }
+import MultiOscMappings from './$schemas/generated/multiOsc/mappings.json' with { type: 'json' }
+import ObsOptions from './$schemas/generated/obs/options.json' with { type: 'json' }
+import ObsMappings from './$schemas/generated/obs/mappings.json' with { type: 'json' }
+import OgrafActions from './$schemas/generated/ograf/actions.json' with { type: 'json' }
+import OgrafOptions from './$schemas/generated/ograf/options.json' with { type: 'json' }
+import OgrafMappings from './$schemas/generated/ograf/mappings.json' with { type: 'json' }
+import OscOptions from './$schemas/generated/osc/options.json' with { type: 'json' }
+import OscMappings from './$schemas/generated/osc/mappings.json' with { type: 'json' }
+import PanasonicPTZActions from './$schemas/generated/panasonicPTZ/actions.json' with { type: 'json' }
+import PanasonicPTZOptions from './$schemas/generated/panasonicPTZ/options.json' with { type: 'json' }
+import PanasonicPTZMappings from './$schemas/generated/panasonicPTZ/mappings.json' with { type: 'json' }
+import PharosActions from './$schemas/generated/pharos/actions.json' with { type: 'json' }
+import PharosOptions from './$schemas/generated/pharos/options.json' with { type: 'json' }
+import PharosMappings from './$schemas/generated/pharos/mappings.json' with { type: 'json' }
+import QuantelActions from './$schemas/generated/quantel/actions.json' with { type: 'json' }
+import QuantelOptions from './$schemas/generated/quantel/options.json' with { type: 'json' }
+import QuantelMappings from './$schemas/generated/quantel/mappings.json' with { type: 'json' }
+import ShotokuOptions from './$schemas/generated/shotoku/options.json' with { type: 'json' }
+import ShotokuMappings from './$schemas/generated/shotoku/mappings.json' with { type: 'json' }
+import SingularLiveOptions from './$schemas/generated/singularLive/options.json' with { type: 'json' }
+import SingularLiveMappings from './$schemas/generated/singularLive/mappings.json' with { type: 'json' }
+import SisyfosActions from './$schemas/generated/sisyfos/actions.json' with { type: 'json' }
+import SisyfosOptions from './$schemas/generated/sisyfos/options.json' with { type: 'json' }
+import SisyfosMappings from './$schemas/generated/sisyfos/mappings.json' with { type: 'json' }
+import SofieChefActions from './$schemas/generated/sofieChef/actions.json' with { type: 'json' }
+import SofieChefOptions from './$schemas/generated/sofieChef/options.json' with { type: 'json' }
+import SofieChefMappings from './$schemas/generated/sofieChef/mappings.json' with { type: 'json' }
+import TcpSendActions from './$schemas/generated/tcpSend/actions.json' with { type: 'json' }
+import TcpSendOptions from './$schemas/generated/tcpSend/options.json' with { type: 'json' }
+import TcpSendMappings from './$schemas/generated/tcpSend/mappings.json' with { type: 'json' }
+import TelemetricsOptions from './$schemas/generated/telemetrics/options.json' with { type: 'json' }
+import TelemetricsMappings from './$schemas/generated/telemetrics/mappings.json' with { type: 'json' }
+import TricasterOptions from './$schemas/generated/tricaster/options.json' with { type: 'json' }
+import TricasterMappings from './$schemas/generated/tricaster/mappings.json' with { type: 'json' }
+import UdpSendActions from './$schemas/generated/udpSend/actions.json' with { type: 'json' }
+import UdpSendOptions from './$schemas/generated/udpSend/options.json' with { type: 'json' }
+import UdpSendMappings from './$schemas/generated/udpSend/mappings.json' with { type: 'json' }
+import VindralComposerActions from './$schemas/generated/vindral-composer/actions.json' with { type: 'json' }
+import VindralComposerOptions from './$schemas/generated/vindral-composer/options.json' with { type: 'json' }
+import VindralComposerMappings from './$schemas/generated/vindral-composer/mappings.json' with { type: 'json' }
+import ViscaOverIPActions from './$schemas/generated/viscaOverIP/actions.json' with { type: 'json' }
+import ViscaOverIPOptions from './$schemas/generated/viscaOverIP/options.json' with { type: 'json' }
+import ViscaOverIPMappings from './$schemas/generated/viscaOverIP/mappings.json' with { type: 'json' }
+import VizMSEActions from './$schemas/generated/vizMSE/actions.json' with { type: 'json' }
+import VizMSEOptions from './$schemas/generated/vizMSE/options.json' with { type: 'json' }
+import VizMSEMappings from './$schemas/generated/vizMSE/mappings.json' with { type: 'json' }
+import VmixActions from './$schemas/generated/vmix/actions.json' with { type: 'json' }
+import VmixOptions from './$schemas/generated/vmix/options.json' with { type: 'json' }
+import VmixMappings from './$schemas/generated/vmix/mappings.json' with { type: 'json' }
+import WebsocketClientActions from './$schemas/generated/websocketClient/actions.json' with { type: 'json' }
+import WebsocketClientOptions from './$schemas/generated/websocketClient/options.json' with { type: 'json' }
 
 export const builtinDeviceManifest: TSRManifest = {
 	commonOptions: JSON.stringify(CommonOptions),

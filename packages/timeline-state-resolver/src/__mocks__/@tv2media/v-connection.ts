@@ -19,9 +19,11 @@ import {
 	VShow,
 	VTemplate,
 } from '@tv2media/v-connection'
-import { CommandResult } from '@tv2media/v-connection/dist/msehttp'
-import { PepResponse } from '@tv2media/v-connection/dist/peptalk'
+import { CommandResult } from '@tv2media/v-connection/dist/msehttp.js'
+import { PepResponse } from '@tv2media/v-connection/dist/peptalk.js'
 import _ from 'underscore'
+import { vi } from 'vitest'
+import type { Mock } from 'vitest'
 
 interface MockShow {
 	id: string
@@ -183,7 +185,7 @@ export class MSEMock extends EventEmitter implements MSE {
 }
 
 type MockClass<T> = {
-	[K in keyof T]: jest.Mock<T[K]>
+	[K in keyof T]: T[K] extends (...args: any[]) => any ? Mock<T[K]> : T[K]
 }
 export type VRundownMocked = MockClass<VRundown>
 export class VRundownMock implements VRundown {
@@ -194,11 +196,11 @@ export class VRundownMock implements VRundown {
 		public readonly playlist: string,
 		public readonly description?: string
 	) {
-		// Hack: replace methods with jest-ified ones
+		// Hack: replace methods with vi-ified ones
 		_.each(Object.getOwnPropertyNames(VRundownMock.prototype), (key) => {
 			if (key !== 'prototype') {
 				if (typeof this[key] === 'function') {
-					this[key] = jest.fn(VRundownMock.prototype[key])
+					this[key] = vi.fn(VRundownMock.prototype[key])
 				}
 			}
 		})

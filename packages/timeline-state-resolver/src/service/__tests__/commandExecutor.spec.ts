@@ -1,18 +1,20 @@
+import { beforeEach, describe, expect, test, vi } from 'vitest'
+
 import { waitTime } from '../../__tests__/lib.js'
 import { CommandExecutor } from '../commandExecutor.js'
 
 describe('CommandExecutor', () => {
 	const FUDGE_TIME = 50 // ms
 	const logger = {
-		info: jest.fn(console.log),
-		warn: jest.fn(console.warn),
-		error: jest.fn(console.warn),
-		debug: jest.fn(console.log),
+		info: vi.fn(console.log),
+		warn: vi.fn(console.warn),
+		error: vi.fn(console.warn),
+		debug: vi.fn(console.log),
 	}
 	let startTime = Date.now()
 	let timeToExecuteCommand = 0
 	let receivedCommandTimes: { [cmd: string]: number } = {}
-	const sendCommand = jest.fn(async (cmd) => {
+	const sendCommand = vi.fn(async (cmd) => {
 		receivedCommandTimes[cmd.command] = Date.now() - startTime
 		if (timeToExecuteCommand > 0) await waitTime(timeToExecuteCommand)
 	})

@@ -1,3 +1,5 @@
+import { describe, expect, test } from 'vitest'
+
 import { MockTime } from './mockTime.js'
 
 describe('mockTime', () => {

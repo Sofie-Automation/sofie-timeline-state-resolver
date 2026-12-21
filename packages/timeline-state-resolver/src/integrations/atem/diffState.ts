@@ -1,5 +1,5 @@
 import { Diff } from 'atem-state'
-import { DeepComplete } from 'atem-state/dist/util'
+import { DeepComplete } from 'atem-state/dist/util.js'
 import { Mapping, MappingAtemType, Mappings, SomeMappingAtem } from 'timeline-state-resolver-types'
 
 /**
