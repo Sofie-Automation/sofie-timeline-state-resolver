@@ -1,26 +1,29 @@
-import {
-	Mappings,
-	DeviceType,
-	TSRTimelineObj,
-	TSRTimeline,
-	TimelineContentTypeCasparCg,
-	TimelineContentCCGMedia,
-	SomeMappingAbstract,
-	Mapping,
-	SomeMappingCasparCG,
-	MappingCasparCGType,
-} from 'timeline-state-resolver-types'
-import { MockTime } from './mockTime.js'
-import { ThreadedClass } from 'threadedclass'
-import { addConnections, getMockCall, removeConnections } from './lib.js'
-import { setupAllMocks } from '../__mocks__/_setup-all-mocks.js'
 import { Commands } from 'casparcg-connection'
+import { ThreadedClass } from 'threadedclass'
 import {
-	MockDeviceInstanceWrapper,
+	DeviceType,
+	Mapping,
+	MappingCasparCGType,
+	Mappings,
+	SomeMappingAbstract,
+	SomeMappingCasparCG,
+	TimelineContentCCGMedia,
+	TimelineContentTypeCasparCg,
+	TSRTimeline,
+	TSRTimelineObj,
+} from 'timeline-state-resolver-types'
+import _ from 'underscore'
+
+import { setupAllMocks } from '../__mocks__/_setup-all-mocks.js'
+import { Conductor, TimelineTriggerTimeResult } from '../conductor.js'
+import { addConnections, getMockCall, removeConnections } from './lib.js'
+import {
 	ConstructedMockDevices,
 	DiscardAllMockDevices,
+	MockDeviceInstanceWrapper,
 } from './mockDeviceInstanceWrapper.js'
-import _ from 'underscore'
+import { MockTime } from './mockTime.js'
+import type { DeviceInstanceWrapper } from '../service/DeviceInstance.js'
 
 // Mock explicitly the 'dist' version, as that is what threadedClass is being told to load
 jest.mock('../../dist/service/DeviceInstance', () => ({
@@ -29,9 +32,6 @@ jest.mock('../../dist/service/DeviceInstance', () => ({
 jest.mock('../service/DeviceInstance', () => ({
 	DeviceInstanceWrapper: MockDeviceInstanceWrapper,
 }))
-
-import { Conductor, TimelineTriggerTimeResult } from '../conductor.js'
-import type { DeviceInstanceWrapper } from '../service/DeviceInstance.js'
 
 describe('Conductor', () => {
 	const mockTime = new MockTime()
@@ -43,7 +43,10 @@ describe('Conductor', () => {
 		DiscardAllMockDevices()
 	})
 
-	async function getMockDeviceWrapper(conductor: Conductor, connectionId: string): Promise<MockDeviceInstanceWrapper> {
+	async function getMockDeviceWrapper(
+		conductor: Conductor,
+		connectionId: string
+	): Promise<MockDeviceInstanceWrapper> {
 		const deviceContainer = conductor.connectionManager.getConnection(connectionId)
 		expect(deviceContainer).toBeTruthy()
 

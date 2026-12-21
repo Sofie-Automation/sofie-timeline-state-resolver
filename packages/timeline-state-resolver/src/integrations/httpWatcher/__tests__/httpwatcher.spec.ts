@@ -1,23 +1,23 @@
 import { HttpMethod, HttpWatcherOptions, StatusCode } from 'timeline-state-resolver-types'
+
+import { getDeviceContext } from '../../__tests__/testlib.js'
 import { MockTime } from '../../../__tests__/mockTime.js'
+import { HTTPWatcherDevice } from '../index.js'
 
 const MOCKED_SOCKET_GET = jest.fn()
 const MOCKED_SOCKET_POST = jest.fn()
 const MOCKED_SOCKET_PUT = jest.fn()
 const MOCKED_SOCKET_DELETE = jest.fn()
 
+// The mocks are accessed lazily, as this gets hoisted above the definitions of them
 jest.mock('got', () => {
 	return {
-		get: MOCKED_SOCKET_GET,
-		post: MOCKED_SOCKET_POST,
-		put: MOCKED_SOCKET_PUT,
-		delete: MOCKED_SOCKET_DELETE,
+		get: (...args: any[]) => MOCKED_SOCKET_GET(...args),
+		post: (...args: any[]) => MOCKED_SOCKET_POST(...args),
+		put: (...args: any[]) => MOCKED_SOCKET_PUT(...args),
+		delete: (...args: any[]) => MOCKED_SOCKET_DELETE(...args),
 	}
 })
-
-// note - this import should be below the got mock
-import { HTTPWatcherDevice } from '../index.js'
-import { getDeviceContext } from '../../__tests__/testlib.js'
 
 async function getInitialisedDevice(options: HttpWatcherOptions) {
 	const dev = new HTTPWatcherDevice(getDeviceContext())

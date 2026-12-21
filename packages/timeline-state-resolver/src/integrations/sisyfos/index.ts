@@ -1,31 +1,31 @@
-import * as _ from 'underscore'
+import Debug from 'debug'
+import { CommandWithContext, Device, DeviceContextAPI, DeviceTimelineState } from 'timeline-state-resolver-api'
 import {
+	ActionExecutionResult,
+	ActionExecutionResultCode,
+	DeviceStatusDetail,
+	DeviceStatusInput,
+	LoadMixerPresetPayload,
+	Mapping,
 	Mappings,
-	SisyfosOptions,
-	SomeMappingSisyfos,
+	MappingSisyfosChannel,
 	MappingSisyfosType,
+	SetSisyfosChannelStatePayload,
+	SisyfosChannelOptions,
+	SisyfosDeviceTypes,
+	SisyfosOptions,
+	SisyfosStatusCode,
+	SomeMappingSisyfos,
+	StatusCode,
 	TimelineContentSisyfosAny,
 	TimelineContentTypeSisyfos,
-	SisyfosChannelOptions,
-	MappingSisyfosChannel,
 	TSRTimelineContent,
-	Mapping,
-	ActionExecutionResultCode,
-	SetSisyfosChannelStatePayload,
-	LoadMixerPresetPayload,
-	ActionExecutionResult,
-	SisyfosDeviceTypes,
-	DeviceStatusInput,
-	DeviceStatusDetail,
-	StatusCode,
-	SisyfosStatusCode,
 } from 'timeline-state-resolver-types'
+import * as _ from 'underscore'
 
-import { SisyfosApi, SisyfosCommand, SisyfosState, SisyfosChannel, SisyfosCommandType } from './connection.js'
-import { createSisyfosStatusDetail } from './messages.js'
-import Debug from 'debug'
 import { t } from '../../lib.js'
-import { CommandWithContext, Device, DeviceContextAPI, DeviceTimelineState } from 'timeline-state-resolver-api'
+import { SisyfosApi, SisyfosChannel, SisyfosCommand, SisyfosCommandType, SisyfosState } from './connection.js'
+import { createSisyfosStatusDetail } from './messages.js'
 
 const debug = Debug('timeline-state-resolver:sisyfos')
 
@@ -283,7 +283,9 @@ export class SisyfosMessageDevice implements Device<SisyfosDeviceTypes, SisyfosS
 			let channel = deviceState.channels[sisyfosMapping.options.channel] as SisyfosChannel | undefined
 
 			if (!channel) {
-				channel = sisyfosMapping.options.disableDefaults ? this._getBlankStateChannel() : this._getDefaultStateChannel()
+				channel = sisyfosMapping.options.disableDefaults
+					? this._getBlankStateChannel()
+					: this._getDefaultStateChannel()
 			}
 
 			channel.label = sisyfosMapping.layerName
@@ -590,7 +592,9 @@ export class SisyfosMessageDevice implements Device<SisyfosDeviceTypes, SisyfosS
 			}
 
 			if (oldChannel.inputSelector !== newChannel.inputSelector && newChannel.inputSelector !== undefined) {
-				debug(`Channel ${index} inputSelector goes from "${oldChannel.inputSelector}" to "${newChannel.inputSelector}"`)
+				debug(
+					`Channel ${index} inputSelector goes from "${oldChannel.inputSelector}" to "${newChannel.inputSelector}"`
+				)
 				commands.push({
 					context: `Channel ${index} inputSelector goes from "${oldChannel.inputSelector}" to "${newChannel.inputSelector}"`,
 					command: {

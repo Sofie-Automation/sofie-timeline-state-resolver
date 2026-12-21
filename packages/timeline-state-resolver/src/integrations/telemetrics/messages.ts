@@ -1,9 +1,9 @@
 import {
-	TelemetricsStatusDetail,
+	interpolateTemplateString,
 	TelemetricsStatusCode,
 	TelemetricsStatusContextMap,
+	TelemetricsStatusDetail,
 	TelemetricsStatusMessages,
-	interpolateTemplateString,
 } from 'timeline-state-resolver-types'
 
 /**

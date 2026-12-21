@@ -1,5 +1,6 @@
-import { SisyfosApi } from '../../../integrations/sisyfos/connection.js'
 import * as OSC from '../../../__mocks__/osc.js'
+import { SisyfosApi } from '../../../integrations/sisyfos/connection.js'
+
 const MockOSC = OSC.MockOSC
 
 const orgSetTimeout = setTimeout

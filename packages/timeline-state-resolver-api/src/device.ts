@@ -1,12 +1,13 @@
-import type { SlowSentCommandInfo, SlowFulfilledCommandInfo, CommandReport } from './commandReport.js'
-import type { FinishedTrace } from './trace.js'
 import type {
-	Mappings,
 	DeviceStatusInput,
-	MediaObject,
-	Mapping,
 	DeviceTimelineState,
+	Mapping,
+	Mappings,
+	MediaObject,
 } from 'timeline-state-resolver-types'
+
+import type { CommandReport, SlowFulfilledCommandInfo, SlowSentCommandInfo } from './commandReport.js'
+import type { FinishedTrace } from './trace.js'
 
 /**
  * The intended usage of this is for each device to define an alias with the generic types provided.

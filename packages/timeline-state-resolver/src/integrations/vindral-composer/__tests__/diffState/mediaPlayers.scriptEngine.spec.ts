@@ -3,6 +3,7 @@ import {
 	TimelineContentTypeVindralComposer,
 	VindralComposerPlaybackEndBehaviour,
 } from 'timeline-state-resolver-types'
+
 import { TSR_SCRIPT_FN_MEDIA_PLAYER } from '../../constants.js'
 import { EMPTY_STATE, MAPPINGS } from '../lib.js'
 import { diffVindralStates, makeState } from './helpers.js'

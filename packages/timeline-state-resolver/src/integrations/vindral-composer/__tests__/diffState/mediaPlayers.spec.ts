@@ -3,6 +3,7 @@ import {
 	TimelineContentTypeVindralComposer,
 	VindralComposerPlaybackEndBehaviour,
 } from 'timeline-state-resolver-types'
+
 import { EMPTY_STATE, MAPPINGS } from '../lib.js'
 import { compareStates, diffVindralStates, makeState } from './helpers.js'
 
@@ -75,7 +76,12 @@ describe('diffState — media players', () => {
 				{
 					timelineObjId: 'obj0',
 					context: expect.any(String),
-					command: { type: 'set-property', selector: SELECTOR, property: 'AutoPlayOnMediaChange', value: true },
+					command: {
+						type: 'set-property',
+						selector: SELECTOR,
+						property: 'AutoPlayOnMediaChange',
+						value: true,
+					},
 				},
 				{
 					timelineObjId: 'obj0',

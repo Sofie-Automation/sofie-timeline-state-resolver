@@ -1,11 +1,12 @@
-import WebSocket from 'ws'
 import {
 	DeviceStatusInput,
 	StatusCode,
 	WebsocketClientOptions,
-	WebSocketClientStatusDetail,
 	WebSocketClientStatusCode,
+	WebSocketClientStatusDetail,
 } from 'timeline-state-resolver-types'
+import WebSocket from 'ws'
+
 import { createWebSocketClientStatusDetail } from './messages.js'
 
 export class WebSocketConnection {

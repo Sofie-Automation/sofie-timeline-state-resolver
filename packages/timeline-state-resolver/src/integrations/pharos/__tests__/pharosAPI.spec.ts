@@ -1,26 +1,9 @@
-import {
-	Pharos,
-	SystemInfo,
-	ProjectInfo,
-	CurrentTime,
-	TimelineInfo,
-	SceneInfo,
-	GroupInfo,
-	ControllerInfo,
-	Temperature,
-	RemoteDeviceInfo,
-	TextSlot,
-	Protocols,
-	Output,
-	LuaVariables,
-	FanSpeed,
-	Triggers,
-	Protocol,
-} from '../connection.js'
-import { getMockCall } from '../../../__tests__/lib.js'
-import WebSocket from '../../../__mocks__/ws.js'
-import got from '../../../__mocks__/got.js'
 import { OptionsOfTextResponseBody, Response } from 'got'
+
+import got from '../../../__mocks__/got.js'
+import WebSocket from '../../../__mocks__/ws.js'
+import { getMockCall } from '../../../__tests__/lib.js'
+import { Pharos, ProjectInfo, Protocol, RemoteDeviceInfo, SystemInfo } from '../connection.js'
 
 const orgSetTimeout = setTimeout
 
@@ -500,7 +483,7 @@ describe('PharosAPI', () => {
 			datetime: '01 Feb 2017 13:44:42',
 			local_time: 1485956682,
 			uptime: 493347,
-		} as CurrentTime)
+		})
 		expect(await pharos.getTimelineInfo(5)).toMatchObject({
 			timelines: [
 				{
@@ -520,7 +503,7 @@ describe('PharosAPI', () => {
 					priority: 'normal',
 				},
 			],
-		} as TimelineInfo)
+		})
 		expect(await pharos.getSceneInfo(5)).toMatchObject({
 			scenes: [
 				{
@@ -530,7 +513,7 @@ describe('PharosAPI', () => {
 					onstage: false,
 				},
 			],
-		} as SceneInfo)
+		})
 		expect(await pharos.getGroupInfo(5)).toMatchObject({
 			groups: [
 				{
@@ -539,7 +522,7 @@ describe('PharosAPI', () => {
 					level: 100,
 				},
 			],
-		} as GroupInfo)
+		})
 		expect(await pharos.getControllerInfo()).toMatchObject({
 			controllers: [
 				{
@@ -551,7 +534,7 @@ describe('PharosAPI', () => {
 					online: true,
 				},
 			],
-		} as ControllerInfo)
+		})
 		expect(await pharos.getTemperature()).toMatchObject({
 			temp: {
 				sys_temp: 40,
@@ -561,7 +544,7 @@ describe('PharosAPI', () => {
 				cc_temp: 44,
 				gpu_temp: 44,
 			},
-		} as Temperature)
+		})
 		expect(await pharos.getRemoteDeviceInfo()).toMatchObject({
 			remote_devices: [
 				{
@@ -585,7 +568,7 @@ describe('PharosAPI', () => {
 					value: 'example',
 				},
 			],
-		} as TextSlot)
+		})
 		expect(await pharos.getProtocols()).toMatchObject({
 			outputs: [
 				{
@@ -603,19 +586,19 @@ describe('PharosAPI', () => {
 					],
 				},
 			],
-		} as Protocols)
+		})
 		expect(await pharos.getOutput('dmx:1')).toMatchObject({
 			channels: [0, 0, 0, 0, 0, 0, 0, 0, 255, 255, 255, 255, 0, 0, 0, 0],
 			disabled: false,
 			proxied_tpc_name: 'Controller 1',
-		} as Output)
+		})
 		expect(await pharos.getLuaVariables(['one', 'two'])).toMatchObject({
 			one: 1,
 			two: 2,
-		} as LuaVariables)
+		})
 		expect(await pharos.getFanSpeed()).toMatchObject({
 			fan_speed: 1234,
-		} as FanSpeed)
+		})
 		expect(await pharos.getContentTargetInfo()).toMatchObject({
 			unknown_data_structure: 1,
 		})
@@ -638,7 +621,7 @@ describe('PharosAPI', () => {
 					type: 'Startup',
 				},
 			],
-		} as Triggers)
+		})
 
 		await pharos.dispose()
 		expect(pharos.connected).toEqual(false)

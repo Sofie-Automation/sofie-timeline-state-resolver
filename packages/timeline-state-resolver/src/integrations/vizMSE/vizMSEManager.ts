@@ -1,5 +1,9 @@
-import * as _ from 'underscore'
+import * as crypto from 'crypto'
 import { EventEmitter } from 'events'
+import * as path from 'path'
+
+import { ExternalElement, InternalElement, MSE, VElement, VRundown } from '@tv2media/v-connection'
+import got from 'got'
 import {
 	MediaObject,
 	TimelineContentTypeVizMSE,
@@ -8,40 +12,38 @@ import {
 	VIZMSEPlayoutItemContentInternal,
 	VIZMSETransitionType,
 } from 'timeline-state-resolver-types'
-import { ExternalElement, InternalElement, MSE, VElement, VRundown } from '@tv2media/v-connection'
+import * as _ from 'underscore'
+
 import { ExpectedPlayoutItem } from '../../expectedPlayoutItems.js'
-import got from 'got'
 import { deferAsync, literal } from '../../lib.js'
+import { WaitGroup } from '../../waitGroup.js'
 import { VizMSEDevice } from './index.js'
 import {
 	CachedVElement,
-	isVizMSEPlayoutItemContentInternalInstance,
+	isVIZMSEPlayoutItemContentExternal,
 	isVizMSEPlayoutItemContentExternalInstance,
-	VizMSECommandPrepare,
-	VizMSECommandCue,
-	VizMSECommandElementBase,
-	VizMSECommandTake,
-	VizMSECommandTakeOut,
+	isVIZMSEPlayoutItemContentInternal,
+	isVizMSEPlayoutItemContentInternalInstance,
+	VizMSECommandCleanupShows,
+	VizMSECommandClearAllElements,
+	VizMSECommandClearAllEngines,
 	VizMSECommandContinue,
 	VizMSECommandContinueReverse,
-	VizMSECommandClearAllElements,
-	VizMSEStateLayerInternal,
-	VizMSECommandType,
-	VizMSECommandClearAllEngines,
-	VizMSECommandSetConcept,
-	VizMSECommandLoadAllElements,
+	VizMSECommandCue,
+	VizMSECommandElementBase,
 	VizMSECommandInitializeShows,
-	VizMSECommandCleanupShows,
-	VizMSEStateLayer,
-	VizMSEPlayoutItemContentInstance,
-	isVIZMSEPlayoutItemContentExternal,
+	VizMSECommandLoadAllElements,
+	VizMSECommandPrepare,
+	VizMSECommandSetConcept,
+	VizMSECommandTake,
+	VizMSECommandTakeOut,
+	VizMSECommandType,
 	VizMSEPlayoutItemContentExternalInstance,
-	isVIZMSEPlayoutItemContentInternal,
+	VizMSEPlayoutItemContentInstance,
+	VizMSEStateLayer,
+	VizMSEStateLayerInternal,
 } from './types.js'
 import { VizEngineTcpSender } from './vizEngineTcpSender.js'
-import * as crypto from 'crypto'
-import * as path from 'path'
-import { WaitGroup } from '../../waitGroup.js'
 
 /** Minimum time to wait before removing an element after an expectedPlayoutItem has been removed */
 const DELETE_TIME_WAIT = 20 * 1000
@@ -196,8 +198,14 @@ export class VizMSEManager extends EventEmitter {
 						_.each(this._elementCache, (element) => {
 							if (isVizMSEPlayoutItemContentInternalInstance(element.content)) {
 								if (!element.isLoaded && !element.requestedLoading) {
-									this.emit('debug', `Element "${this._getElementReference(element.element)}" is not loaded`)
-									if (this.autoLoadInternalElements || this._initializedShows.has(element.content.showId)) {
+									this.emit(
+										'debug',
+										`Element "${this._getElementReference(element.element)}" is not loaded`
+									)
+									if (
+										this.autoLoadInternalElements ||
+										this._initializedShows.has(element.content.showId)
+									) {
 										showIdsToInitialize.add(element.content.showId)
 										element.requestedLoading = true
 									}
@@ -486,7 +494,10 @@ export class VizMSEManager extends EventEmitter {
 		})
 		return result
 	}
-	private _filterEnginesToClear(engines: Engine[], channels: string[] | 'all'): Array<{ host: string; port: number }> {
+	private _filterEnginesToClear(
+		engines: Engine[],
+		channels: string[] | 'all'
+	): Array<{ host: string; port: number }> {
 		return engines.filter((engine) => channels === 'all' || (engine.channel && channels.includes(engine.channel)))
 	}
 
@@ -564,7 +575,8 @@ export class VizMSEManager extends EventEmitter {
 	}
 
 	public resolveShowNameToId(showName: string): string | undefined {
-		const showNameWithExtension = path.extname(showName) === SHOW_EXTENSION ? showName : `${showName}${SHOW_EXTENSION}`
+		const showNameWithExtension =
+			path.extname(showName) === SHOW_EXTENSION ? showName : `${showName}${SHOW_EXTENSION}`
 		return this._showToIdMap?.get(path.posix.join(this._showDirectoryPath, showNameWithExtension))
 	}
 
@@ -674,18 +686,17 @@ export class VizMSEManager extends EventEmitter {
 	 */
 	private async _checkPrepareElement(content: VizMSEPlayoutItemContentInstance, fromPrepare?: boolean) {
 		const cachedElement = this._getCachedElement(content)
-		let vElement = cachedElement ? cachedElement.element : undefined
 		if (cachedElement) {
 			cachedElement.toDelete = false
 		}
-		if (!vElement) {
+		if (!cachedElement?.element) {
 			const elementHash = VizMSEManager._getElementHash(content)
 			if (!fromPrepare) {
 				this.emit('warning', `Late preparation of element "${elementHash}"`)
 			} else {
 				this.emit('debug', `VizMSE: preparing new "${elementHash}"`)
 			}
-			vElement = await this._prepareNewElement(content)
+			await this._prepareNewElement(content)
 
 			if (!fromPrepare) await this._wait(100) // wait a bit, because taking isn't possible right away anyway at this point
 		}
@@ -781,7 +792,10 @@ export class VizMSEManager extends EventEmitter {
 					await this._checkPrepareElement(content, true)
 					hashesAndItems[hash] = content
 				} catch (e) {
-					this.emit('error', `Error in _prepareAndGetExpectedPlayoutItems for "${hash}": ${(e as Error).toString()}`)
+					this.emit(
+						'error',
+						`Error in _prepareAndGetExpectedPlayoutItems for "${hash}": ${(e as Error).toString()}`
+					)
 				}
 			})
 		)
@@ -939,7 +953,10 @@ export class VizMSEManager extends EventEmitter {
 								this.emit('debug', `Element "${VizMSEManager._getElementHash(e.content)}" is loading`)
 							} else if (e.isExpected) {
 								// The element has not started loading, load it:
-								this.emit('debug', `Element "${VizMSEManager._getElementHash(e.content)}" is not loaded, initializing`)
+								this.emit(
+									'debug',
+									`Element "${VizMSEManager._getElementHash(e.content)}" is not loaded, initializing`
+								)
 								await rundown.initialize(e.content)
 							}
 						} else {
@@ -1046,8 +1063,7 @@ export class VizMSEManager extends EventEmitter {
 	private async _pingEngine(engine: Engine): Promise<EngineStatus> {
 		return new Promise((resolve) => {
 			const url = `http://${engine.host}:${this.engineRestPort}/#/status`
-			got
-				.get(url, { timeout: 2000 })
+			got.get(url, { timeout: 2000 })
 				.then((response) => {
 					const alive = response !== undefined && response?.statusCode < 400
 					if (!alive) {
@@ -1088,9 +1104,12 @@ export class VizMSEManager extends EventEmitter {
 
 					this.emit(
 						'debug',
-						`_elementsLoaded: ${_.map(_.filter(this._elementCache, (e) => !e.isLoaded).slice(0, 10), (e) => {
-							return JSON.stringify(e.element)
-						})}`
+						`_elementsLoaded: ${_.map(
+							_.filter(this._elementCache, (e) => !e.isLoaded).slice(0, 10),
+							(e) => {
+								return JSON.stringify(e.element)
+							}
+						)}`
 					)
 				}
 

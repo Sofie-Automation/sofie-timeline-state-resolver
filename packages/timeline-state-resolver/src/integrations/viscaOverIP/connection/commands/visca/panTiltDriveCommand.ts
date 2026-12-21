@@ -1,5 +1,5 @@
-import { ViscaCommand } from '../abstractCommand.js'
 import { PanTiltDirection } from '../../enums.js'
+import { ViscaCommand } from '../abstractCommand.js'
 
 export class PanTiltDriveCommand extends ViscaCommand {
 	constructor(

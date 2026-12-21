@@ -1,14 +1,4 @@
 import {
-	DeviceType,
-	MappingKairosSceneLayer,
-	MappingKairosType,
-	Mappings,
-	SomeMappingKairos,
-	TimelineContentTypeKairos,
-} from 'timeline-state-resolver-types'
-import { makeDeviceTimelineStateObject } from '../../../__mocks__/objects.js'
-import { KairosStateBuilder } from '../stateBuilder.js'
-import {
 	refAuxName,
 	refClipPlayer,
 	refIpInput,
@@ -18,8 +8,19 @@ import {
 	refSourceBase,
 	refToPath,
 } from 'kairos-connection'
-import { buildDependencyGraph, temporalPriorityOrderCommands } from '../temporal-priority.js'
+import {
+	DeviceType,
+	MappingKairosSceneLayer,
+	MappingKairosType,
+	Mappings,
+	SomeMappingKairos,
+	TimelineContentTypeKairos,
+} from 'timeline-state-resolver-types'
+
+import { makeDeviceTimelineStateObject } from '../../../__mocks__/objects.js'
 import { diffKairosStates } from '../diffState.js'
+import { KairosStateBuilder } from '../stateBuilder.js'
+import { buildDependencyGraph, temporalPriorityOrderCommands } from '../temporal-priority.js'
 
 describe('Temporal Priority', () => {
 	test('Aux <- Scene <- Layer <- ClipPlayer', () => {
@@ -713,7 +714,11 @@ describe('Temporal Priority', () => {
 			// Test what happens when scene2 temporalPriority is set to something high
 			Mappings.scene2Content.options.temporalPriority = 1000
 
-			const commands = temporalPriorityOrderCommands(state, Mappings, diffKairosStates(EMPTY_STATE, state, Mappings))
+			const commands = temporalPriorityOrderCommands(
+				state,
+				Mappings,
+				diffKairosStates(EMPTY_STATE, state, Mappings)
+			)
 
 			// Ensure that the commands are in the expected order based on their dependencies,
 			expect(commands.map((c) => c.command)).toStrictEqual([
@@ -755,7 +760,11 @@ describe('Temporal Priority', () => {
 			Mappings.scene2Content.options.temporalPriority = 1000
 			Mappings.scene3Content.options.temporalPriority = -1000
 
-			const commands = temporalPriorityOrderCommands(state, Mappings, diffKairosStates(EMPTY_STATE, state, Mappings))
+			const commands = temporalPriorityOrderCommands(
+				state,
+				Mappings,
+				diffKairosStates(EMPTY_STATE, state, Mappings)
+			)
 
 			// Ensure that the commands are in the expected order based on their dependencies,
 			expect(commands.map((c) => c.command)).toStrictEqual([

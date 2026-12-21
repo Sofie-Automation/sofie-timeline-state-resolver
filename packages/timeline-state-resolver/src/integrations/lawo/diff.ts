@@ -1,8 +1,9 @@
-import { EmberValue } from 'timeline-state-resolver-types'
-import { LawoState } from './state.js'
 import { Model as EmberModel } from 'emberplus-connection'
-import { literal } from '../../lib.js'
+import { EmberValue } from 'timeline-state-resolver-types'
 import type { CommandWithContext } from 'timeline-state-resolver-api'
+
+import { literal } from '../../lib.js'
+import { LawoState } from './state.js'
 
 export type LawoCommandWithContext = CommandWithContext<LawoCommand, string>
 

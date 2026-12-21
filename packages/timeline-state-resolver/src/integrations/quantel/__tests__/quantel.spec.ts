@@ -1,4 +1,6 @@
 /* eslint-disable jest/expect-expect */
+import { getResolvedState, resolveTimeline } from 'superfly-timeline'
+import { DeviceTimelineState, DeviceTimelineStateObject } from 'timeline-state-resolver-api'
 import {
 	DeviceType,
 	MappingQuantelType,
@@ -11,19 +13,18 @@ import {
 	TSRTimeline,
 	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
+
+import { waitUntil } from '../../../__tests__/lib.js'
+import { MockTime } from '../../../__tests__/mockTime.js'
+import { CommandWithContext } from '../../../index.js'
+import { getDeviceContext } from '../../../integrations/__tests__/testlib.js'
+import { convertResolvedTimelineObjectToDeviceTimelineStateObject } from '../../../lib.js'
+import { DevicesDict } from '../../../service/devices.js'
+import { StateHandler } from '../../../service/stateHandler.js'
+import { setSoftJumpWaitTime } from '../connection.js'
 import { QuantelCommandWithContext, QuantelDevice } from '../index.js'
 import { QuantelCommandType, QuantelState } from '../types.js'
 import { setupQuantelGatewayMock } from './quantelGatewayMock.js'
-import { MockTime } from '../../../__tests__/mockTime.js'
-import { getDeviceContext } from '../../../integrations/__tests__/testlib.js'
-import { StateHandler } from '../../../service/stateHandler.js'
-import { CommandWithContext } from '../../../index.js'
-import { getResolvedState, resolveTimeline } from 'superfly-timeline'
-import { DevicesDict } from '../../../service/devices.js'
-import { setSoftJumpWaitTime } from '../connection.js'
-import { waitUntil } from '../../../__tests__/lib.js'
-import { DeviceTimelineState, DeviceTimelineStateObject } from 'timeline-state-resolver-api'
-import { convertResolvedTimelineObjectToDeviceTimelineStateObject } from '../../../lib.js'
 
 async function getInitialisedQuantelDevice(clearMock?: jest.Mock) {
 	const dev = new QuantelDevice(getDeviceContext())
@@ -1408,20 +1409,18 @@ describe('Quantel Device', () => {
 			// give it some time to finish the init
 			await new Promise<void>((r) => ogTimeout(() => r(), 10))
 
-			dev
-				.sendCommand({
-					command: {
-						type: QuantelCommandType.SETUPPORT,
-						portId: 'my_port',
-						timelineObjId: 'obj0',
-						channel: 2,
-					},
-					context: 'Old state did not have port',
+			dev.sendCommand({
+				command: {
+					type: QuantelCommandType.SETUPPORT,
+					portId: 'my_port',
 					timelineObjId: 'obj0',
-				})
-				.catch((e) => {
-					throw e
-				})
+					channel: 2,
+				},
+				context: 'Old state did not have port',
+				timelineObjId: 'obj0',
+			}).catch((e) => {
+				throw e
+			})
 
 			// give it some time to settle after the command
 			await mockTime.tick()
@@ -1437,7 +1436,11 @@ describe('Quantel Device', () => {
 			// get server info
 			expect(onRequest).toHaveBeenNthCalledWith(3, 'get', 'http://localhost:3000/default/server')
 			// get port info
-			expect(onRequest).toHaveBeenNthCalledWith(4, 'get', 'http://localhost:3000/default/server/1100/port/my_port')
+			expect(onRequest).toHaveBeenNthCalledWith(
+				4,
+				'get',
+				'http://localhost:3000/default/server/1100/port/my_port'
+			)
 			// create new port and assign to channel
 			expect(onRequest).toHaveBeenNthCalledWith(
 				5,
@@ -1448,27 +1451,25 @@ describe('Quantel Device', () => {
 			onRequest.mockClear()
 			mockTime.advanceTime(2000)
 
-			dev
-				.sendCommand({
-					command: {
-						type: QuantelCommandType.LOADCLIPFRAGMENTS,
-						portId: 'my_port',
-						timelineObjId: 'obj1',
-						fromLookahead: false,
-						clip: {
-							guid: 'abcdef872832832a2b932c97d9b2eb9',
-							playing: false,
-							playTime: null,
-						},
-						timeOfPlay: 3000,
-						allowedToPrepareJump: true,
-					},
-					context: 'Load from current state',
+			dev.sendCommand({
+				command: {
+					type: QuantelCommandType.LOADCLIPFRAGMENTS,
+					portId: 'my_port',
 					timelineObjId: 'obj1',
-				})
-				.catch((e) => {
-					throw e
-				})
+					fromLookahead: false,
+					clip: {
+						guid: 'abcdef872832832a2b932c97d9b2eb9',
+						playing: false,
+						playTime: null,
+					},
+					timeOfPlay: 3000,
+					allowedToPrepareJump: true,
+				},
+				context: 'Load from current state',
+				timelineObjId: 'obj1',
+			}).catch((e) => {
+				throw e
+			})
 
 			// give it some time to settle
 			await mockTime.tick()
@@ -1484,33 +1485,35 @@ describe('Quantel Device', () => {
 			// Fetch fragments:
 			expect(onRequest).toHaveBeenNthCalledWith(3, 'get', expect.stringContaining('clip/1337/fragments'))
 			// get port info
-			expect(onRequest).toHaveBeenNthCalledWith(4, 'get', expect.stringContaining('default/server/1100/port/my_port'))
+			expect(onRequest).toHaveBeenNthCalledWith(
+				4,
+				'get',
+				expect.stringContaining('default/server/1100/port/my_port')
+			)
 			// Load fragments
 			expect(onRequest).toHaveBeenNthCalledWith(5, 'post', expect.stringContaining('port/my_port/fragments'))
 
 			onRequest.mockClear()
 
-			dev
-				.sendCommand({
-					command: {
-						type: QuantelCommandType.PLAYCLIP,
-						portId: 'my_port',
-						timelineObjId: 'obj1',
-						fromLookahead: false,
-						clip: {
-							guid: 'abcdef872832832a2b932c97d9b2eb9',
-							playing: true,
-							playTime: 3000,
-						},
-						mode: QuantelControlMode.QUALITY,
-						transition: undefined,
-					},
-					context: 'New clip is playing',
+			dev.sendCommand({
+				command: {
+					type: QuantelCommandType.PLAYCLIP,
+					portId: 'my_port',
 					timelineObjId: 'obj1',
-				})
-				.catch((e) => {
-					throw e
-				})
+					fromLookahead: false,
+					clip: {
+						guid: 'abcdef872832832a2b932c97d9b2eb9',
+						playing: true,
+						playTime: 3000,
+					},
+					mode: QuantelControlMode.QUALITY,
+					transition: undefined,
+				},
+				context: 'New clip is playing',
+				timelineObjId: 'obj1',
+			}).catch((e) => {
+				throw e
+			})
 
 			// give it some time to settle
 			await mockTime.advanceTimeTicks(500)
@@ -1532,7 +1535,11 @@ describe('Quantel Device', () => {
 				expect.stringContaining('/default/server/1100/port/my_port/trigger/START')
 			)
 			// Check that play worked
-			expect(onRequest).toHaveBeenNthCalledWith(4, 'get', expect.stringContaining('default/server/1100/port/my_port'))
+			expect(onRequest).toHaveBeenNthCalledWith(
+				4,
+				'get',
+				expect.stringContaining('default/server/1100/port/my_port')
+			)
 			// Plan to stop at end of clip
 			expect(onRequest).toHaveBeenNthCalledWith(
 				5,
@@ -1542,20 +1549,18 @@ describe('Quantel Device', () => {
 
 			onRequest.mockClear()
 
-			dev
-				.sendCommand({
-					command: {
-						type: QuantelCommandType.CLEARCLIP,
-						portId: 'my_port',
-						timelineObjId: 'obj1',
-						fromLookahead: false,
-					},
-					context: 'Clear',
+			dev.sendCommand({
+				command: {
+					type: QuantelCommandType.CLEARCLIP,
+					portId: 'my_port',
 					timelineObjId: 'obj1',
-				})
-				.catch((e) => {
-					throw e
-				})
+					fromLookahead: false,
+				},
+				context: 'Clear',
+				timelineObjId: 'obj1',
+			}).catch((e) => {
+				throw e
+			})
 
 			await mockTime.tick()
 
@@ -1675,7 +1680,11 @@ describe('Quantel Device', () => {
 				expect(MOCK_SEND_COMMAND).toHaveBeenNthCalledWith(
 					2,
 					expect.objectContaining({
-						command: expect.objectContaining({ type: QuantelCommandType.SETUPPORT, portId: 'my_port', channel: 1 }),
+						command: expect.objectContaining({
+							type: QuantelCommandType.SETUPPORT,
+							portId: 'my_port',
+							channel: 1,
+						}),
 					})
 				)
 				expect(MOCK_SEND_COMMAND).toHaveBeenNthCalledWith(
@@ -1692,7 +1701,10 @@ describe('Quantel Device', () => {
 					'put',
 					'http://localhost:3000/default/server/1100/port/my_port/channel/1'
 				)
-				expect(onRequest).toHaveBeenCalledWith('post', 'http://localhost:3000/default/server/1100/port/my_port/reset')
+				expect(onRequest).toHaveBeenCalledWith(
+					'post',
+					'http://localhost:3000/default/server/1100/port/my_port/reset'
+				)
 				clearMocks()
 			}
 
@@ -1734,11 +1746,17 @@ describe('Quantel Device', () => {
 					})
 				)
 
-				expect(onRequest).toHaveBeenCalledWith('post', expect.stringContaining('/1100/port/my_port/fragments?offset=0'))
+				expect(onRequest).toHaveBeenCalledWith(
+					'post',
+					expect.stringContaining('/1100/port/my_port/fragments?offset=0')
+				)
 				// expect(onRequest).toHaveBeenCalledWith('put', expect.stringContaining('/1100/port/my_port/jump?offset='))
 				// expect(onRequest).toHaveBeenCalledWith('post', expect.stringContaining('/1100/port/my_port/trigger/JUMP'))
 				expect(onRequest).toHaveBeenCalledWith('get', expect.stringContaining('/1100/port/my_port'))
-				expect(onRequest).toHaveBeenCalledWith('post', expect.stringContaining('/1100/port/my_port/trigger/START'))
+				expect(onRequest).toHaveBeenCalledWith(
+					'post',
+					expect.stringContaining('/1100/port/my_port/trigger/START')
+				)
 				expect(onRequest).toHaveBeenCalledWith(
 					'post',
 					expect.stringContaining('/1100/port/my_port/trigger/STOP?offset=1999')
@@ -1823,9 +1841,18 @@ describe('Quantel Device', () => {
 					'post',
 					expect.stringContaining('/1100/port/my_port/fragments?offset=2000')
 				)
-				expect(onRequest).toHaveBeenCalledWith('put', expect.stringContaining('/1100/port/my_port/jump?offset='))
-				expect(onRequest).toHaveBeenCalledWith('post', expect.stringContaining('/1100/port/my_port/trigger/JUMP'))
-				expect(onRequest).toHaveBeenCalledWith('post', expect.stringContaining('/1100/port/my_port/trigger/START'))
+				expect(onRequest).toHaveBeenCalledWith(
+					'put',
+					expect.stringContaining('/1100/port/my_port/jump?offset=')
+				)
+				expect(onRequest).toHaveBeenCalledWith(
+					'post',
+					expect.stringContaining('/1100/port/my_port/trigger/JUMP')
+				)
+				expect(onRequest).toHaveBeenCalledWith(
+					'post',
+					expect.stringContaining('/1100/port/my_port/trigger/START')
+				)
 				expect(onRequest).toHaveBeenCalledWith('get', expect.stringContaining('/1100/port/my_port'))
 				expect(onRequest).toHaveBeenCalledWith(
 					'post',
@@ -1922,7 +1949,11 @@ describe('Quantel Device', () => {
 				expect(MOCK_SEND_COMMAND).toHaveBeenNthCalledWith(
 					1,
 					expect.objectContaining({
-						command: expect.objectContaining({ type: QuantelCommandType.SETUPPORT, portId: 'my_port', channel: 1 }),
+						command: expect.objectContaining({
+							type: QuantelCommandType.SETUPPORT,
+							portId: 'my_port',
+							channel: 1,
+						}),
 					})
 				)
 				// The exact order of these is not guaranteed (they _should_ be called after the SETUPPORT command though):
@@ -1944,7 +1975,10 @@ describe('Quantel Device', () => {
 					'put',
 					'http://localhost:3000/default/server/1100/port/my_port/channel/1'
 				)
-				expect(onRequest).toHaveBeenCalledWith('post', 'http://localhost:3000/default/server/1100/port/my_port/reset')
+				expect(onRequest).toHaveBeenCalledWith(
+					'post',
+					'http://localhost:3000/default/server/1100/port/my_port/reset'
+				)
 				clearMocks()
 			}
 
@@ -1985,10 +2019,16 @@ describe('Quantel Device', () => {
 						}),
 					})
 				)
-				expect(onRequest).toHaveBeenCalledWith('post', expect.stringContaining('/1100/port/my_port/fragments?offset=0'))
+				expect(onRequest).toHaveBeenCalledWith(
+					'post',
+					expect.stringContaining('/1100/port/my_port/fragments?offset=0')
+				)
 				// expect(onRequest).toHaveBeenCalledWith('put', expect.stringContaining('/1100/port/my_port/jump?offset='))
 				// expect(onRequest).toHaveBeenCalledWith('post', expect.stringContaining('/1100/port/my_port/trigger/JUMP'))
-				expect(onRequest).toHaveBeenCalledWith('post', expect.stringContaining('/1100/port/my_port/trigger/START'))
+				expect(onRequest).toHaveBeenCalledWith(
+					'post',
+					expect.stringContaining('/1100/port/my_port/trigger/START')
+				)
 				expect(onRequest).toHaveBeenCalledWith('get', expect.stringContaining('/1100/port/my_port'))
 				expect(onRequest).toHaveBeenCalledWith(
 					'post',
@@ -2080,9 +2120,18 @@ describe('Quantel Device', () => {
 					'post',
 					expect.stringContaining('/1100/port/my_port/fragments?offset=2000')
 				)
-				expect(onRequest).toHaveBeenCalledWith('put', expect.stringContaining('/1100/port/my_port/jump?offset='))
-				expect(onRequest).toHaveBeenCalledWith('post', expect.stringContaining('/1100/port/my_port/trigger/JUMP'))
-				expect(onRequest).toHaveBeenCalledWith('post', expect.stringContaining('/1100/port/my_port/trigger/START'))
+				expect(onRequest).toHaveBeenCalledWith(
+					'put',
+					expect.stringContaining('/1100/port/my_port/jump?offset=')
+				)
+				expect(onRequest).toHaveBeenCalledWith(
+					'post',
+					expect.stringContaining('/1100/port/my_port/trigger/JUMP')
+				)
+				expect(onRequest).toHaveBeenCalledWith(
+					'post',
+					expect.stringContaining('/1100/port/my_port/trigger/START')
+				)
 				expect(onRequest).toHaveBeenCalledWith('get', expect.stringContaining('/1100/port/my_port'))
 				expect(onRequest).toHaveBeenCalledWith(
 					'post',

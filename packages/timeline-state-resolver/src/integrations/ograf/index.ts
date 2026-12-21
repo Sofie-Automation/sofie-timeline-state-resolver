@@ -1,28 +1,29 @@
 import {
 	ActionExecutionResult,
 	ActionExecutionResultCode,
-	OgrafOptions,
-	StatusCode,
-	TSRTimelineContent,
-	OgrafDeviceTypes,
+	ClearGraphicsPayload,
+	CustomActionPayload,
+	DeltaStepPayload,
 	DeviceStatusInput,
+	GotoStepPayload,
+	ITranslatableMessage,
+	Mappings,
 	OgrafActionMethods,
 	OgrafActions,
-	DeltaStepPayload,
-	GotoStepPayload,
-	CustomActionPayload,
+	OgrafDeviceTypes,
+	OgrafOptions,
 	RendererCustomActionPayload,
-	Mappings,
-	ITranslatableMessage,
-	ClearGraphicsPayload,
+	StatusCode,
+	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
-import type { Device, DeviceContextAPI, DeviceTimelineState } from 'timeline-state-resolver-api'
 import type * as OGraf from 'ograf'
+import type { Device, DeviceContextAPI, DeviceTimelineState } from 'timeline-state-resolver-api'
+
 import { assertNever, t } from '../../lib.js'
-import { convertTimelineStateToDeviceState, diffStates, OGrafDeviceState } from './ografState.js'
-import { OGrafDeviceCommand } from './types.js'
 import { OgrafApi } from './ografApi.js'
 import { OGrafConnectionStatus } from './ografConnectionStatus.js'
+import { convertTimelineStateToDeviceState, diffStates, OGrafDeviceState } from './ografState.js'
+import { OGrafDeviceCommand } from './types.js'
 
 interface TrackedLayer {
 	graphicInstanceId: string

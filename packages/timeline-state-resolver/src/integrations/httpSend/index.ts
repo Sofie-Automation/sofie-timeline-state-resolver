@@ -1,33 +1,34 @@
+import CacheableLookup from 'cacheable-lookup'
+import got, { OptionsOfTextResponseBody, RequestError } from 'got'
+import { HttpProxyAgent, HttpsProxyAgent } from 'hpagent'
 import {
 	ActionExecutionResult,
 	ActionExecutionResultCode,
-	HTTPSendCommandContent,
-	HTTPSendCommandContentExt,
-	HttpSendOptions,
+	DeviceStatusInput,
 	HttpSendActionErrorCode,
-	SendCommandResult,
-	StatusCode,
-	TSRTimelineContent,
-	TimelineContentTypeHTTP,
-	TimelineContentTypeHTTPParamType,
-	interpolateTemplateStringIfNeeded,
-	HttpSendDeviceTypes,
 	HttpSendActionMethods,
 	HttpSendActions,
-	DeviceStatusInput,
+	HTTPSendCommandContent,
+	HTTPSendCommandContentExt,
+	HttpSendDeviceTypes,
+	HttpSendOptions,
+	interpolateTemplateStringIfNeeded,
+	SendCommandResult,
+	StatusCode,
+	TimelineContentTypeHTTP,
+	TimelineContentTypeHTTPParamType,
+	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
+import _ from 'underscore'
 import type {
-	Device,
 	CommandWithContext,
+	Device,
 	DeviceContextAPI,
 	DeviceTimelineState,
 	DeviceTimelineStateObject,
 } from 'timeline-state-resolver-api'
-import _ from 'underscore'
-import got, { OptionsOfTextResponseBody, RequestError } from 'got'
+
 import { t } from '../../lib.js'
-import { HttpProxyAgent, HttpsProxyAgent } from 'hpagent'
-import CacheableLookup from 'cacheable-lookup'
 
 export type HttpSendDeviceState = Record<string, DeviceTimelineStateObject<TSRTimelineContent>>
 
@@ -191,7 +192,11 @@ export class HTTPSendDevice implements Device<HttpSendDeviceTypes, HttpSendDevic
 				commands.push({
 					timelineObjId: oldLayer.id,
 					context: `removed: ${oldLayer.id}`,
-					command: { commandName: 'removed', content: oldLayer.content as HTTPSendCommandContentExt, layer: layerKey },
+					command: {
+						commandName: 'removed',
+						content: oldLayer.content as HTTPSendCommandContentExt,
+						layer: layerKey,
+					},
 					queueId: (oldLayer.content as HTTPSendCommandContentExt)?.queueId,
 				})
 			}

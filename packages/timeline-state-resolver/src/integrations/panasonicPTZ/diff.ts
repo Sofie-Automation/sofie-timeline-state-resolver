@@ -1,6 +1,7 @@
 import { TimelineContentTypePanasonicPtz } from 'timeline-state-resolver-types'
 import _ from 'underscore'
 import type { CommandWithContext } from 'timeline-state-resolver-api'
+
 import { PanasonicPtzState } from './state.js'
 
 const COMMAND_PRIORITY: Record<PanasonicPtzCommand['type'], number> = {
@@ -68,7 +69,11 @@ export function diffStates(
 				timelineObjId: newNode.zoomSpeed.timelineObjId,
 			})
 		}
-		if (newNode.zoom && getValue(newNode.zoom) !== getValue(oldValue.zoom) && getValue(newNode.zoom) !== undefined) {
+		if (
+			newNode.zoom &&
+			getValue(newNode.zoom) !== getValue(oldValue.zoom) &&
+			getValue(newNode.zoom) !== undefined
+		) {
 			commands.push({
 				command: {
 					type: TimelineContentTypePanasonicPtz.ZOOM,

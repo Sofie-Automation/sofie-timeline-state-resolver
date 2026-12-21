@@ -5,15 +5,15 @@ import {
 	Mapping,
 	MappingVmixType,
 	SomeMappingVmix,
-	Timeline,
 	TimelineContentTypeVMix,
 	TimelineContentVMixAny,
 	TSRTimelineContent,
 	VMixInputType,
 	VMixTransitionType,
 } from 'timeline-state-resolver-types'
-import { VMixTimelineStateConverter } from '../vMixTimelineStateConverter.js'
+
 import { VMixOutput, VMixStateDiffer } from '../vMixStateDiffer.js'
+import { VMixTimelineStateConverter } from '../vMixTimelineStateConverter.js'
 import { prefixAddedInput } from './mockState.js'
 
 function createTestee(): VMixTimelineStateConverter {
@@ -53,7 +53,7 @@ function wrapInTimelineObject(
 		priority: 1,
 		content,
 		layer,
-		instance: { id: '@0', start: 0, end: null, references: [] } as Timeline.TimelineObjectInstance,
+		instance: { id: '@0', start: 0, end: null, references: [] },
 		...props,
 	} as DeviceTimelineStateObject<TimelineContentVMixAny>
 }

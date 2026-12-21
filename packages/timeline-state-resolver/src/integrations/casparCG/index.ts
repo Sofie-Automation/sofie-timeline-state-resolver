@@ -1,70 +1,70 @@
-import * as _ from 'underscore'
-import { DeviceWithState } from '../../devices/device.js'
 import {
 	AMCPCommand,
 	BasicCasparCGAPI,
 	ClearCommand,
 	ClsCommand,
+	ClsParameters,
+	Command,
 	Commands,
-	Response,
 	InfoChannelEntry,
 	InfoEntry,
-	Command,
+	Response,
 } from 'casparcg-connection'
 import {
-	DeviceType,
-	TimelineContentTypeCasparCg,
-	SomeMappingCasparCG,
-	CasparCGOptions,
-	TimelineContentCCGProducerBase,
-	DeviceOptionsCasparCG,
-	Mappings,
-	TimelineContentCasparCGAny,
-	TSRTimelineContent,
+	AMCPCommandWithContext,
+	CasparCGState,
+	Channel,
+	EmptyLayer,
+	HtmlPageLayer,
+	InputLayer,
+	InternalState,
+	LayerBase,
+	LayerContentType,
+	MediaLayer,
+	Mixer,
+	NextUp,
+	RecordLayer,
+	RouteLayer,
+	State,
+	Transition as StateTransition,
+	TemplateLayer,
+	TransitionObject,
+} from 'casparcg-state'
+import Debug from 'debug'
+import got from 'got'
+import {
 	ActionExecutionResult,
 	ActionExecutionResultCode,
+	CasparCGActionErrorCode,
 	CasparCGActionMethods,
-	MappingCasparCGLayer,
-	Mapping,
-	ListMediaResult,
-	interpolateTemplateStringIfNeeded,
-	CasparCGDeviceTypes,
 	CasparCGActions,
-	StatusCode,
+	CasparCGDeviceTypes,
+	CasparCGOptions,
 	CasparCGStatusCode,
+	DeviceOptionsCasparCG,
 	DeviceStatusDetail,
 	DeviceStatusInput,
-	CasparCGActionErrorCode,
+	DeviceType,
+	interpolateTemplateStringIfNeeded,
+	ListMediaResult,
+	Mapping,
+	MappingCasparCGLayer,
+	Mappings,
+	SomeMappingCasparCG,
+	StatusCode,
+	TimelineContentCasparCGAny,
+	TimelineContentCCGProducerBase,
+	TimelineContentTypeCasparCg,
+	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
-import { createCasparCGStatusDetail } from './messages.js'
-
-import {
-	CasparCGState,
-	AMCPCommandWithContext,
-	LayerBase,
-	MediaLayer,
-	InputLayer,
-	TemplateLayer,
-	HtmlPageLayer,
-	RouteLayer,
-	RecordLayer,
-	EmptyLayer,
-	LayerContentType,
-	TransitionObject,
-	State,
-	NextUp,
-	Transition as StateTransition,
-	Mixer,
-	InternalState,
-	Channel,
-} from 'casparcg-state'
-import { DoOnTime, SendMode } from '../../devices/doOnTime.js'
-import got from 'got'
-import { InternalTransitionHandler } from '../../devices/transitions/transitionHandler.js'
-import Debug from 'debug'
-import { deepMerge, endTrace, literal, startTrace, t } from '../../lib.js'
-import { ClsParameters } from 'casparcg-connection'
+import * as _ from 'underscore'
 import type { CommandWithContext, DeviceTimelineState, DeviceTimelineStateObject } from 'timeline-state-resolver-api'
+
+import { DeviceWithState } from '../../devices/device.js'
+import { DoOnTime, SendMode } from '../../devices/doOnTime.js'
+import { InternalTransitionHandler } from '../../devices/transitions/transitionHandler.js'
+import { deepMerge, endTrace, literal, startTrace, t } from '../../lib.js'
+import { createCasparCGStatusDetail } from './messages.js'
 import { convertScaleModeToConnection } from './util.js'
 
 const debug = Debug('timeline-state-resolver:casparcg')
@@ -537,7 +537,10 @@ export class CasparCGDevice extends DeviceWithState<State, CasparCGDeviceTypes, 
 				mapping.options.layer = Number(mapping.options.layer) || 0
 
 				// create a channel in state if necessary, or reuse existing channel
-				const channel = caspar.channels[mapping.options.channel] || { channelNo: mapping.options.channel, layers: {} }
+				const channel = caspar.channels[mapping.options.channel] || {
+					channelNo: mapping.options.channel,
+					layers: {},
+				}
 				channel.channelNo = mapping.options.channel
 				channel.fps = this.initOptions ? this.initOptions.fps || 25 : 25
 				caspar.channels[channel.channelNo] = channel
@@ -592,9 +595,11 @@ export class CasparCGDevice extends DeviceWithState<State, CasparCGDeviceTypes, 
 				}
 
 				if (foregroundStateLayer) {
-					const currentTemplateData = (channel.layers[mapping.options.layer] as any as TemplateLayer | undefined)
+					const currentTemplateData = (
+						channel.layers[mapping.options.layer] as any as TemplateLayer | undefined
+					)?.templateData
+					const foregroundTemplateData = (foregroundStateLayer as any as TemplateLayer | undefined)
 						?.templateData
-					const foregroundTemplateData = (foregroundStateLayer as any as TemplateLayer | undefined)?.templateData
 					channel.layers[mapping.options.layer] = merge(channel.layers[mapping.options.layer], {
 						...foregroundStateLayer,
 						...(_.isObject(currentTemplateData) && _.isObject(foregroundTemplateData)
@@ -891,7 +896,12 @@ export class CasparCGDevice extends DeviceWithState<State, CasparCGDeviceTypes, 
 				time,
 				undefined,
 				async (c: { command: Command<Commands, unknown>; cmd: AMCPCommandWithContext }) => {
-					return this._commandReceiver(time, c.command as AMCPCommand, c.cmd.context.context, c.cmd.context.layerId)
+					return this._commandReceiver(
+						time,
+						c.command as AMCPCommand,
+						c.cmd.context.context,
+						c.cmd.context.layerId
+					)
 				},
 				{ command: { command: cmd.command, params: cmd.params }, cmd: cmd }
 			)
@@ -996,7 +1006,10 @@ export class CasparCGDevice extends DeviceWithState<State, CasparCGDeviceTypes, 
 					switch (command.command) {
 						case Commands.Play:
 						case Commands.Load:
-							if (!('clip' in command.params) && !confirmedChannelState.layers[command.params.layer]?.nextUp) {
+							if (
+								!('clip' in command.params) &&
+								!confirmedChannelState.layers[command.params.layer]?.nextUp
+							) {
 								// Ignore, no clip was loaded in confirmedChannelState
 							} else {
 								// a play/load command without parameters (channel/layer) is only succesful if the nextUp worked
@@ -1077,7 +1090,8 @@ export class CasparCGDevice extends DeviceWithState<State, CasparCGDeviceTypes, 
 					// todo - shall we pass decklinks etc. as well?
 					layer.cmds[i].command === Commands.Loadbg ||
 					layer.cmds[i].command === Commands.Load ||
-					(layer.cmds[i].command === Commands.Play && 'clip' in (layer.cmds[i].params as Record<string, unknown>))
+					(layer.cmds[i].command === Commands.Play &&
+						'clip' in (layer.cmds[i].params as Record<string, unknown>))
 				) {
 					layer.cmds[i].context.context += ' [RETRY]'
 					cmd.push(layer.cmds[i])
@@ -1135,13 +1149,12 @@ export class CasparCGDevice extends DeviceWithState<State, CasparCGDeviceTypes, 
 								reject(new Error(`Timeout while checking channel ${channelNo}`))
 							}, CHECK_CHANNELS_INTERVAL * 0.5)
 
-							ccg
-								.executeCommand({
-									command: Commands.InfoChannel,
-									params: {
-										channel: channelNo,
-									},
-								})
+							ccg.executeCommand({
+								command: Commands.InfoChannel,
+								params: {
+									channel: channelNo,
+								},
+							})
 								.then((result) => {
 									if (timedOut) return
 
@@ -1156,7 +1169,11 @@ export class CasparCGDevice extends DeviceWithState<State, CasparCGDeviceTypes, 
 
 													resolve()
 												} else {
-													reject(new Error(`ChannelInfo returned no data for channel ${channelNo}`))
+													reject(
+														new Error(
+															`ChannelInfo returned no data for channel ${channelNo}`
+														)
+													)
 												}
 											})
 											.catch((e: Error) => {

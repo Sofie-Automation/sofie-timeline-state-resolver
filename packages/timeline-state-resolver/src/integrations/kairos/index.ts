@@ -1,21 +1,22 @@
+import { KairosConnection } from 'kairos-connection'
 import {
 	DeviceStatusInput,
-	StatusCode,
+	KairosActionMethods,
+	KairosDeviceTypes,
 	KairosOptions,
 	Mappings,
-	TSRTimelineContent,
 	SomeMappingKairos,
-	KairosDeviceTypes,
-	KairosActionMethods,
+	StatusCode,
+	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
-import { KairosConnection } from 'kairos-connection'
 import type { Device, DeviceContextAPI, DeviceTimelineState } from 'timeline-state-resolver-api'
-import { KairosDeviceState, KairosStateBuilder } from './stateBuilder.js'
-import { diffKairosStates } from './diffState.js'
-import { KairosCommandWithContext, sendCommand } from './commands.js'
+
 import { getActions } from './actions.js'
-import { KairosRamLoader } from './lib/kairosRamLoader.js'
+import { KairosCommandWithContext, sendCommand } from './commands.js'
+import { diffKairosStates } from './diffState.js'
 import { KairosApplicationMonitor } from './kairos-application-monitor.js'
+import { KairosRamLoader } from './lib/kairosRamLoader.js'
+import { KairosDeviceState, KairosStateBuilder } from './stateBuilder.js'
 import { temporalPriorityOrderCommands } from './temporal-priority.js'
 
 /**

@@ -1,10 +1,16 @@
 /* eslint-disable jest/expect-expect */
+import { DeviceTimelineStateObject } from 'timeline-state-resolver-api'
 import {
 	DeviceType,
-	TimelineContentTypeOgraf,
 	MappingOgrafType,
 	TimelineContentOgrafAny,
+	TimelineContentTypeOgraf,
 } from 'timeline-state-resolver-types'
+
+import { getDeviceContext } from '../../__tests__/testlib.js'
+import { OGrafDevice } from '../index.js'
+import { OGrafDeviceState } from '../ografState.js'
+import { OGrafDeviceCommand } from '../types.js'
 
 const MOCKED_SOCKET_GET = jest.fn()
 const MOCKED_SOCKET_POST = jest.fn()
@@ -25,13 +31,6 @@ jest.mock('got', () => {
 		default: gotMethod,
 	}
 })
-
-// note - this import should be below the got mock
-import { OGrafDevice } from '../index.js'
-import { getDeviceContext } from '../../__tests__/testlib.js'
-import { OGrafDeviceState } from '../ografState.js'
-import { OGrafDeviceCommand } from '../types.js'
-import { DeviceTimelineStateObject } from 'timeline-state-resolver-api'
 
 async function getInitialisedOGrafDevice() {
 	const dev = new OGrafDevice(getDeviceContext())

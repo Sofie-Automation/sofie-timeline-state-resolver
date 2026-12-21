@@ -1,6 +1,6 @@
-import type { DeviceTypeExt } from './index.js'
-import type { DeviceCommonOptions } from './generated/common-options.js'
 import type { DeviceStatusDetail } from './deviceStatusDetail.js'
+import type { DeviceCommonOptions } from './generated/common-options.js'
+import type { DeviceTypeExt } from './index.js'
 
 export enum StatusCode {
 	UNKNOWN = 0, // Status unknown

@@ -1,4 +1,6 @@
+import { VMixTransitionType } from 'timeline-state-resolver-types'
 import * as xml from 'xml-js'
+
 import {
 	TSR_INPUT_PREFIX,
 	VMixAudioBusBase,
@@ -11,7 +13,6 @@ import {
 	VMixReplayState,
 	VMixState,
 } from './vMixStateDiffer.js'
-import { VMixTransitionType } from 'timeline-state-resolver-types'
 
 const BUS_NAME_REGEX = /^bus([A-Z])$/
 

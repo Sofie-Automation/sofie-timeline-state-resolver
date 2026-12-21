@@ -1,14 +1,16 @@
+import { UpdateAuxObject, UpdateSceneLayerObject, UpdateSceneObject } from 'kairos-connection'
+import { KairosMacroActiveState } from 'timeline-state-resolver-types'
 import type {
-	SomeMappingKairos,
 	Mappings,
+	SomeMappingKairos,
 	TimelineContentKairosSceneAnySceneLayerEffect,
 } from 'timeline-state-resolver-types'
-import { KairosMacroActiveState } from 'timeline-state-resolver-types'
-import { UpdateSceneLayerObject, UpdateSceneObject, UpdateAuxObject } from 'kairos-connection'
-import { KairosStateBuilder, type KairosDeviceState } from './stateBuilder.js'
-import { diffMediaPlayers, diffMediaImageStore } from './diffState/media-players.js'
+
 import { diffObject, getAllKeysString } from './diffState/lib.js'
+import { diffMediaImageStore, diffMediaPlayers } from './diffState/media-players.js'
+import { KairosStateBuilder } from './stateBuilder.js'
 import type { KairosCommandWithContext } from './commands.js'
+import type { KairosDeviceState } from './stateBuilder.js'
 
 export function diffKairosStates(
 	oldKairosState: KairosDeviceState | undefined,
@@ -38,7 +40,12 @@ export function diffKairosStates(
 	commands.push(...diffMacros(oldKairosState.macros, newKairosState.macros))
 
 	commands.push(
-		...diffMediaPlayers(newKairosState.stateTime, 'clip-player', oldKairosState.clipPlayers, newKairosState.clipPlayers)
+		...diffMediaPlayers(
+			newKairosState.stateTime,
+			'clip-player',
+			oldKairosState.clipPlayers,
+			newKairosState.clipPlayers
+		)
 	)
 	commands.push(
 		...diffMediaPlayers(

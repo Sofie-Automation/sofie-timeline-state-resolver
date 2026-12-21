@@ -1,20 +1,22 @@
+import { DeviceTimelineState, DeviceTimelineStateObject } from 'timeline-state-resolver-api'
 import {
-	SomeMappingTricaster,
-	MappingTricasterType,
-	MappingTricasterME,
-	MappingTricasterDSK,
+	Mapping,
 	MappingTricasterAUDIOCHANNEL,
-	MappingTricasterMIXOUTPUT,
-	MappingTricasterMATRIXOUTPUT,
+	MappingTricasterDSK,
 	MappingTricasterINPUT,
+	MappingTricasterMATRIXOUTPUT,
+	MappingTricasterME,
+	MappingTricasterMIXOUTPUT,
+	MappingTricasterType,
+	SomeMappingTricaster,
 	TriCasterAudioChannelName,
+	TriCasterInputName,
+	TriCasterMatrixOutputName,
 	TriCasterMixEffectName,
 	TriCasterMixOutputName,
-	TriCasterInputName,
 	TSRTimelineContent,
-	TriCasterMatrixOutputName,
-	Mapping,
 } from 'timeline-state-resolver-types'
+
 import { isStateEntry, MappingsTriCaster, TriCasterState, WithContext } from './triCasterStateDiffer.js'
 import {
 	isTimelineObjTriCaster,
@@ -25,7 +27,6 @@ import {
 	isTimelineObjTriCasterME,
 	isTimelineObjTriCasterMixOutput,
 } from './types.js'
-import { DeviceTimelineState, DeviceTimelineStateObject } from 'timeline-state-resolver-api'
 
 type DeepPartial<T> = { [P in keyof T]?: T[P] extends object ? DeepPartial<T[P]> : T[P] }
 
@@ -95,7 +96,8 @@ export class TriCasterTimelineStateConverter {
 		mapping: MappingTricasterME
 	) {
 		const mixEffects = resultState.mixEffects
-		if (!isTimelineObjTriCasterME(tlObject.content) || !this.meNames.has(mapping.name as TriCasterMixEffectName)) return
+		if (!isTimelineObjTriCasterME(tlObject.content) || !this.meNames.has(mapping.name as TriCasterMixEffectName))
+			return
 		this.deepApplyToExtendedState(mixEffects[mapping.name], tlObject.content.me, tlObject)
 		const mixEffect = tlObject.content.me
 		if ('layers' in mixEffect && Object.keys(mixEffect.layers ?? []).length) {
@@ -200,7 +202,8 @@ export class TriCasterTimelineStateConverter {
 		let key: keyof T
 		for (key in source) {
 			const sourceValue = source[key]
-			if (typeof target !== 'object' || !(key in target) || sourceValue === undefined || sourceValue === null) continue
+			if (typeof target !== 'object' || !(key in target) || sourceValue === undefined || sourceValue === null)
+				continue
 
 			const targetEntry = target[key as keyof WithContext<T>]
 			if (isStateEntry(targetEntry)) {
@@ -208,7 +211,11 @@ export class TriCasterTimelineStateConverter {
 				targetEntry.timelineObjId = timelineObject.id
 				targetEntry.temporalPriority = timelineObject.content.temporalPriority
 			} else if (targetEntry && typeof targetEntry === 'object') {
-				this.deepApplyToExtendedState(targetEntry as WithContext<T[keyof T]>, sourceValue as T[keyof T], timelineObject)
+				this.deepApplyToExtendedState(
+					targetEntry as WithContext<T[keyof T]>,
+					sourceValue as T[keyof T],
+					timelineObject
+				)
 			}
 		}
 	}

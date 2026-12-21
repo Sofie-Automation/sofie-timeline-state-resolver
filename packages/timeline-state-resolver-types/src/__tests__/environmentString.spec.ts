@@ -1,8 +1,5 @@
-import {
-	dereferenceEnvironmentStringIfNeeded,
-	dereferenceEnvironmentStringsIfIndicated,
-	type EnvironmentString,
-} from '../environmentString.js'
+import { dereferenceEnvironmentStringIfNeeded, dereferenceEnvironmentStringsIfIndicated } from '../environmentString.js'
+import type { EnvironmentString } from '../environmentString.js'
 
 describe('dereferenceEnvironmentStringIfNeeded', () => {
 	const environmentVariable = 'TSR_ENVIRONMENT_STRING_TEST'

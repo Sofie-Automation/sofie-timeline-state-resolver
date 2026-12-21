@@ -1,7 +1,7 @@
-import { VMixCommandSender, VMixConnection } from './connection.js'
+import { Device, DeviceContextAPI, DeviceTimelineState } from 'timeline-state-resolver-api'
 import {
-	DeviceStatusInput,
 	DeviceStatusDetail,
+	DeviceStatusInput,
 	Mappings,
 	StatusCode,
 	TSRTimelineContent,
@@ -10,16 +10,17 @@ import {
 	VmixOptions,
 	VMixStatusCode,
 } from 'timeline-state-resolver-types'
+
+import { VMixCommandSender, VMixConnection } from './connection.js'
 import { createVMixStatusDetail } from './messages.js'
-import { VMixState, VMixStateDiffer, VMixStateExtended } from './vMixStateDiffer.js'
+import { vMixActionsImpl } from './vMixActionsImpl.js'
 import { VMixStateCommandWithContext } from './vMixCommands.js'
+import { VMixPollingTimer } from './vMixPollingTimer.js'
+import { Response } from './vMixResponseStreamReader.js'
+import { VMixState, VMixStateDiffer, VMixStateExtended } from './vMixStateDiffer.js'
+import { VMixStateSynchronizer } from './vMixStateSynchronizer.js'
 import { MappingsVmix, VMixTimelineStateConverter } from './vMixTimelineStateConverter.js'
 import { VMixXmlStateParser } from './vMixXmlStateParser.js'
-import { VMixPollingTimer } from './vMixPollingTimer.js'
-import { VMixStateSynchronizer } from './vMixStateSynchronizer.js'
-import { Response } from './vMixResponseStreamReader.js'
-import { vMixActionsImpl } from './vMixActionsImpl.js'
-import { Device, DeviceContextAPI, DeviceTimelineState } from 'timeline-state-resolver-api'
 
 /**
  * Default time, in milliseconds, for when we should poll vMix to query its actual state.

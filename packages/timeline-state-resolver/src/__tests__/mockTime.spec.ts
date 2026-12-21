@@ -26,6 +26,8 @@ describe('mockTime', () => {
 		await mockTime.advanceTimeToTicks(12000)
 		expect(mockTime.now).toEqual(12000)
 
-		await expect(mockTime.advanceTimeToTicks(11000)).rejects.toEqual(new Error('advanceTime must be positive (-1000)!'))
+		await expect(mockTime.advanceTimeToTicks(11000)).rejects.toEqual(
+			new Error('advanceTime must be positive (-1000)!')
+		)
 	})
 })

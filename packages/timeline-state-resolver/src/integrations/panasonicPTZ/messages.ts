@@ -1,9 +1,9 @@
 import {
-	PanasonicPTZStatusDetail,
+	interpolateTemplateString,
 	PanasonicPTZStatusCode,
 	PanasonicPTZStatusContextMap,
+	PanasonicPTZStatusDetail,
 	PanasonicPTZStatusMessages,
-	interpolateTemplateString,
 } from 'timeline-state-resolver-types'
 
 /**

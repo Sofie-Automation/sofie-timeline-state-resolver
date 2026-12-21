@@ -1,8 +1,10 @@
+import { readFile } from 'fs/promises'
+
+import type { TSRDevicesManifestEntry } from 'timeline-state-resolver-api'
+import type { TranslationsBundle } from 'timeline-state-resolver-types'
+
 import { builtinDeviceManifest } from '../manifest.js'
 import type { TSRManifest } from '../manifestLib.js'
-import type { TranslationsBundle } from 'timeline-state-resolver-types'
-import type { TSRDevicesManifestEntry } from 'timeline-state-resolver-api'
-import { readFile } from 'fs/promises'
 
 import Translations = require('../translations.json')
 

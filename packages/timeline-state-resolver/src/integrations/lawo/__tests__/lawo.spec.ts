@@ -1,21 +1,22 @@
 /* eslint-disable jest/expect-expect */
-import { LawoDevice } from '../index.js'
+import { ParameterType } from 'emberplus-connection/dist/model'
+import { DeviceTimelineState } from 'timeline-state-resolver-api'
 import {
-	Mappings,
 	DeviceType,
-	TimelineContentTypeLawo,
-	SomeMappingLawo,
-	MappingLawoType,
 	LawoDeviceMode,
+	MappingLawoType,
+	Mappings,
+	SomeMappingLawo,
+	TimelineContentTypeLawo,
 	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
+
+import { EmberClient } from '../../../__mocks__/emberplus-connection.js'
 import { MockTime } from '../../../__tests__/mockTime.js'
 import { getDeviceContext } from '../../../integrations/__tests__/testlib.js'
-import { LawoState } from '../state.js'
-import { ParameterType } from 'emberplus-connection/dist/model'
 import { LawoCommandType, LawoCommandWithContext } from '../diff.js'
-import { EmberClient } from '../../../__mocks__/emberplus-connection.js'
-import { DeviceTimelineState } from 'timeline-state-resolver-api'
+import { LawoDevice } from '../index.js'
+import { LawoState } from '../state.js'
 
 async function getInitialisedLawoDevice(clearMock?: jest.Mock) {
 	const dev = new LawoDevice(getDeviceContext())

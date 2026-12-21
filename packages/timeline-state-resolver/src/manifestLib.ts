@@ -1,5 +1,5 @@
-import type { DeviceType, TSRActionSchema } from 'timeline-state-resolver-types'
 import type { TSRDevicesManifestEntry } from 'timeline-state-resolver-api'
+import type { DeviceType, TSRActionSchema } from 'timeline-state-resolver-types'
 
 export const stringifyActionSchema = (
 	action: Omit<TSRActionSchema, 'payload' | 'result'> & { payload?: any; result?: any }

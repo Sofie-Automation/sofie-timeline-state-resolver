@@ -1,6 +1,6 @@
 import { Diff } from 'atem-state'
 import { DeepComplete } from 'atem-state/dist/util'
-import { Mapping, SomeMappingAtem, MappingAtemType, Mappings } from 'timeline-state-resolver-types'
+import { Mapping, MappingAtemType, Mappings, SomeMappingAtem } from 'timeline-state-resolver-types'
 
 /**
   Returns an option object to be passed into AtemState.diffStates().
@@ -21,9 +21,10 @@ export function createDiffOptions(mappings: Mappings<SomeMappingAtem>): DeepComp
 		}
 	}
 
-	const audioOutputsObj: DeepComplete<Record<number | 'default', Diff.DiffFairlightAudioRoutingOutput | undefined>> = {
-		default: undefined,
-	}
+	const audioOutputsObj: DeepComplete<Record<number | 'default', Diff.DiffFairlightAudioRoutingOutput | undefined>> =
+		{
+			default: undefined,
+		}
 	for (const audioOutput of audioOutputs) {
 		audioOutputsObj[audioOutput] = {
 			name: false,

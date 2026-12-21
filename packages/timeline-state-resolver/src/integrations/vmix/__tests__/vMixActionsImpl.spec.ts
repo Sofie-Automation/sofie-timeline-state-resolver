@@ -1,8 +1,9 @@
 /* eslint-disable @typescript-eslint/unbound-method */
 import { mock } from 'jest-mock-extended'
-import { vMixActionsImpl } from '../vMixActionsImpl.js'
-import { VMixCommandSender } from '../connection.js'
 import { ActionExecutionResultCode } from 'timeline-state-resolver-types'
+
+import { VMixCommandSender } from '../connection.js'
+import { vMixActionsImpl } from '../vMixActionsImpl.js'
 
 const createTestee = () => {
 	const mockSender = mock<VMixCommandSender>({ connected: true })

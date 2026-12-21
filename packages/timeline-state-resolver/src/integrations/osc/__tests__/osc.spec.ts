@@ -1,4 +1,5 @@
 /* eslint-disable jest/expect-expect */
+import { DeviceTimelineState } from 'timeline-state-resolver-api'
 import {
 	DeviceType,
 	OSCDeviceType,
@@ -7,9 +8,9 @@ import {
 	TimelineContentTypeOSC,
 	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
-import { OscCommandWithContext, OscDevice, OscDeviceState } from '../index.js'
+
 import { getDeviceContext } from '../../__tests__/testlib.js'
-import { DeviceTimelineState } from 'timeline-state-resolver-api'
+import { OscCommandWithContext, OscDevice, OscDeviceState } from '../index.js'
 
 const MOCKED_SOCKET_CONNECT = jest.fn()
 const MOCKED_SOCKET_WRITE = jest.fn()
@@ -263,20 +264,18 @@ describe('OSC Device', () => {
 		test('send a command', async () => {
 			const dev = await getInitialisedOscDevice()
 
-			dev
-				.sendCommand({
-					command: {
-						fromTlObject: 'obj0',
-						path: '/path/test',
-						type: TimelineContentTypeOSC.OSC,
-						values: [],
-					},
-					context: '',
-					timelineObjId: '',
-				})
-				.catch((e) => {
-					throw e
-				})
+			dev.sendCommand({
+				command: {
+					fromTlObject: 'obj0',
+					path: '/path/test',
+					type: TimelineContentTypeOSC.OSC,
+					values: [],
+				},
+				context: '',
+				timelineObjId: '',
+			}).catch((e) => {
+				throw e
+			})
 
 			expect(MOCKED_SOCKET_WRITE).toHaveBeenCalledTimes(1)
 			expect(MOCKED_SOCKET_WRITE).toHaveBeenCalledWith(
@@ -293,36 +292,34 @@ describe('OSC Device', () => {
 			jest.useFakeTimers({ now: 10000 })
 			const dev = await getInitialisedOscDevice()
 
-			dev
-				.sendCommand({
-					command: {
-						fromTlObject: 'obj0',
-						path: '/path/test',
-						type: TimelineContentTypeOSC.OSC,
-						values: [
-							{
-								type: OSCValueType.FLOAT,
-								value: 123.45,
-							},
-						],
-						from: [
-							{
-								type: OSCValueType.FLOAT,
-								value: 100,
-							},
-						],
-						transition: {
-							duration: 1000,
-							type: 'Linear',
-							direction: 'None',
+			dev.sendCommand({
+				command: {
+					fromTlObject: 'obj0',
+					path: '/path/test',
+					type: TimelineContentTypeOSC.OSC,
+					values: [
+						{
+							type: OSCValueType.FLOAT,
+							value: 123.45,
 						},
+					],
+					from: [
+						{
+							type: OSCValueType.FLOAT,
+							value: 100,
+						},
+					],
+					transition: {
+						duration: 1000,
+						type: 'Linear',
+						direction: 'None',
 					},
-					context: '',
-					timelineObjId: '',
-				})
-				.catch((e) => {
-					throw e
-				})
+				},
+				context: '',
+				timelineObjId: '',
+			}).catch((e) => {
+				throw e
+			})
 
 			// first command is sent immediately
 			expect(MOCKED_SOCKET_WRITE).toHaveBeenCalledTimes(1)

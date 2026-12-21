@@ -40,10 +40,9 @@
 		}
 	],
 	"scripts": {
-		"lint": "run -T lint packages/timeline-state-resolver-tools",
-		"validate:dependencies": "yarn npm  audit --environment production && yarn license-validate",
-		"validate:dev-dependencies": "yarn npm audit --environment development",
-		"license-validate": "run -T  sofie-licensecheck"
+		"lint": "run -T eslint .",
+		"validate:dependencies": "yarn npm audit --environment production",
+		"validate:dev-dependencies": "yarn npm audit --environment development"
 	},
 	"bin": {
 		"tsr-bundle-translations": "bin/bundle-translations.mjs",

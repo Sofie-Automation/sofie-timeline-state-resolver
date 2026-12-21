@@ -1,10 +1,12 @@
-import { EmberClient, Model as EmberModel } from 'emberplus-connection'
 import { EventEmitter } from 'node:events'
-import { deferAsync } from '../../lib.js'
+
+import { EmberClient, Model as EmberModel } from 'emberplus-connection'
+import { EmberValue } from 'emberplus-connection/dist/types'
 import { LawoDeviceMode, LawoOptions } from 'timeline-state-resolver-types'
 import _ from 'underscore'
+
+import { deferAsync } from '../../lib.js'
 import { LawoFaderRampCommand, LawoSetValueCommand } from './diff.js'
-import { EmberValue } from 'emberplus-connection/dist/types'
 
 export class LawoConnection extends EventEmitter {
 	private _lawo: EmberClient
@@ -260,10 +262,14 @@ export class LawoConnection extends EventEmitter {
 						new Error('Lawo Result ' + res.result![0].value)
 					)
 				}
-				this.emit('debug', `Lawo: Ember fn error ${command.identifier}): result ${result}: ${reasons[result]}`, {
-					...res,
-					source: command.identifier,
-				})
+				this.emit(
+					'debug',
+					`Lawo: Ember fn error ${command.identifier}): result ${result}: ${reasons[result]}`,
+					{
+						...res,
+						source: command.identifier,
+					}
+				)
 			} else {
 				this.emit(
 					'debug',
@@ -368,7 +374,9 @@ export class LawoConnection extends EventEmitter {
 		const sources = (await req.response!) as EmberModel.NumberedTreeNode<EmberModel.EmberNode> | undefined
 		if (!sources) return
 
-		for (const child of Object.values<EmberModel.NumberedTreeNode<EmberModel.EmberElement>>(sources.children || {})) {
+		for (const child of Object.values<EmberModel.NumberedTreeNode<EmberModel.EmberElement>>(
+			sources.children || {}
+		)) {
 			if (child.contents.type === EmberModel.ElementType.Node) {
 				try {
 					// get the identifier

@@ -1,9 +1,10 @@
-import { QuantelGateway } from 'tv-automation-quantel-gateway-client'
-import { QuantelManager } from '../connection.js'
-import { setupQuantelGatewayMock } from './quantelGatewayMock.js'
-import { QuantelCommandType } from '../types.js'
 import { QuantelControlMode } from 'timeline-state-resolver-types'
+import { QuantelGateway } from 'tv-automation-quantel-gateway-client'
+
 import { MockTime } from '../../../__tests__/mockTime.js'
+import { QuantelManager } from '../connection.js'
+import { QuantelCommandType } from '../types.js'
+import { setupQuantelGatewayMock } from './quantelGatewayMock.js'
 
 describe('Quantel connection', () => {
 	const { quantelServer, onRequest } = setupQuantelGatewayMock()
@@ -55,7 +56,11 @@ describe('Quantel connection', () => {
 			'http://localhost:3000/default/server/1100/port/my_port/channel/2'
 		)
 		// Reset the port
-		expect(onRequest).toHaveBeenNthCalledWith(5, 'post', 'http://localhost:3000/default/server/1100/port/my_port/reset')
+		expect(onRequest).toHaveBeenNthCalledWith(
+			5,
+			'post',
+			'http://localhost:3000/default/server/1100/port/my_port/reset'
+		)
 
 		onRequest.mockClear()
 
@@ -143,14 +148,26 @@ describe('Quantel connection', () => {
 		)
 
 		// Search for and get clip info:
-		expect(onRequest).toHaveBeenNthCalledWith(9, 'get', expect.stringContaining('/default/clip?Title=%22myClip0%22'))
+		expect(onRequest).toHaveBeenNthCalledWith(
+			9,
+			'get',
+			expect.stringContaining('/default/clip?Title=%22myClip0%22')
+		)
 		expect(onRequest).toHaveBeenNthCalledWith(10, 'get', expect.stringContaining('/default/clip/1337'))
 		// Fetch fragments:
 		expect(onRequest).toHaveBeenNthCalledWith(11, 'get', expect.stringContaining('clip/1337/fragments'))
 		// get port info
-		expect(onRequest).toHaveBeenNthCalledWith(12, 'get', expect.stringContaining('default/server/1100/port/my_port'))
+		expect(onRequest).toHaveBeenNthCalledWith(
+			12,
+			'get',
+			expect.stringContaining('default/server/1100/port/my_port')
+		)
 		// Load fragments
-		expect(onRequest).toHaveBeenNthCalledWith(13, 'post', expect.stringContaining('port/my_port/fragments?offset=1000'))
+		expect(onRequest).toHaveBeenNthCalledWith(
+			13,
+			'post',
+			expect.stringContaining('port/my_port/fragments?offset=1000')
+		)
 		// Prepare jump
 		expect(onRequest).toHaveBeenNthCalledWith(14, 'put', expect.stringContaining('port/my_port/jump?offset=1000'))
 
@@ -223,7 +240,11 @@ describe('Quantel connection', () => {
 		// get port info
 		expect(onRequest).toHaveBeenNthCalledWith(7, 'get', expect.stringContaining('default/server/1100/port/my_port'))
 		// Load fragments
-		expect(onRequest).toHaveBeenNthCalledWith(8, 'post', expect.stringContaining('port/my_port/fragments?offset=3000'))
+		expect(onRequest).toHaveBeenNthCalledWith(
+			8,
+			'post',
+			expect.stringContaining('port/my_port/fragments?offset=3000')
+		)
 		// Prepare jump
 		expect(onRequest).toHaveBeenNthCalledWith(9, 'put', expect.stringContaining('port/my_port/jump?offset=3000'))
 

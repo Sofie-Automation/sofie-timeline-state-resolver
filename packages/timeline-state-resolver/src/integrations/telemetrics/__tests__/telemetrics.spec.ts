@@ -1,4 +1,6 @@
-import { TelemetricsDevice } from '../index.js'
+import { Socket } from 'net'
+
+import { DeviceTimelineState, DeviceTimelineStateObject } from 'timeline-state-resolver-api'
 import {
 	DeviceType,
 	Mappings,
@@ -6,11 +8,11 @@ import {
 	TimelineContentTelemetrics,
 	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
-import { Socket } from 'net'
+
+import { getDeviceContext } from '../../__tests__/testlib.js'
 import { DoOrderFunctionNothing } from '../../../devices/doOnTime.js'
 import { literal } from '../../../lib.js'
-import { getDeviceContext } from '../../__tests__/testlib.js'
-import { DeviceTimelineState, DeviceTimelineStateObject } from 'timeline-state-resolver-api'
+import { TelemetricsDevice } from '../index.js'
 
 const SERVER_PORT = 5000
 const SERVER_HOST = '1.1.1.1'

@@ -1,8 +1,9 @@
 #!/usr/bin/env node
+import { writeFile } from 'fs/promises'
+
+import meow from 'meow'
 
 import { getTranslations } from '../lib/translation/bundle.mjs'
-import { writeFile } from 'fs/promises'
-import meow from 'meow'
 
 const cli = meow(
 	`

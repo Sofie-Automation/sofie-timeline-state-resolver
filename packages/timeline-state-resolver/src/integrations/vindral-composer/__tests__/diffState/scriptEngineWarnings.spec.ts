@@ -1,4 +1,5 @@
 import { DeviceType, TimelineContentTypeVindralComposer } from 'timeline-state-resolver-types'
+
 import { getDisabledScriptEngineWarnings } from '../../diffState.js'
 import { EMPTY_STATE } from '../lib.js'
 import { makeState } from './helpers.js'

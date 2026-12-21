@@ -1,14 +1,14 @@
+import deepmerge from 'deepmerge'
 import { klona } from 'klona'
 import {
-	ITranslatableMessage,
-	ActionExecutionResultCode,
 	ActionExecutionResult,
-	TSRTimelineObjProps,
-	TSRTimelineContent,
+	ActionExecutionResultCode,
+	ITranslatableMessage,
 	Timeline,
+	TSRTimelineContent,
+	TSRTimelineObjProps,
 } from 'timeline-state-resolver-types'
 import { PartialDeep } from 'type-fest'
-import deepmerge from 'deepmerge'
 import type { DeviceTimelineStateObject, FinishedTrace, Trace } from 'timeline-state-resolver-api'
 
 export function literal<T>(o: T) {

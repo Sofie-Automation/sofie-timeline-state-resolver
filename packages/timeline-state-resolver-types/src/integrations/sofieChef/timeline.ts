@@ -1,5 +1,5 @@
-import { DeviceType, TemplateString } from '../../index.js'
 import { DeviceStatusDetail } from '../../deviceStatusDetail.js'
+import { DeviceType, TemplateString } from '../../index.js'
 
 /**
  * Status codes for SofieChef device issues.

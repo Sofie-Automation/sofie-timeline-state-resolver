@@ -1,20 +1,22 @@
 import { EventEmitter } from 'node:events'
+
+import { DeviceTimelineState } from 'timeline-state-resolver-api'
 import {
 	DeviceType,
-	SomeMappingTricaster,
-	MappingTricasterType,
-	TimelineContentTypeTriCaster,
-	TimelineContentTriCasterME,
 	Mapping,
-	TSRTimelineContent,
+	MappingTricasterType,
+	SomeMappingTricaster,
+	TimelineContentTriCasterME,
+	TimelineContentTypeTriCaster,
 	TriCasterMixEffect,
+	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
-import { TriCasterDevice } from '../index.js'
-import { TriCasterConnectionEvents, TriCasterConnection } from '../triCasterConnection.js'
-import { literal } from '../../../lib.js'
-import { wrapIntoResolvedInstance } from './helpers.js'
+
 import { getDeviceContext } from '../../__tests__/testlib.js'
-import { DeviceTimelineState } from 'timeline-state-resolver-api'
+import { literal } from '../../../lib.js'
+import { TriCasterDevice } from '../index.js'
+import { TriCasterConnection, TriCasterConnectionEvents } from '../triCasterConnection.js'
+import { wrapIntoResolvedInstance } from './helpers.js'
 
 const MOCK_CONNECT = jest.fn()
 const MOCK_CLOSE = jest.fn()

@@ -1,22 +1,23 @@
+import { DeviceContextAPI, DeviceTimelineState, DeviceTimelineStateObject } from 'timeline-state-resolver-api'
 import {
-	Mappings,
 	DeviceType,
 	Mapping,
-	SomeMappingSisyfos,
-	TimelineContentTypeSisyfos,
+	Mappings,
 	MappingSisyfosType,
-	TSRTimelineContent,
+	SomeMappingSisyfos,
 	TimelineContentSisyfosAny,
-	Timeline,
+	TimelineContentTypeSisyfos,
+	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
+
+import { getDeviceContext } from '../../__tests__/testlib.js'
 import * as OSC from '../../../__mocks__/osc.js'
-const MockOSC = OSC.MockOSC
+import { waitUntil } from '../../../__tests__/lib.js'
 import { MockTime } from '../../../__tests__/mockTime.js'
 import { SisyfosMessageDevice } from '../../../integrations/sisyfos/index.js'
-import { waitUntil } from '../../../__tests__/lib.js'
 import { SisyfosCommandType, SisyfosState } from '../connection.js'
-import { getDeviceContext } from '../../__tests__/testlib.js'
-import { DeviceContextAPI, DeviceTimelineState, DeviceTimelineStateObject } from 'timeline-state-resolver-api'
+
+const MockOSC = OSC.MockOSC
 
 describe('Sisyfos', () => {
 	jest.mock('osc', () => OSC)
@@ -1506,7 +1507,7 @@ function createTimelineState(objs: Record<string, SisyfosTimelineObject>): Devic
 				layer,
 				enable: { start: 0 },
 				priority: 1,
-				instance: { id: '@0', start: 0, end: null, references: [] } as Timeline.TimelineObjectInstance,
+				instance: { id: '@0', start: 0, end: null, references: [] },
 			} as DeviceTimelineStateObject<TSRTimelineContent>
 		}),
 	}

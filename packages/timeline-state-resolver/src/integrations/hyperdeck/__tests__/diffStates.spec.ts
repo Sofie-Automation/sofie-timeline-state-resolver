@@ -1,6 +1,7 @@
 import { Commands, TransportStatus } from 'hyperdeck-connection'
+
 import { diffHyperdeckStates } from '../diffState.js'
-import { HyperdeckDeviceState, HyperdeckDeviceTransportState, getDefaultHyperdeckState } from '../stateBuilder.js'
+import { getDefaultHyperdeckState, HyperdeckDeviceState, HyperdeckDeviceTransportState } from '../stateBuilder.js'
 
 describe('Diff States', () => {
 	function createStoppedState(): HyperdeckDeviceState {

@@ -1,11 +1,12 @@
 import {
 	ActionExecutionResult,
 	ActionExecutionResultCode,
+	BrowserReloadPayload,
 	OpenPresetPayload,
 	SavePresetPayload,
 	VmixActionMethods,
-	BrowserReloadPayload,
 } from 'timeline-state-resolver-types'
+
 import { t } from '../../lib.js'
 import { VMixCommandSender } from './connection.js'
 

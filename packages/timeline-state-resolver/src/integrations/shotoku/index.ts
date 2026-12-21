@@ -1,18 +1,19 @@
 import {
 	DeviceStatusInput,
 	DeviceType,
+	ShotokuCommandContent,
+	ShotokuDeviceTypes,
+	ShotokuOptions,
+	ShotokuStatusCode,
+	ShotokuStatusDetail,
+	ShotokuTransitionType,
 	StatusCode,
 	TimelineContentShotokuSequence,
-	ShotokuCommandContent,
-	TSRTimelineContent,
 	TimelineContentTypeShotoku,
-	ShotokuTransitionType,
-	ShotokuOptions,
-	ShotokuDeviceTypes,
-	ShotokuStatusDetail,
-	ShotokuStatusCode,
+	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
-import type { Device, CommandWithContext, DeviceContextAPI, DeviceTimelineState } from 'timeline-state-resolver-api'
+import type { CommandWithContext, Device, DeviceContextAPI, DeviceTimelineState } from 'timeline-state-resolver-api'
+
 import { ShotokuAPI, ShotokuCommand, ShotokuCommandType } from './connection.js'
 import { createShotokuStatusDetail } from './messages.js'
 
@@ -89,7 +90,10 @@ export class ShotokuDevice implements Device<ShotokuDeviceTypes, ShotokuDeviceSt
 
 		return deviceState
 	}
-	diffStates(oldState: ShotokuDeviceState | undefined, newState: ShotokuDeviceState): Array<ShotokuCommandWithContext> {
+	diffStates(
+		oldState: ShotokuDeviceState | undefined,
+		newState: ShotokuDeviceState
+	): Array<ShotokuCommandWithContext> {
 		// unfortunately we don't know what shots belong to what camera, so we can't do anything smart
 
 		const commands: Array<ShotokuCommandWithContext> = []
@@ -125,7 +129,10 @@ export class ShotokuDevice implements Device<ShotokuDeviceTypes, ShotokuDeviceSt
 					shots: newCommandContent.shots.map((s) => ({
 						show: s.show,
 						shot: s.shot,
-						type: s.transitionType === ShotokuTransitionType.Fade ? ShotokuCommandType.Fade : ShotokuCommandType.Cut,
+						type:
+							s.transitionType === ShotokuTransitionType.Fade
+								? ShotokuCommandType.Fade
+								: ShotokuCommandType.Cut,
 						changeOperatorScreen: s.changeOperatorScreen,
 						offset: s.offset,
 					})),

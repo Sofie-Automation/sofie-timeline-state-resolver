@@ -1,33 +1,34 @@
-import * as _ from 'underscore'
 import {
-	SofieChefOptions,
-	Mappings,
-	TSRTimelineContent,
 	ActionExecutionResultCode,
-	SofieChefActionMethods,
-	StatusCode,
-	DeviceStatusInput,
 	DeviceStatusDetail,
-	SofieChefDeviceTypes,
+	DeviceStatusInput,
+	Mappings,
+	SofieChefActionMethods,
 	SofieChefActions,
+	SofieChefDeviceTypes,
+	SofieChefOptions,
 	SofieChefStatusCode,
+	StatusCode,
+	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
+import * as _ from 'underscore'
 import WebSocket from 'ws'
+import type { CommandWithContext, Device, DeviceContextAPI, DeviceTimelineState } from 'timeline-state-resolver-api'
+
+import { t } from '../../lib.js'
 import {
+	StatusCode as ChefStatusCode,
 	ReceiveWSMessageAny,
+	ReceiveWSMessageResponse,
 	ReceiveWSMessageType,
 	SendWSMessageAny,
 	SendWSMessageStatus,
 	SendWSMessageType,
-	StatusCode as ChefStatusCode,
 	StatusObject,
-	ReceiveWSMessageResponse,
 } from './api.js'
-import { t } from '../../lib.js'
-import type { Device, CommandWithContext, DeviceContextAPI, DeviceTimelineState } from 'timeline-state-resolver-api'
 import { diffStates } from './diffStates.js'
-import { buildSofieChefState } from './stateBuilder.js'
 import { createSofieChefStatusDetail } from './messages.js'
+import { buildSofieChefState } from './stateBuilder.js'
 
 export type SofieChefCommandWithContext = CommandWithContext<ReceiveWSMessageAny, string>
 export interface SofieChefState {

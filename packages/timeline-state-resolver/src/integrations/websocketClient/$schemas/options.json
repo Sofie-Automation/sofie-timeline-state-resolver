@@ -25,7 +25,19 @@
 		"bufferEncoding": {
 			"type": "string",
 			"ui:title": "Buffer Encoding",
-			"enum": ["ascii", "utf8", "utf-8", "utf16le", "ucs2", "ucs-2", "base64", "base64url", "latin1", "binary", "hex"],
+			"enum": [
+				"ascii",
+				"utf8",
+				"utf-8",
+				"utf16le",
+				"ucs2",
+				"ucs-2",
+				"base64",
+				"base64url",
+				"latin1",
+				"binary",
+				"hex"
+			],
 			"default": "utf8"
 		}
 	},

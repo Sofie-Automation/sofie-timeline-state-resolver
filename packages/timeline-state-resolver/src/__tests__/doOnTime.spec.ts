@@ -1,5 +1,5 @@
-import { MockTime } from './mockTime.js'
 import { DoOnTime, SendMode } from '../devices/doOnTime.js'
+import { MockTime } from './mockTime.js'
 
 describe('DoOnTime', () => {
 	const mockTime = new MockTime()

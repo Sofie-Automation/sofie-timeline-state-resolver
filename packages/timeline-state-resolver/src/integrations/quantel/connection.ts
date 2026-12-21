@@ -1,7 +1,10 @@
 import { EventEmitter } from 'node:events'
-import { QuantelTransitionType, QuantelControlMode } from 'timeline-state-resolver-types'
-import { QuantelGateway, Q, QuantelErrorResponse } from 'tv-automation-quantel-gateway-client'
+
+import { QuantelControlMode, QuantelTransitionType } from 'timeline-state-resolver-types'
+import { Q, QuantelErrorResponse, QuantelGateway } from 'tv-automation-quantel-gateway-client'
 import _ from 'underscore'
+
+import { WaitGroup } from '../../waitGroup.js'
 import {
 	QuantelCommandClearClip,
 	QuantelCommandClip,
@@ -15,7 +18,6 @@ import {
 	QuantelTrackedState,
 	QuantelTrackedStatePort,
 } from './types.js'
-import { WaitGroup } from '../../waitGroup.js'
 
 let SOFT_JUMP_WAIT_TIME = 250 // Is a constant, but can be changed during unit tests
 
@@ -59,7 +61,7 @@ export class QuantelManager extends EventEmitter {
 			// Before doing anything, wait for any releasePort to finish:
 			await (this.waitingForReleaseChannel.get(cmd.channel) || Promise.resolve())
 
-			let port: Q.PortStatus | null = null
+			let port: Q.PortStatus | null
 			// Setup a port and connect it to a channel
 			try {
 				port = await this._quantel.getPort(cmd.portId)
@@ -170,7 +172,7 @@ export class QuantelManager extends EventEmitter {
 				if (this.options.allowCloneClips) {
 					// Try to clone the clip from another server:
 
-					if (!server.pools) throw new Error(`server.pools not set!`)
+					if (!server.pools) throw new Error(`server.pools not set!`, { cause: e })
 
 					// find another clip
 
@@ -182,7 +184,13 @@ export class QuantelManager extends EventEmitter {
 						let lastError: any
 						for (const pool of server.pools) {
 							try {
-								const cloneResult = await this._quantel.copyClip(undefined, clipToCloneFrom.ClipID, pool, 8, true)
+								const cloneResult = await this._quantel.copyClip(
+									undefined,
+									clipToCloneFrom.ClipID,
+									pool,
+									8,
+									true
+								)
 
 								clipId = cloneResult.copyID // new clip id
 
@@ -194,7 +202,10 @@ export class QuantelManager extends EventEmitter {
 							}
 						}
 						if (!copyCreated) {
-							throw lastError || new Error(`Unable to copy clip ${clipToCloneFrom.ClipID} for unknown reasons`)
+							throw (
+								lastError ||
+								new Error(`Unable to copy clip ${clipToCloneFrom.ClipID} for unknown reasons`)
+							)
 						}
 					} else throw e
 				} else throw e
@@ -208,7 +219,9 @@ export class QuantelManager extends EventEmitter {
 
 		// Check that the clip is present on the server:
 		if (!(server.pools || []).includes(clipData.PoolID)) {
-			throw new Error(`Clip "${clipData.ClipID}" PoolID ${clipData.PoolID} not found on right server (${server.ident})`)
+			throw new Error(
+				`Clip "${clipData.ClipID}" PoolID ${clipData.PoolID} not found on right server (${server.ident})`
+			)
 		}
 
 		const useInOutPoints = !!(cmd.clip.inPoint || cmd.clip.length)
@@ -245,7 +258,11 @@ export class QuantelManager extends EventEmitter {
 		let portOutPoint: number
 		// Check if the fragments are already loaded on the port?
 		const loadedFragments = trackedPort.loadedFragments[clipId]
-		if (loadedFragments && loadedFragments.inPoint === inPointFrames && loadedFragments.outPoint === outPointFrames) {
+		if (
+			loadedFragments &&
+			loadedFragments.inPoint === inPointFrames &&
+			loadedFragments.outPoint === outPointFrames
+		) {
 			// Reuse the already loaded fragment:
 			portInPoint = loadedFragments.portInPoint
 			// portOutPoint = loadedFragments.portOutPoint
@@ -260,7 +277,11 @@ export class QuantelManager extends EventEmitter {
 			if (!portStatus) throw new Error(`Port ${cmd.portId} not found`)
 			// Load the fragments onto Port:
 			portInPoint = portStatus.endOfData || 0
-			const newPortStatus = await this._quantel.loadFragmentsOntoPort(cmd.portId, fragmentsInfo.fragments, portInPoint)
+			const newPortStatus = await this._quantel.loadFragmentsOntoPort(
+				cmd.portId,
+				fragmentsInfo.fragments,
+				portInPoint
+			)
 			if (!newPortStatus) throw new Error(`Port ${cmd.portId} not found after loading fragments`)
 
 			// Calculate the end of data of the fragments:

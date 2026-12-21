@@ -1,69 +1,66 @@
-import * as _ from 'underscore'
-import { DeviceWithState } from './../../devices/device.js'
-
+import { createMSE, MSE } from '@tv2media/v-connection'
+import { HTTPClientError, HTTPServerError } from '@tv2media/v-connection/dist/msehttp'
 import {
 	ActionExecutionResult,
 	ActionExecutionResultCode,
 	DeviceOptionsVizMSE,
+	DeviceStatusDetail,
+	DeviceStatusInput,
+	DeviceTimelineState,
 	DeviceType,
 	Mapping,
 	Mappings,
 	MediaObject,
+	SomeMappingVizMSE,
+	StatusCode,
 	TimelineContentTypeVizMSE,
 	TimelineContentVIZMSEAny,
-	TSRTimelineContent,
-	VizMSEOptions,
-	VIZMSETransitionType,
-	VizMSEActionMethods,
-	SomeMappingVizMSE,
-	TimelineContentVIZMSEElementPilot,
 	TimelineContentVIZMSEElementInternal,
-	VizResetPayload,
-	VizMSEDeviceTypes,
+	TimelineContentVIZMSEElementPilot,
+	TSRTimelineContent,
+	VizMSEActionMethods,
 	VizMSEActions,
-	DeviceStatusInput,
-	DeviceStatusDetail,
-	StatusCode,
-	DeviceTimelineState,
+	VizMSEDeviceTypes,
+	VizMSEOptions,
 	VizMSEStatusCode,
+	VIZMSETransitionType,
+	VizResetPayload,
 } from 'timeline-state-resolver-types'
-
-import { createMSE, MSE } from '@tv2media/v-connection'
+import * as _ from 'underscore'
+import type { CommandWithContext } from 'timeline-state-resolver-api'
 
 import { DoOnTime, SendMode } from '../../devices/doOnTime.js'
-
 import { ExpectedPlayoutItem } from '../../expectedPlayoutItems.js'
-import { endTrace, startTrace, t, literal } from '../../lib.js'
-import { HTTPClientError, HTTPServerError } from '@tv2media/v-connection/dist/msehttp'
-import { VizMSEManager } from './vizMSEManager.js'
+import { endTrace, literal, startTrace, t } from '../../lib.js'
+import { DeviceWithState } from './../../devices/device.js'
 import { createVizMSEStatusDetail } from './messages.js'
 import {
 	VizMSECommand,
-	VizMSEState,
-	VizMSEStateLayerLoadAllElements,
-	VizMSEStateLayerContinue,
-	VizMSEStateLayerInitializeShows,
-	VizMSEStateLayerCleanupShows,
-	VizMSEStateLayerConcept,
-	VizMSEStateLayer,
-	VizMSEStateLayerInternal,
-	VizMSEStateLayerPilot,
-	VizMSECommandType,
-	VizMSECommandLoadAllElements,
-	VizMSECommandElementBase,
-	VizMSECommandContinue,
-	VizMSECommandContinueReverse,
-	VizMSECommandInitializeShows,
 	VizMSECommandCleanupShows,
-	VizMSECommandSetConcept,
-	VizMSECommandPrepare,
-	VizMSECommandCue,
-	VizMSECommandTake,
-	VizMSECommandTakeOut,
 	VizMSECommandClearAllElements,
 	VizMSECommandClearAllEngines,
+	VizMSECommandContinue,
+	VizMSECommandContinueReverse,
+	VizMSECommandCue,
+	VizMSECommandElementBase,
+	VizMSECommandInitializeShows,
+	VizMSECommandLoadAllElements,
+	VizMSECommandPrepare,
+	VizMSECommandSetConcept,
+	VizMSECommandTake,
+	VizMSECommandTakeOut,
+	VizMSECommandType,
+	VizMSEState,
+	VizMSEStateLayer,
+	VizMSEStateLayerCleanupShows,
+	VizMSEStateLayerConcept,
+	VizMSEStateLayerContinue,
+	VizMSEStateLayerInitializeShows,
+	VizMSEStateLayerInternal,
+	VizMSEStateLayerLoadAllElements,
+	VizMSEStateLayerPilot,
 } from './types.js'
-import type { CommandWithContext } from 'timeline-state-resolver-api'
+import { VizMSEManager } from './vizMSEManager.js'
 
 /** The ideal time to prepare elements before going on air */
 const IDEAL_PREPARE_TIME = 1000
@@ -189,8 +186,9 @@ export class VizMSEDevice extends DeviceWithState<VizMSEState, VizMSEDeviceTypes
 
 		const previousStateTime = Math.max(this.getCurrentTime(), newState.time)
 
-		const oldVizMSEState: VizMSEState = (this.getStateBefore(previousStateTime) || { state: { time: 0, layer: {} } })
-			.state
+		const oldVizMSEState: VizMSEState = (
+			this.getStateBefore(previousStateTime) || { state: { time: 0, layer: {} } }
+		).state
 
 		const convertTrace = startTrace(`device:convertState`, { deviceId: this.deviceId })
 		const newVizMSEState = this.convertStateToVizMSE(newState, newMappings)
@@ -401,7 +399,9 @@ export class VizMSEDevice extends DeviceWithState<VizMSEState, VizMSEDeviceTypes
 								timelineObjId: tlObj.id,
 								contentType: TimelineContentTypeVizMSE.INITIALIZE_SHOWS,
 								showIds: _.compact(
-									content.showNames.map((showName) => this._vizmseManager?.resolveShowNameToId(showName))
+									content.showNames.map((showName) =>
+										this._vizmseManager?.resolveShowNameToId(showName)
+									)
 								),
 							})
 							break
@@ -410,7 +410,9 @@ export class VizMSEDevice extends DeviceWithState<VizMSEState, VizMSEDeviceTypes
 								timelineObjId: tlObj.id,
 								contentType: TimelineContentTypeVizMSE.CLEANUP_SHOWS,
 								showIds: _.compact(
-									content.showNames.map((showName) => this._vizmseManager?.resolveShowNameToId(showName))
+									content.showNames.map((showName) =>
+										this._vizmseManager?.resolveShowNameToId(showName)
+									)
 								),
 							})
 							break
@@ -827,8 +829,10 @@ export class VizMSEDevice extends DeviceWithState<VizMSEState, VizMSEDeviceTypes
 		const sortCommands = (commands: VizMSECommand[]): VizMSECommand[] => {
 			// Sort the commands so that take out:s are run first
 			return commands.sort((a, b) => {
-				if (a.type === VizMSECommandType.TAKEOUT_ELEMENT && b.type !== VizMSECommandType.TAKEOUT_ELEMENT) return -1
-				if (a.type !== VizMSECommandType.TAKEOUT_ELEMENT && b.type === VizMSECommandType.TAKEOUT_ELEMENT) return 1
+				if (a.type === VizMSECommandType.TAKEOUT_ELEMENT && b.type !== VizMSECommandType.TAKEOUT_ELEMENT)
+					return -1
+				if (a.type !== VizMSECommandType.TAKEOUT_ELEMENT && b.type === VizMSECommandType.TAKEOUT_ELEMENT)
+					return 1
 				return 0
 			})
 		}

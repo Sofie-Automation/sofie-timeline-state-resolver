@@ -1,4 +1,5 @@
 import { DeviceType, TimelineContentTypeVindralComposer } from 'timeline-state-resolver-types'
+
 import { EMPTY_STATE, MAPPINGS } from '../lib.js'
 import { compareStates, diffVindralStates, makeState } from './helpers.js'
 
@@ -18,28 +19,33 @@ describe('diffState — html renderers', () => {
 
 	test('new html renderer with url → StopCommand, set-property, StartCommand (running defaults to true)', () => {
 		// running defaults to true when omitted, so the renderer is started after the URL is applied.
-		compareStates(MAPPINGS, { ...EMPTY_STATE, stateTime: 0 }, makeState([htmlObj({ url: 'https://example.com' })]), [
-			{
-				timelineObjId: 'obj0',
-				context: expect.any(String),
-				command: { type: 'invoke-command', selector: HTML_SELECTOR, command: 'StopCommand' },
-			},
-			{
-				timelineObjId: 'obj0',
-				context: expect.any(String),
-				command: {
-					type: 'set-property',
-					selector: HTML_SELECTOR,
-					property: 'WebPageRendererUrl',
-					value: 'https://example.com',
+		compareStates(
+			MAPPINGS,
+			{ ...EMPTY_STATE, stateTime: 0 },
+			makeState([htmlObj({ url: 'https://example.com' })]),
+			[
+				{
+					timelineObjId: 'obj0',
+					context: expect.any(String),
+					command: { type: 'invoke-command', selector: HTML_SELECTOR, command: 'StopCommand' },
 				},
-			},
-			{
-				timelineObjId: 'obj0',
-				context: expect.any(String),
-				command: { type: 'invoke-command', selector: HTML_SELECTOR, command: 'StartCommand' },
-			},
-		])
+				{
+					timelineObjId: 'obj0',
+					context: expect.any(String),
+					command: {
+						type: 'set-property',
+						selector: HTML_SELECTOR,
+						property: 'WebPageRendererUrl',
+						value: 'https://example.com',
+					},
+				},
+				{
+					timelineObjId: 'obj0',
+					context: expect.any(String),
+					command: { type: 'invoke-command', selector: HTML_SELECTOR, command: 'StartCommand' },
+				},
+			]
+		)
 	})
 
 	test('unchanged html renderer → no commands', () => {

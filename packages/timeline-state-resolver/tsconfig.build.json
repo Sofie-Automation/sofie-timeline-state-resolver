@@ -5,7 +5,6 @@
 	"compilerOptions": {
 		"outDir": "./dist",
 		"rootDir": "./src",
-		"baseUrl": "./",
 		"types": ["node"],
 		"composite": true,
 		"skipLibCheck": true,

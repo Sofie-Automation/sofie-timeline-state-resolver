@@ -1,11 +1,11 @@
 import {
 	KairosConnection,
+	refAuxId,
+	refAuxName,
+	refGfxScene,
+	refMacro,
 	refScene,
 	refSceneLayer,
-	refMacro,
-	refAuxName,
-	refAuxId,
-	refGfxScene,
 	refSceneSnapshot,
 } from 'kairos-connection'
 import { ActionExecutionResultCode, KairosActionMethods, KairosActions } from 'timeline-state-resolver-types'
@@ -152,7 +152,10 @@ export function getActions(kairos: KairosConnection): KairosActionMethods {
 		},
 		[KairosActions.MacroPlay]: async (payload) => {
 			if (!payload.macroPath || !Array.isArray(payload.macroPath)) {
-				return { result: ActionExecutionResultCode.Error, message: 'Invalid payload: macroPath is not an Array' }
+				return {
+					result: ActionExecutionResultCode.Error,
+					message: 'Invalid payload: macroPath is not an Array',
+				}
 			}
 
 			return {

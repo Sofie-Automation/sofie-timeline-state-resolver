@@ -5,7 +5,6 @@
 	"compilerOptions": {
 		"outDir": "./dist",
 		"rootDir": "./src",
-		"baseUrl": "./",
 		"types": ["node"],
 		"moduleResolution": "node16",
 		"esModuleInterop": true,

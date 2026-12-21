@@ -1,7 +1,8 @@
 import { EventEmitter } from 'node:events'
-import * as _ from 'underscore'
+
 import { SlowReportOptions } from 'timeline-state-resolver-types'
-import type { SlowSentCommandInfo, SlowFulfilledCommandInfo, CommandReport } from 'timeline-state-resolver-api'
+import * as _ from 'underscore'
+import type { CommandReport, SlowFulfilledCommandInfo, SlowSentCommandInfo } from 'timeline-state-resolver-api'
 
 export type { SlowSentCommandInfo, SlowFulfilledCommandInfo, CommandReport }
 

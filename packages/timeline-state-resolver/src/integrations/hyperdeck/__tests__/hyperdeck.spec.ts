@@ -1,10 +1,12 @@
-import { HyperdeckDevice } from '../index.js'
-import * as HyperdeckConnection from '../../../__mocks__/hyperdeck-connection.js'
-import { StatusCode } from 'timeline-state-resolver-types'
-import { MockTime } from '../../../__tests__/mockTime.js'
-import { getDeviceContext } from '../../__tests__/testlib.js'
 import { promisify } from 'util'
+
+import { StatusCode } from 'timeline-state-resolver-types'
+
+import { getDeviceContext } from '../../__tests__/testlib.js'
+import * as HyperdeckConnection from '../../../__mocks__/hyperdeck-connection.js'
+import { MockTime } from '../../../__tests__/mockTime.js'
 import { literal } from '../../../lib.js'
+import { HyperdeckDevice } from '../index.js'
 
 const sleep = promisify(setTimeout)
 
@@ -121,7 +123,10 @@ describe('Hyperdeck', () => {
 				if (command instanceof HyperdeckConnection.Commands.SlotInfoCommand) {
 					return literal<HyperdeckConnection.Commands.SlotInfoCommandResponse>({
 						slotId: command.slotId ?? 999,
-						status: command.slotId == 1 ? HyperdeckConnection.SlotStatus.MOUNTED : HyperdeckConnection.SlotStatus.EMPTY,
+						status:
+							command.slotId == 1
+								? HyperdeckConnection.SlotStatus.MOUNTED
+								: HyperdeckConnection.SlotStatus.EMPTY,
 						volumeName: 'Test',
 						recordingTime: 600,
 						videoFormat: HyperdeckConnection.VideoFormat.PAL,
@@ -155,7 +160,10 @@ describe('Hyperdeck', () => {
 				if (command instanceof HyperdeckConnection.Commands.SlotInfoCommand) {
 					return literal<HyperdeckConnection.Commands.SlotInfoCommandResponse>({
 						slotId: command.slotId ?? 999,
-						status: command.slotId == 1 ? HyperdeckConnection.SlotStatus.MOUNTED : HyperdeckConnection.SlotStatus.EMPTY,
+						status:
+							command.slotId == 1
+								? HyperdeckConnection.SlotStatus.MOUNTED
+								: HyperdeckConnection.SlotStatus.EMPTY,
 						volumeName: 'Test',
 						recordingTime: 10,
 						videoFormat: HyperdeckConnection.VideoFormat.PAL,
@@ -198,7 +206,10 @@ describe('Hyperdeck', () => {
 				if (command instanceof HyperdeckConnection.Commands.SlotInfoCommand) {
 					return literal<HyperdeckConnection.Commands.SlotInfoCommandResponse>({
 						slotId: command.slotId ?? 999,
-						status: command.slotId == 1 ? HyperdeckConnection.SlotStatus.MOUNTED : HyperdeckConnection.SlotStatus.EMPTY,
+						status:
+							command.slotId == 1
+								? HyperdeckConnection.SlotStatus.MOUNTED
+								: HyperdeckConnection.SlotStatus.EMPTY,
 						volumeName: 'Test',
 						recordingTime: 0,
 						videoFormat: HyperdeckConnection.VideoFormat.PAL,
