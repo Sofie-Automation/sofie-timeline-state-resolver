@@ -1,6 +1,5 @@
 import { EventEmitter } from 'node:events'
 
-import PAll from 'p-all'
 import PQueue from 'p-queue'
 import {
 	getResolvedState,
@@ -378,12 +377,15 @@ export class Conductor extends EventEmitter<ConductorEvents> {
 		includeUninitialized: boolean,
 		fcn: (d: BaseRemoteDeviceIntegration<DeviceOptionsBase<any, any>>) => Promise<T>
 	): Promise<T[]> {
-		return PAll(
-			this.connectionManager.getConnections(includeUninitialized).map((d) => async () => fcn(d)),
-			{
-				stopOnError: false,
-			}
+		const results = await Promise.allSettled(
+			this.connectionManager.getConnections(includeUninitialized).map(async (d) => fcn(d))
 		)
+
+		// Only throw once every connection has been handled
+		const errors = results.filter((r) => r.status === 'rejected').map((r) => r.reason)
+		if (errors.length > 0) throw new AggregateError(errors, errors.map(String).join(', '))
+
+		return results.filter((r) => r.status === 'fulfilled').map((r) => r.value)
 	}
 
 	/**

@@ -22,7 +22,8 @@ export class MockTime {
 	init = () => {
 		this._hasBeeninit = true
 		this._now = 10000
-		jest.useFakeTimers({ now: this._now })
+		// p-queue uses queueMicrotask to start the next task, that must not wait for the mocked time to advance
+		jest.useFakeTimers({ now: this._now, doNotFake: ['queueMicrotask'] })
 	}
 	reset = () => {
 		jest.useRealTimers()

@@ -9,8 +9,8 @@ import {
 	TimelineContentTypeOBS,
 	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
-import { JsonObject } from 'type-fest'
 import _ from 'underscore'
+import type { JsonObject } from 'type-fest'
 
 export function convertStateToOBS(state: DeviceTimelineState<TSRTimelineContent>, mappings: Mappings): OBSDeviceState {
 	const deviceState = getDefaultState(state.time)

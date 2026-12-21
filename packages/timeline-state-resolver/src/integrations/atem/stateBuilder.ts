@@ -33,8 +33,8 @@ import {
 	TimelineContentTypeAtem,
 	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
-import { PartialDeep } from 'type-fest'
 import _ from 'underscore'
+import type { PartialDeep } from 'type-fest'
 
 import { assertNever, cloneDeep, deepMerge, literal } from '../../lib.js'
 

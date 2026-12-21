@@ -26,14 +26,13 @@ if (!fs.existsSync(inputDir) || !fs.statSync(inputDir).isDirectory()) {
 	process.exit(1)
 }
 
-const inputDirPosix = inputDir.replaceAll('\\', '/')
-const watcher = chokidar.watch(`${inputDirPosix}/**`, { ignored: /^\./, persistent: true })
+const watcher = chokidar.watch(inputDir, { ignored: /^\./, persistent: true })
 
 watcher
 	.on('add', () => {
 		reloadInput()
 	})
-	.on('change', (path: string, stats: fs.Stats) => {
+	.on('change', (path, stats) => {
 		reloadInput({ path, stats })
 	})
 	.on('unlink', () => {
@@ -53,7 +52,8 @@ const currentInput: Input = {
 }
 let applyingNewInput = false
 let tsr = new TSRHandler()
-function reloadInput(changed?: { path: string; stats: fs.Stats }) {
+let tsrInitialised = false
+function reloadInput(changed?: { path: string; stats: fs.Stats | undefined }) {
 	const newInput: Input = pendingInput ?? structuredClone(currentInput)
 	pendingInput = newInput
 
@@ -155,7 +155,7 @@ function triggerApplyNewInput() {
 		})
 }
 async function applyNewInput(newInput: Input): Promise<void> {
-	if (!_.isEqual(newInput.settings, currentInput.settings)) {
+	if (!tsrInitialised || !_.isEqual(newInput.settings, currentInput.settings)) {
 		console.log('')
 		console.log('')
 		console.log('************************ Settings changed ******************')
@@ -164,10 +164,12 @@ async function applyNewInput(newInput: Input): Promise<void> {
 		currentInput.mappings = {}
 		currentInput.timeline = []
 
+		tsrInitialised = false
 		await tsr.destroy()
 
 		tsr = new TSRHandler()
 		await tsr.init(newInput.settings)
+		tsrInitialised = true
 	}
 
 	if (!_.isEqual(newInput.devices, currentInput.devices)) {
@@ -236,4 +238,4 @@ export interface TSRSettings {
 
 // ------------
 reloadInput()
-console.log(`Listening to changes in ${inputDirPosix}...`)
+console.log(`Listening to changes in ${inputDir}...`)
