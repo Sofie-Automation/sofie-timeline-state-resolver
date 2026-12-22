@@ -7,6 +7,10 @@
 			"description": "The JSON schema that this mapping schema should adhere to. This is used for validation and tooling purposes.",
 			"type": "string"
 		},
+		"$comment": {
+			"description": "Freeform notes about this file. tsr-schema-deref uses this to record which file a dereferenced schema was generated from.",
+			"type": "string"
+		},
 		"default": {
 			"description": "The default mapping to use when creating a new mapping for this device",
 			"type": "string"

@@ -6,6 +6,10 @@
 		"$schema": {
 			"type": "string"
 		},
+		"$comment": {
+			"description": "Freeform notes about this file. tsr-schema-deref uses this to record which file a dereferenced schema was generated from.",
+			"type": "string"
+		},
 		"actions": {
 			"type": "array",
 			"items": {
