@@ -7,7 +7,6 @@ import {
 	TSRTimelineContent,
 } from 'timeline-state-resolver-types'
 import { Socket } from 'net'
-import { DoOrderFunctionNothing } from '../../../devices/doOnTime.js'
 import { literal } from '../../../lib.js'
 import { getDeviceContext } from '../../__tests__/testlib.js'
 import { DeviceTimelineState, DeviceTimelineStateObject } from 'timeline-state-resolver-api'
@@ -38,7 +37,7 @@ jest.mock('../../../devices/doOnTime', () => {
 	return {
 		DoOnTime: jest.fn().mockImplementation(() => {
 			return {
-				queue: (_time: number, _queueId: string | undefined, fcn: DoOrderFunctionNothing) => {
+				queue: (_time: number, _queueId: string | undefined, fcn: () => void) => {
 					fcn()
 				},
 				on: jest.fn(),
