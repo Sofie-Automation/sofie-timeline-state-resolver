@@ -232,6 +232,7 @@ describe('DoOnTime', () => {
 		// Anything queued after dispose must not be executed either
 		d.queue(10300, undefined, () => f('c'))
 		expect(jest.getTimerCount()).toBe(0)
+		expect(d.getQueue()).toHaveLength(0)
 
 		await mockTime.advanceTimeToTicks(12000)
 

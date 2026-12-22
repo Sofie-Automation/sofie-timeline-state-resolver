@@ -385,9 +385,7 @@ export class Conductor extends EventEmitter<ConductorEvents> {
 		await this.connectionManager.destroy()
 
 		// init() may still be creating the resolver, it will discard it itself once done
-		if (this._initPromise) {
-			await this._initPromise.catch(() => null)
-		}
+		await this._initPromise?.catch(() => null)
 		if (this._resolver) {
 			for (const listener of this._resolverEventListeners) listener.stop()
 			this._resolverEventListeners = []

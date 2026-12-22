@@ -4,12 +4,20 @@ import type { SlowSentCommandInfo, SlowFulfilledCommandInfo, CommandReport } fro
 
 export type { SlowSentCommandInfo, SlowFulfilledCommandInfo, CommandReport }
 
-export type DoOrderFunction<TArgs extends any[]> = (...args: TArgs) => void | Promise<void>
+export type DoOrderFunction<TArgs extends any[] = any[]> = (...args: TArgs) => void | Promise<void>
+/** @deprecated use DoOrderFunction<[]> */
+export type DoOrderFunctionNothing = DoOrderFunction<[]>
+/** @deprecated use DoOrderFunction<[A]> */
+export type DoOrderFunction0<A> = DoOrderFunction<[A]>
+/** @deprecated use DoOrderFunction<[A, B]> */
+export type DoOrderFunction1<A, B> = DoOrderFunction<[A, B]>
+/** @deprecated use DoOrderFunction<[A, B, C]> */
+export type DoOrderFunction2<A, B, C> = DoOrderFunction<[A, B, C]>
 
 interface DoOrder {
 	/** The time the command is scheduled to run */
 	time: number
-	fcn: DoOrderFunction<any[]>
+	fcn: DoOrderFunction
 	args: any[]
 	/** The time at which point the command was added to the queue */
 	addedTime: number
@@ -32,7 +40,7 @@ export enum SendMode {
 }
 export type DoOnTimeOptions = SlowReportOptions
 export class DoOnTime extends EventEmitter<DoOnTimeEvents> {
-	private getCurrentTime: () => number
+	getCurrentTime: () => number
 	private _i = 0
 	private _queues = new Map<string, Map<string, DoOrder>>() // queueId -> id -> DoOrder
 
@@ -56,9 +64,10 @@ export class DoOnTime extends EventEmitter<DoOnTimeEvents> {
 		fcn: DoOrderFunction<TArgs>,
 		...args: TArgs
 	): string {
-		if (isNaN(time) || time < 0) throw Error(`DoOnTime: time argument must be >= 0 (${time})`)
-		if (typeof fcn !== 'function') throw Error(`DoOnTime: fcn argument must be a function! (${typeof fcn})`)
+		if (isNaN(time) || time < 0) throw new Error(`DoOnTime: time argument must be >= 0 (${time})`)
+		if (typeof fcn !== 'function') throw new Error(`DoOnTime: fcn argument must be a function! (${typeof fcn})`)
 		const id = '_' + this._i++
+		if (this._disposed) return id // nothing queued after dispose will be executed, so don't hold onto it
 
 		if (!queueId) queueId = '_' // default
 		let queue = this._queues.get(queueId)
@@ -75,13 +84,11 @@ export class DoOnTime extends EventEmitter<DoOnTimeEvents> {
 			prepareTime: 0,
 		})
 
-		if (!this._disposed) {
-			// Replace any pending check, so that it can't be left running orphaned
-			clearTimeout(this._checkQueueTimeout)
-			this._checkQueueTimeout = setTimeout(() => {
-				this._checkQueue()
-			}, 0)
-		}
+		// Replace any pending check, so that it can't be left running orphaned
+		clearTimeout(this._checkQueueTimeout)
+		this._checkQueueTimeout = setTimeout(() => {
+			this._checkQueue()
+		}, 0)
 		return id
 	}
 	public getQueue(): Array<{ id: string; queueId: string; time: number; args: any[] }> {
